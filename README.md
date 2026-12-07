@@ -52,6 +52,24 @@ flowchart LR
 
 Dokumen lengkap ada di folder `docs/` (lihat indeks di bawah).
 
+### Tampilan
+
+Dasbor:
+
+![Dasbor](docs/screenshots/dasbor.png)
+
+Jejak agen dan gerbang 1:
+
+![Jejak agen](docs/screenshots/jejak-agen.png)
+
+Gerbang 2 — persetujuan sebelum pengiriman:
+
+![Persetujuan](docs/screenshots/persetujuan.png)
+
+Halaman anggota (lewat tautan bertoken):
+
+![Halaman anggota](docs/screenshots/anggota.png)
+
 ## Tech stack
 
 - Next.js 16 (App Router), React 19, TypeScript strict
@@ -97,11 +115,13 @@ Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
 Perintah lain:
 
 ```bash
+npm run lint      # eslint
 npm test          # unit test
 npm run typecheck # TypeScript
 npm run build     # build produksi
 npm run seed      # hapus data demo, lalu mulai ulang server
 npm run smoke     # cek route utama (server harus berjalan)
+npm run shots     # ambil tangkapan layar ke docs/screenshots
 ```
 
 ## Contoh penggunaan
@@ -129,6 +149,9 @@ empat orang, tiga rapat, sembilan tugas dengan berbagai status.
 `npm test` mencakup aturan penagihan (jam kerja, batas mingguan, eskalasi),
 pemeriksaan kutipan, ekstraksi rule-based, deteksi tugas berulang, penjadwal, dan
 tanda tangan tautan tugas.
+
+Dataset uji ekstraksi ada di `data/eval/` (10 transkrip sintetis + label).
+Cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Dokumentasi
 
