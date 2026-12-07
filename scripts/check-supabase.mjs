@@ -8,8 +8,14 @@ if (!url || !key) {
   console.error('Jalankan: node --env-file=.env.local scripts/check-supabase.mjs');
   process.exit(1);
 }
-if (key.length < 100) {
-  console.error('GAGAL: kunci terlalu pendek. Pastikan memakai kunci service_role, bukan anon.');
+
+const looksLikePublishable = key.startsWith('sb_publishable_') || key.startsWith('anon');
+const looksLikeSecret =
+  key.startsWith('sb_secret_') || key.startsWith('service_role') || key.length > 100;
+
+if (looksLikePublishable || !looksLikeSecret) {
+  console.error('GAGAL: kunci ini bukan kunci rahasia.');
+  console.error('Pakai "secret key" (sb_secret_...) atau JWT service_role, bukan publishable/anon.');
   process.exit(1);
 }
 
