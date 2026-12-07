@@ -11,13 +11,14 @@ Rencana kerja ringkas. Rinciannya di `docs/13 Implementation Plan.md`.
 - [x] Penjadwal dan aturan penagihan
 - [x] Halaman anggota bertoken
 - [x] Audit dan jejak agen
-- [x] 32 test, build hijau
+- [x] Adapter Supabase + SQL migrasi (fallback JSON untuk lokal)
+- [x] 32 test, lint, build hijau
 
 ## Sprint berikut: rilis
 
 - [ ] Isi `GEMINI_API_KEY`, jalankan evaluasi 10 transkrip (`data/eval`)
+- [ ] Buat proyek Supabase, jalankan migrasi, uji jalur Supabase
 - [ ] Deploy Vercel, uji alur penuh dari URL publik
-- [ ] Pindahkan penyimpanan ke Postgres (`docs/06`)
 - [ ] Tangkapan layar untuk lampiran proposal
 - [ ] Proposal, poster, video (`docs/20`, `docs/21`)
 

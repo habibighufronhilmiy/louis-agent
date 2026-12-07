@@ -5,7 +5,7 @@ kemudahan.
 
 ## Sprint 1 — produksi (wajib sebelum dipakai nyata)
 
-- Migrasi penyimpanan ke Postgres/Supabase (`docs/06`).
+- Migrasi penyimpanan ke Supabase: kode dan SQL selesai, sisa uji ke proyek nyata.
 - Login PM dengan magic link; peran PM dan anggota.
 - Otorisasi per rapat: PM hanya melihat rapat miliknya.
 - Rate limit pada ekstraksi (mis. 10 rapat per jam per pengguna).

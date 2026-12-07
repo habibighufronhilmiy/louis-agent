@@ -33,7 +33,11 @@ louis-agent/
 │     │  ├─ router.ts                # rantai model + prompt
 │     │  ├─ fallback.ts              # ekstraksi deterministik
 │     │  └─ grounding.ts             # pemeriksaan kutipan
-│     ├─ db.ts                       # satu-satunya pintu penyimpanan
+│     ├─ db.ts                       # memilih adapter (Supabase atau JSON)
+│     ├─ db/
+│     │  ├─ supabase-store.ts        # tabel Postgres + RLS
+│     │  ├─ file-store.ts            # JSON lokal untuk dev/test
+│     │  └─ types.ts                 # antarmuka Store
 │     ├─ seed.ts                     # data demo
 │     ├─ date.ts                     # tanggal lokal (hindari toISOString)
 │     ├─ token.ts                    # HMAC tautan tugas
@@ -48,8 +52,11 @@ louis-agent/
 │  ├─ ai/                            # grounding, fallback
 │  └─ lib/                           # token
 ├─ scripts/
-│  ├─ seed.mjs                       # hapus data demo
+│  ├─ seed.mjs                       # hapus data demo JSON
+│  ├─ screenshots.mjs                # tangkapan layar dokumentasi
 │  └─ smoke.mjs                      # cek route utama
+├─ supabase/migrations/0001_init.sql # skema produksi (tabel, indeks, RLS)
+├─ data/eval/                        # 10 transkrip sintetis + label
 ├─ docs/                             # 00–21
 └─ .github/workflows/ci.yml
 ```

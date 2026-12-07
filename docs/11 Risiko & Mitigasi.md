@@ -2,12 +2,12 @@
 
 ## Teknis
 
-**Penyimpanan JSON tidak aman untuk multi-instance.**
-Dampak: data hilang atau tertimpa saat Vercel menjalankan lebih dari satu
-instance, atau saat filesystem tidak persisten.
-Mitigasi: pindah ke Postgres/Supabase sebelum deploy publik. Semua akses sudah
-terpusat di `src/lib/db.ts`, jadi perubahan terbatas pada satu berkas. Batas
-waktu: sebelum 20 Desember.
+**Adapter Supabase belum diuji ke proyek nyata.**
+Dampak: kesalahan nama kolom atau tipe baru muncul saat deploy, bukan saat
+pengembangan.
+Mitigasi: buat proyek Supabase, jalankan `supabase/migrations/0001_init.sql`, dan
+uji alur penuh (ekstraksi → gate 1 → penjadwal → gate 2 → anggota → audit) sebelum
+20 Desember. JSON tetap tersedia sebagai jalur cadangan saat demo.
 
 **Model tidak tersedia saat demo.**
 Dampak: ekstraksi jatuh ke aturan deterministik; usulan lebih kasar.

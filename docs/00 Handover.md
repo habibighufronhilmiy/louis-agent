@@ -6,7 +6,9 @@
 - Scaffold selesai dan berjalan lokal: 8 route, 32 test lulus, `npm run build` sukses.
 - Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
   memakai aturan deterministik, bukan model.
-- Penyimpanan masih berkas JSON (`.data/db.json`), bukan Postgres.
+- Penyimpanan: adapter Supabase (tabel penuh + RLS) sudah ada dan dipilih sebagai
+  jalur produksi; berkas JSON tetap dipakai untuk lokal. Jalur Supabase **belum
+  diuji** terhadap proyek Supabase nyata.
 - Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
 
 ## Keputusan
@@ -18,6 +20,7 @@
 - Model: Gemini Flash Lite -> Gemini Flash -> ekstraksi rule-based.
 - Gerbang manusia dua titik: review usulan (gate 1) dan persetujuan
   pengingat/eskalasi (gate 2).
+- Penyimpanan: Supabase (Postgres) untuk produksi, JSON untuk lokal.
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
 - Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
   inbox aplikasi.

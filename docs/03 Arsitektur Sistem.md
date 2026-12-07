@@ -10,8 +10,9 @@
   pemeriksaan kutipan.
 - **Penjadwal** — `/api/cron/remind` dipanggil cron harian; hanya membuat usulan.
 - **Email** — Resend opsional lewat `src/lib/email.ts`.
-- **Penyimpanan** — berkas JSON tunggal (`.data/db.json`) dengan penulisan
-  berurutan dan cache proses.
+- **Penyimpanan** — Supabase (Postgres) bila `SUPABASE_URL` dan
+  `SUPABASE_SERVICE_ROLE_KEY` diisi; berkas JSON lokal sebagai fallback untuk
+  pengembangan dan demo offline. Keduanya di balik satu modul `src/lib/db.ts`.
 
 ## Diagram
 
@@ -69,23 +70,29 @@ flowchart TB
 
 ## Penyimpanan
 
-Satu berkas JSON dengan lima koleksi: `people`, `meetings`, `tasks`, `events`,
-`approvals`. Semua akses lewat `src/lib/db.ts`:
+Dua adapter di balik satu antarmuka (`src/lib/db.ts`):
 
-- `getDb()` membaca dari cache proses atau berkas.
-- `mutate(fn)` menyerialkan penulisan supaya dua request tidak saling menimpa.
-- `resetDb()` menanam ulang seed demo.
+- `src/lib/db/supabase-store.ts` — Postgres Supabase, tabel sungguhan, dipakai
+  bila `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` tersedia.
+- `src/lib/db/file-store.ts` — berkas JSON, dipakai untuk pengembangan lokal,
+  test, dan demo offline.
 
-Batasnya jelas: satu proses, bukan multi-instance. Jalur pindah ke Postgres
-hanya menyentuh berkas ini (lihat `docs/06`).
+Keduanya menyediakan `get()`, `save()`, dan `reset()`. `mutate(fn)` di
+`src/lib/db.ts` menyerialkan penulisan; `fn` menerima objek `Db` berbentuk sama
+apa pun backend-nya, sehingga fitur tidak berubah.
+
+Batas yang diakui: `save()` pada adapter Supabase menulis seluruh snapshot
+(upsert semua baris, hapus yang hilang) dan tidak atomik. Cukup untuk puluhan
+baris dan satu penulis. Pecah menjadi repository per tabel saat data membesar —
+catatan `shortcut:` ada di kode.
 
 ## Deployment
 
 - Vercel, region Singapura.
 - Variabel lingkungan: lihat `.env.example`.
+- Supabase: jalankan `supabase/migrations/0001_init.sql` sekali di SQL Editor.
+  Seed demo ditanam otomatis saat tabel `people` masih kosong.
 - Cron harian memanggil route penjadwal dengan `CRON_SECRET`.
-- Penyimpanan berkas tidak persisten di Vercel; sebelum deploy publik, ganti ke
-  Postgres/Supabase. Ini keputusan yang harus diambil sebelum 6 Januari.
 
 ## Keamanan
 

@@ -116,8 +116,11 @@ Aturan keras (agen AI WAJIB mematuhi):
 ## 7. Batasan teknis
 
 - TypeScript `strict: true`, Node ≥ 20.
-- Semua akses penyimpanan lewat `src/lib/db.ts`. Jangan memakai `fs` di tempat
-  lain. Saat pindah ke Postgres, hanya berkas itu yang berubah (lihat `docs/06`).
+- Semua akses penyimpanan lewat `src/lib/db.ts`. Jangan memakai `fs` atau
+  `@supabase/supabase-js` di tempat lain. Saat menambah kolom, ubah adapter
+  Supabase dan SQL migrasi bersamaan.
+- `SUPABASE_SERVICE_ROLE_KEY` hanya di server. Jangan pernah memakai prefiks
+  `NEXT_PUBLIC_` untuk kunci ini.
 - Semua mutasi lewat server action di `src/app/actions.ts`. Komponen tidak
   menulis data.
 - Semua panggilan model lewat `src/lib/ai/router.ts`. Jangan memanggil SDK
