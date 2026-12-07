@@ -7,6 +7,7 @@
 | `next` | MIT | Framework, App Router, server actions |
 | `react`, `react-dom` | MIT | UI |
 | `zod` | MIT | Validasi keluaran model dan input |
+| `@supabase/supabase-js` | MIT | Penyimpanan produksi (Supabase) |
 | `ai` (Vercel AI SDK) | Apache-2.0 | Memanggil model |
 | `@ai-sdk/google` | Apache-2.0 | Provider Gemini |
 | `tailwindcss`, `@tailwindcss/postcss` | MIT | Styling |
