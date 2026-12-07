@@ -50,7 +50,7 @@ flowchart LR
   L --> S[Status: selesai / terhambat / perpanjangan]
 ```
 
-Detail alur, tool, dan aturan ada di [`docs/01-alur-dan-arsitektur.md`](docs/01-alur-dan-arsitektur.md).
+Dokumen lengkap ada di folder `docs/` (lihat indeks di bawah).
 
 ## Tech stack
 
@@ -130,6 +130,33 @@ empat orang, tiga rapat, sembilan tugas dengan berbagai status.
 pemeriksaan kutipan, ekstraksi rule-based, deteksi tugas berulang, penjadwal, dan
 tanda tangan tautan tugas.
 
+## Dokumentasi
+
+| Dokumen | Isi |
+| --- | --- |
+| `00 Handover` | Status, keputusan, risiko, langkah berikutnya |
+| `01 Design Doc` | Masalah, prinsip, lingkup, ukuran keberhasilan |
+| `02 PRD` | Kebutuhan fungsional dan non-fungsional, kriteria penerimaan |
+| `03 Arsitektur Sistem` | Komponen, alur permintaan, deployment, keamanan |
+| `04 Fitur & Alur Pengguna` | Layar, status tugas, alur PM dan anggota |
+| `05 Desain AI` | Pembagian tugas model/kode, prompt, kontrak keluaran, aturan keyakinan |
+| `06 Data & Database` | Skema penyimpanan dan jalur pindah ke Postgres |
+| `07 API Spec` | Server action, route penjadwal, kode kesalahan |
+| `08 UI-UX` | Prinsip, tata letak, token desain, aksesibilitas |
+| `09 Timeline` | Peran dan jadwal sampai 6 Januari |
+| `10 Deliverables` | Enam berkas/tautan dan checklist format |
+| `11 Risiko & Mitigasi` | Risiko teknis, produk, kompetisi |
+| `12 Referensi` | Library, lisensi, sumber data |
+| `13 Implementation Plan` | Status per fase, urutan kalau waktu menyempit |
+| `14 Struktur Kode` | Peta folder dan aturan penempatan |
+| `15 Q&A & Demo` | Pertanyaan juri dan rencana demo |
+| `16 Evaluasi Model` | Dataset, metrik, dan hasil evaluasi |
+| `17 Audit Revisions` | Temuan dan perbaikan, termasuk utang teknis |
+| `18 Feature Sprint` | Backlog setelah kompetisi |
+| `19 Aturan Penagihan` | Katalog aturan penagihan dan test-nya |
+| `20 Proposal Lomba` | Kerangka proposal sesuai guidebook |
+| `21 Naskah Video Demo` | Skrip 150 detik, satu take |
+
 ## Batasan yang diakui
 
 - Penyimpanan JSON satu proses, bukan database produksi.
@@ -140,6 +167,6 @@ tanda tangan tautan tugas.
 
 ## Lisensi & kredit
 
-MIT. Pola arsitektur (rantai model + validasi Zod + gerbang manusia) mengacu pada
-proyek sebelumnya milik tim yang sama, EcoSort AI; seluruh modul agen, state
-machine, penjadwal, dan gerbang pada proyek ini dibangun baru.
+MIT. Seluruh kode, aturan, dan desain pada proyek ini dibuat untuk Tech League
+2026. Dependensi pihak ketiga memakai lisensi masing-masing (lihat
+`docs/12`).

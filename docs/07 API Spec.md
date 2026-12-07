@@ -1,0 +1,117 @@
+# 07 API Spec
+
+Aplikasi ini memakai **server actions** untuk semua mutasi, jadi tidak ada REST
+publik untuk operasi tulis. Yang tersedia sebagai route hanya penjadwal.
+
+## Server actions (`src/app/actions.ts`)
+
+Semua mengembalikan `void` dan diakhiri `redirect`, karena dipakai langsung dari
+form. Kesalahan validasi dikirim balik lewat query string.
+
+### `createMeetingAction(formData)`
+
+Masukan: `title` (wajib), `date` (opsional, default hari ini), `transcript`
+(wajib, min 40 karakter).
+
+Efek: menambah satu `Meeting` berstatus `drafted`.
+
+Kegagalan: `redirect('/meetings/new?err=1')`.
+
+### `extractMeetingAction(formData)`
+
+Masukan: `meetingId`.
+
+Efek: menjalankan `runExtraction`, menghapus draft lama untuk rapat itu,
+menambah tugas berstatus `draft`, menyimpan trace, mengubah status rapat menjadi
+`extracted`.
+
+Waktu: hingga ±45 detik bila dua model dicoba.
+
+### `approveDraftsAction(formData)`
+
+Masukan: `meetingId`, dan untuk setiap draft: `keep_<id>` (`on` bila disimpan),
+`title_<id>`, `owner_<id>`, `due_<id>`.
+
+Efek: tugas disimpan menjadi `assigned` (dengan pemilik) atau `approved` (tanpa
+pemilik); yang tidak dicentang menjadi `dropped`. Status rapat menjadi
+`approved`. Satu kejadian audit per tugas.
+
+Kegagalan: tidak ada; input kosong memakai nilai lama.
+
+### `decideApprovalAction(formData)`
+
+Masukan: `approvalId`, `decision` (`approve`/`reject`), `subject`, `body`.
+
+Efek: status persetujuan diperbarui. Bila disetujui: email dikirim (bila Resend
+aktif), tugas berubah menjadi `nudged` (dengan `reminderCount + 1`) atau
+`escalated`, kejadian audit dicatat.
+
+Kegagalan: persetujuan yang sudah diproses diabaikan; tidak ada pengiriman.
+
+### `runChaseAction(formData)`
+
+Masukan opsional: `force=on` untuk mengabaikan jam kerja (khusus demo).
+
+Efek: memanggil `runChase`, membuat usulan `pending`, mencatat kejadian.
+
+### `submitTaskStatusAction(formData)`
+
+Masukan: `token`, `action` (`done`/`blocked`/`extension`), `evidence`.
+
+Efek: memverifikasi token, lalu:
+- `done` — status `done`, `evidence` wajib ≥ 3 karakter.
+- `blocked` — status `blocked`, memicu usul eskalasi pada penjadwalan berikutnya.
+- `extension` — tenggat +3 hari, kejadian dicatat.
+
+Kegagalan: `redirect('/t/<token>?err=<pesan>')`.
+
+## Route
+
+### `GET|POST /api/cron/remind`
+
+Header: `x-cron-secret` bila `CRON_SECRET` diisi.
+
+Respons 200:
+
+```json
+{
+  "proposed": 2,
+  "skipped": "",
+  "details": [
+    "Kirim revisi copy landing page: usul nudge",
+    "Rapikan dokumentasi handover: usul escalate"
+  ]
+}
+```
+
+Respons 401 bila secret salah. Respons 200 dengan `proposed: 0` dan
+`skipped: "di luar jam kerja"` bila dipanggil di luar 09.00–17.00.
+
+Sifat: idempoten terhadap usulan yang sudah `pending`; memanggil dua kali tidak
+menggandakan.
+
+## Halaman
+
+| Route | Data yang dibaca |
+| --- | --- |
+| `/` | semua koleksi (ringkasan) |
+| `/meetings/new` | — |
+| `/meetings/[id]` | satu rapat, draftnya, tugas hasilnya, direktori orang |
+| `/tasks` | tugas non-draft, filter dari query `status` |
+| `/approvals` | usulan pending dan 5 keputusan terakhir |
+| `/audit` | 80 kejadian terbaru |
+| `/t/[token]` | satu tugas hasil verifikasi token, plus riwayatnya |
+
+Semua halaman `dynamic = 'force-dynamic'` karena membaca berkas dan waktu
+sekarang.
+
+## Kode kesalahan yang dipakai di UI
+
+| Kode | Arti |
+| --- | --- |
+| `?err=1` di `/meetings/new` | Judul kosong atau transkrip kurang dari 40 karakter |
+| `?saved=1` di `/meetings/[id]` | Tugas berhasil diaktifkan |
+| `?done=1` di `/approvals` | Keputusan tersimpan |
+| `?chase=N` di `/approvals` | Penjadwal dijalankan, N usulan baru |
+| `?ok=1` di `/t/[token]` | Perubahan anggota tersimpan |
+| `?err=<pesan>` di `/t/[token]` | Token tidak valid, tugas sudah ditutup, atau bukti kosong |

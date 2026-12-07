@@ -1,0 +1,53 @@
+# 00 Handover
+
+## Status (7 Desember 2026)
+
+- Repo: https://github.com/habibighufronhilmiy/louis-agent
+- Scaffold selesai dan berjalan lokal: 8 route, 32 test lulus, `npm run build` sukses.
+- Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
+  memakai aturan deterministik, bukan model.
+- Penyimpanan masih berkas JSON (`.data/db.json`), bukan Postgres.
+- Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
+
+## Keputusan
+
+- Nama produk: **Louis**, agen tindak lanjut rapat. Tagline: *Rapat selesai,
+  tindak lanjut jalan.*
+- Bentuk produk: web app Next.js, satu codebase, dua wajah (dashboard PM dan
+  halaman anggota lewat tautan bertoken). Tidak ada aplikasi mobile native.
+- Model: Gemini Flash Lite -> Gemini Flash -> ekstraksi rule-based.
+- Gerbang manusia dua titik: review usulan (gate 1) dan persetujuan
+  pengingat/eskalasi (gate 2).
+- Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
+- Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
+  inbox aplikasi.
+- Pola teknis: rantai model dengan fallback deterministik, validasi keluaran
+  dengan Zod, gerbang manusia, dan pengujian unit untuk setiap aturan.
+
+## Risiko terbuka
+
+- Penyimpanan JSON tidak aman untuk lebih dari satu instance.
+- Belum ada autentikasi dan otorisasi per peran.
+- Ekstraksi dengan model belum diuji karena kunci API belum ada.
+- Status `overdue` ada di tipe tetapi tidak pernah ditulis oleh kode; UI
+  menurunkannya dari tanggal. Perlu disatukan sebelum final.
+- Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
+
+## Langkah berikutnya
+
+1. Isi `GEMINI_API_KEY`, jalankan ekstraksi pada satu transkrip nyata, catat
+   hasilnya di `docs/16 Evaluasi Model.md`.
+2. Deploy ke Vercel, uji alur penuh dari URL publik.
+3. Ganti `src/lib/db.ts` ke Supabase sebelum final (satu berkas).
+4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
+5. Latihan tanya jawab memakai `docs/15`.
+
+## Catatan sesi
+
+- 2026-12-07: scaffold dibuat. Bug zona waktu ditemukan lewat test: tanggal
+  lokal diubah dengan `toISOString()` sehingga mundur satu hari di WIB. Diperbaiki
+  dengan `src/lib/date.ts`. Ambang kutipan dinaikkan dari 8 ke 20 karakter karena
+  kutipan pendek lolos pemeriksaan. Ambang kemiripan tugas berulang diturunkan
+  ke 0,5 setelah diuji pada kalimat nyata. Semua tercatat di `docs/17`.
+- 2026-12-07: proyek dipindah ke `Documents/lomba3`, build dan test diulang di
+  lokasi baru, hasil tetap 32 test lulus.

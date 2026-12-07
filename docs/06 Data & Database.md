@@ -1,0 +1,187 @@
+# 06 Data & Database
+
+## Bentuk penyimpanan saat ini
+
+Satu berkas JSON di `.data/db.json` (bisa diubah lewat `LOUIS_DB_FILE`).
+Lima koleksi, tidak ada relasi yang dipaksakan oleh basis data.
+
+```
+{
+  "people":    Person[],
+  "meetings":  Meeting[],
+  "tasks":     Task[],
+  "events":    TaskEvent[],
+  "approvals": Approval[]
+}
+```
+
+## Skema per koleksi
+
+### people
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `p_` + 10 karakter |
+| `name` | string | Nama tampilan |
+| `email` | string | Dipakai sebagai penerima pengingat |
+| `managerId` | string \| null | Tujuan eskalasi |
+
+### meetings
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `m_` |
+| `title` | string (≤120) | |
+| `date` | `YYYY-MM-DD` | Tanggal lokal, bukan UTC |
+| `transcript` | string (≤40.000) | Dipotong saat disimpan |
+| `status` | `drafted` \| `extracted` \| `approved` | |
+| `trace` | `TraceStep[]` | Empat langkah terakhir |
+| `createdAt` | ISO string | |
+
+### tasks
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `t_` |
+| `meetingId` | string | |
+| `title` | string (≤160) | |
+| `ownerId` | string \| null | Null bila belum ditentukan |
+| `ownerName` | string | Disimpan untuk tampilan cepat |
+| `dueDate` | `YYYY-MM-DD` \| null | |
+| `priority` | 1–3 | |
+| `quote` | string | Wajib lolos grounding |
+| `confidence` | 0–1 | |
+| `status` | lihat daftar status | |
+| `recurring` | boolean | Hasil deteksi kemiripan |
+| `evidence` | string \| null | Bukti penutupan atau catatan hambatan |
+| `reminderCount` | number | Bertambah saat pengingat disetujui |
+| `lastNudgeAt` | ISO \| null | |
+| `escalatedAt` | ISO \| null | |
+| `createdAt`, `updatedAt` | ISO | |
+
+Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
+`blocked`, `done`, `dropped`.
+
+### events
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `e_` |
+| `taskId` | string | |
+| `type` | `created`, `approved`, `nudge_proposed`, `nudged`, `escalation_proposed`, `escalated`, `blocked`, `extension_requested`, `closed`, `dropped` | |
+| `actor` | string | `louis` untuk aksi agen |
+| `note` | string | Alasan singkat |
+| `at` | ISO | |
+
+### approvals
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `a_` |
+| `kind` | `nudge` \| `escalate` | |
+| `taskId` | string | |
+| `to` | string | Email tujuan |
+| `subject`, `body` | string | Bisa diedit sebelum dikirim |
+| `status` | `pending` \| `approved` \| `rejected` | |
+| `createdAt`, `decidedAt` | ISO | |
+
+## Aturan integritas yang dijaga kode
+
+1. Satu tugas hanya boleh punya satu usulan `pending` per jenis. Dicek di
+   `runChase` lewat `alreadyPending`.
+2. Pengingat maksimal 2 per tugas per 7 hari, dihitung dari `events` bertipe
+   `nudged`.
+3. Tugas hanya bisa ditutup bila statusnya termasuk `OPEN_STATUSES` dan bukti
+   minimal 3 karakter.
+4. Token tugas terikat ke satu `taskId` lewat HMAC; tidak bisa dipalsukan tanpa
+   `TOKEN_SECRET`.
+5. Transisi status hanya terjadi di tiga tempat: `approveDrafts`, `runChase`
+   (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia).
+
+## Jalur pindah ke Postgres
+
+Yang perlu dibuat saat pindah:
+
+```sql
+create table people (
+  id text primary key,
+  name text not null,
+  email text not null,
+  manager_id text references people(id)
+);
+
+create table meetings (
+  id text primary key,
+  title text not null,
+  meeting_date date not null,
+  transcript text not null,
+  status text not null check (status in ('drafted','extracted','approved')),
+  trace jsonb not null default '[]',
+  created_at timestamptz not null default now()
+);
+
+create table tasks (
+  id text primary key,
+  meeting_id text not null references meetings(id) on delete cascade,
+  title text not null,
+  owner_id text references people(id),
+  owner_name text not null,
+  due_date date,
+  priority smallint not null check (priority between 1 and 3),
+  quote text not null,
+  confidence numeric(3,2) not null check (confidence between 0 and 1),
+  status text not null,
+  recurring boolean not null default false,
+  evidence text,
+  reminder_count smallint not null default 0,
+  last_nudge_at timestamptz,
+  escalated_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table events (
+  id text primary key,
+  task_id text not null references tasks(id) on delete cascade,
+  type text not null,
+  actor text not null,
+  note text not null,
+  at timestamptz not null default now()
+);
+
+create table approvals (
+  id text primary key,
+  kind text not null check (kind in ('nudge','escalate')),
+  task_id text not null references tasks(id) on delete cascade,
+  to_email text not null,
+  subject text not null,
+  body text not null,
+  status text not null default 'pending',
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+
+create unique index approvals_pending_unique
+  on approvals (task_id, kind) where status = 'pending';
+
+create index events_task_time on events (task_id, at desc);
+create index tasks_status_due on tasks (status, due_date);
+```
+
+Catatan penting:
+
+- Indeks unik parsial `approvals_pending_unique` menggantikan pengecekan
+  `alreadyPending` di kode — lebih kuat karena berlaku lintas proses.
+- `tasks.status` diberi `check` agar status liar tidak masuk.
+- Semua tanggal memakai `date` lokal untuk tenggat dan `timestamptz` untuk
+  kejadian, supaya bug zona waktu tidak terulang (lihat `docs/17`).
+- RLS: aktifkan, cabut hak tulis dari client, dan hanya izinkan lewat service
+  role di server.
+
+## Data demo
+
+`src/lib/seed.ts` membuat empat orang, tiga rapat, sembilan tugas dengan status
+beragam (termasuk satu yang sudah lewat tenggat, satu berulang, satu selesai
+dengan bukti), dan satu usulan eskalasi yang menunggu. Semua sintetis.
+
+`npm run seed` menghapus berkas data; seed ditanam ulang saat server dijalankan.

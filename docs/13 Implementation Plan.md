@@ -1,0 +1,82 @@
+# 13 Implementation Plan
+
+Status per 7 Desember 2026.
+
+## Fase 1 — fondasi (selesai)
+
+- [x] Repo Next.js 16, TypeScript strict, Tailwind 4
+- [x] Skema data lima koleksi dan seed sintetis
+- [x] `src/lib/db.ts` dengan penulisan berurutan
+- [x] Helper tanggal lokal (`src/lib/date.ts`) dan test-nya
+- [x] Token HMAC untuk halaman anggota
+- [x] CI: test + build
+- [x] README sembilan bagian
+
+## Fase 2 — agen (selesai, kecuali evaluasi model)
+
+- [x] Skema keluaran Zod
+- [x] Rantai model primer → fallback → aturan deterministik
+- [x] Pemeriksaan kutipan (`isGrounded`, minimal 20 karakter)
+- [x] Resolusi pemilik dari nama atau kutipan
+- [x] Pemeriksaan kalender (tenggat lampau, akhir pekan)
+- [x] Deteksi tugas berulang (Jaccard ≥ 0,5)
+- [x] Jejak agen empat langkah, disimpan di rapat
+- [ ] Evaluasi pada transkrip nyata dengan kunci API (butuh `GEMINI_API_KEY`)
+- [ ] Penyetelan prompt berdasarkan hasil evaluasi
+
+## Fase 3 — dua gerbang (selesai)
+
+- [x] Gate 1: ubah judul/pemilik/tenggat, buang, setujui
+- [x] Tugas tanpa pemilik tidak ditagih
+- [x] Gate 2: draft pesan bisa diedit, disetujui, atau ditolak
+- [x] Pengiriman email lewat Resend bila tersedia
+- [x] Audit per kejadian, termasuk aktor `louis`
+
+## Fase 4 — penjadwal (selesai)
+
+- [x] Aturan frekuensi, jam kerja, ambang eskalasi
+- [x] Idempotensi terhadap usulan yang menunggu
+- [x] Eskalasi diarahkan ke atasan
+- [x] Tugas `blocked` langsung diusulkan eskalasi
+- [x] Route `/api/cron/remind` dengan secret opsional
+- [x] Tombol jalankan manual untuk demo
+
+## Fase 5 — anggota (selesai)
+
+- [x] Halaman `/t/[token]`
+- [x] Selesai wajib bukti
+- [x] Terhambat memicu eskalasi
+- [x] Perpanjangan 3 hari
+- [x] Riwayat tugas
+
+## Fase 6 — penyimpanan produksi (belum)
+
+- [ ] Migrasi ke Postgres/Supabase sesuai `docs/06`
+- [ ] Unik parsial untuk usulan pending
+- [ ] RLS aktif, hak tulis client dicabut
+- [ ] Skrip seed SQL
+- [ ] Uji beban ringan: 50 tugas, 200 kejadian
+
+## Fase 7 — identitas (belum)
+
+- [ ] Login PM (magic link atau OAuth)
+- [ ] Peran: PM, anggota, admin
+- [ ] Otorisasi per rapat
+- [ ] Hapus ketergantungan pada `src/lib/session.ts`
+
+## Fase 8 — rilis dan materi (belum)
+
+- [ ] Deploy produksi dan uji alur penuh dari URL publik
+- [ ] Evaluasi model dan laporan di `docs/16`
+- [ ] Proposal final (`docs/20`)
+- [ ] Poster 1080 × 1350
+- [ ] Video satu take (`docs/21`)
+- [ ] Latihan tanya jawab
+
+## Urutan kalau waktu menyempit
+
+1. Deploy + Supabase (wajib; tanpa ini demo tidak bisa diakses juri).
+2. Evaluasi model dan perbaikan prompt.
+3. Proposal, poster, video.
+4. Login dan peran (boleh dikorbankan; sudah dinyatakan di batasan).
+5. Transkripsi audio (boleh tidak ada).
