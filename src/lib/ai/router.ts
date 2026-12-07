@@ -1,0 +1,76 @@
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { generateText, type LanguageModel } from 'ai';
+import { env } from '@/lib/env';
+import type { Person } from '@/lib/types';
+import type { Proposal } from './schemas';
+
+export type ModelResult = {
+  proposals: Proposal[];
+  source: 'gemini' | 'fallback';
+  model: string;
+  error?: string;
+};
+
+function prompt(transcript: string, people: Person[], today: string): string {
+  return [
+    'Kamu asisten rapat. Dari transkrip, ambil HANYA komitmen atau tugas yang eksplisit.',
+    'Aturan:',
+    '1. quote HARUS potongan persis dari transkrip (tanpa mengubah kata).',
+    '2. due_date hanya diisi kalau transkrip menyebut waktu. Format YYYY-MM-DD. Hari ini ' + today + '.',
+    '3. owner_name hanya dari daftar peserta berikut: ' + people.map((p) => p.name).join(', ') + '.',
+    '4. Jangan mengarang tugas. Kalau tidak ada komitmen, kembalikan array kosong.',
+    '5. Maksimal 12 tugas.',
+    'Jawab HANYA JSON: {"tasks":[{"title":"...","owner_name":"...|null","due_date":"YYYY-MM-DD|null","priority":1,"quote":"...","confidence":0.0}]}',
+    'Transkrip:',
+    transcript.slice(0, 12_000),
+  ].join('\n');
+}
+
+function parseJson(text: string): unknown {
+  const match = text.match(/\{[\s\S]*\}/);
+  return JSON.parse(match ? match[0] : text);
+}
+
+async function tryModel(
+  modelId: string,
+  model: LanguageModel,
+  transcript: string,
+  people: Person[],
+  today: string
+): Promise<Proposal[] | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const { text } = await generateText({
+      model,
+      abortSignal: controller.signal,
+      messages: [{ role: 'user', content: prompt(transcript, people, today) }],
+    });
+    const raw = parseJson(text) as { tasks?: unknown };
+    return Array.isArray(raw.tasks) ? (raw.tasks as Proposal[]) : null;
+  } catch (error) {
+    console.error(`[ai] ${modelId} gagal:`, error instanceof Error ? error.message : error);
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/**
+ * Rantai model: primer -> fallback -> null (pemanggil memakai aturan deterministik).
+ * Perpindahan hanya pada kuota habis, galat server, timeout, atau output tidak valid.
+ */
+export async function extractWithModel(
+  transcript: string,
+  people: Person[],
+  today: string
+): Promise<ModelResult | null> {
+  if (!env.geminiKey) return null;
+
+  const provider = createGoogleGenerativeAI({ apiKey: env.geminiKey });
+  for (const modelId of [env.geminiPrimary, env.geminiFallback]) {
+    const proposals = await tryModel(modelId, provider(modelId), transcript, people, today);
+    if (proposals) return { proposals, source: 'gemini', model: modelId };
+  }
+  return { proposals: [], source: 'fallback', model: 'none', error: 'semua model gagal' };
+}

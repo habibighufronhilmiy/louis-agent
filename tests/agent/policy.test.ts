@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { decide, dueEndOfDay, POLICY, withinWorkHours } from '@/features/agent/policy';
+import type { Task } from '@/lib/types';
+
+function task(overrides: Partial<Task> = {}): Task {
+  return {
+    id: 't1',
+    meetingId: 'm1',
+    title: 'Kirim revisi copy',
+    ownerId: 'p1',
+    ownerName: 'Rani',
+    dueDate: '2026-12-07',
+    priority: 2,
+    quote: 'Saya kirim revisi copy paling lambat Jumat.',
+    confidence: 0.8,
+    status: 'assigned',
+    recurring: false,
+    evidence: null,
+    reminderCount: 0,
+    lastNudgeAt: null,
+    escalatedAt: null,
+    createdAt: '2026-12-01T10:00:00.000Z',
+    updatedAt: '2026-12-01T10:00:00.000Z',
+    ...overrides,
+  };
+}
+
+describe('decide', () => {
+  it('mengingatkan sekali saat tenggat besok', () => {
+    const now = new Date(2026, 11, 6, 10, 0);
+    expect(decide(task(), { now, nudgesLastWeek: 0 })?.kind).toBe('nudge');
+  });
+
+  it('mengingatkan saat tenggat baru lewat dan belum pernah diingatkan', () => {
+    const now = new Date(2026, 11, 8, 10, 0);
+    expect(decide(task(), { now, nudgesLastWeek: 0 })?.kind).toBe('nudge');
+  });
+
+  it('mengusulkan eskalasi setelah lewat dua hari dan sudah diingatkan', () => {
+    const now = new Date(2026, 11, 10, 10, 0);
+    const decision = decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 1 });
+    expect(decision?.kind).toBe('escalate');
+  });
+
+  it('tidak mengusulkan apa pun saat batas pengingat mingguan tercapai', () => {
+    const now = new Date(2026, 11, 10, 10, 0);
+    expect(decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 2 })).toBeNull();
+  });
+
+  it('menghormati status yang sudah selesai, dibuang, atau masih draft', () => {
+    const now = new Date(2026, 11, 20, 10, 0);
+    for (const status of ['done', 'dropped', 'draft', 'escalated'] as const) {
+      expect(decide(task({ status }), { now, nudgesLastWeek: 0 })).toBeNull();
+    }
+  });
+
+  it('menaikkan tugas yang dilaporkan terhambat ke manusia, bukan menagih lagi', () => {
+    const now = new Date(2026, 11, 6, 10, 0);
+    expect(decide(task({ status: 'blocked' }), { now, nudgesLastWeek: 0 })?.kind).toBe('escalate');
+  });
+
+  it('mengingatkan tugas tanpa tenggat setelah tiga hari', () => {
+    const now = new Date(2026, 11, 10, 10, 0);
+    const decision = decide(task({ dueDate: null, createdAt: '2026-12-01T10:00:00.000Z' }), {
+      now,
+      nudgesLastWeek: 0,
+    });
+    expect(decision?.kind).toBe('nudge');
+  });
+});
+
+describe('policy helpers', () => {
+  it('hanya mengirim di dalam jam kerja', () => {
+    expect(withinWorkHours(new Date(2026, 11, 7, 8, 59), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date(2026, 11, 7, 9, 0), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date(2026, 11, 7, 17, 0), POLICY)).toBe(false);
+  });
+
+  it('menganggap tenggat berakhir pukul 17.00 hari itu', () => {
+    const due = dueEndOfDay('2026-12-07');
+    expect(due.getHours()).toBe(17);
+    expect(due.getDate()).toBe(7);
+  });
+});

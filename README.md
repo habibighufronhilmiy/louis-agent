@@ -1,0 +1,145 @@
+# Louis — agen tindak lanjut rapat
+
+Rapat selesai, notulen dibuat, action item ditulis, lalu tidak ada yang mengerjakan.
+Louis mengubah transkrip rapat menjadi tugas yang punya pemilik dan tenggat, lalu
+menagihnya sampai selesai — dan berhenti di gerbang persetujuan manusia sebelum
+menghubungi siapa pun.
+
+Dibuat untuk **Tech League 2026, cabang Software Development** (GDG on Campus IPB
+University), tema *Agentic Era: Human-AI Collaboration in the Digital Economy*.
+
+## Masalah
+
+Di agensi kecil, project manager menulis action item di notulen lalu menagihnya
+secara manual. Yang terjadi: sebagian tidak pernah dikerjakan, sebagian dikerjakan
+terlambat tanpa ada yang tahu, dan rapat berikutnya mengulang masalah yang sama.
+Aplikasi catatan tugas tidak menyelesaikan ini karena tetap butuh manusia untuk
+mengingat, menagih, dan menaikkan masalah.
+
+## Fitur utama
+
+- **Ekstraksi dengan kutipan wajib.** Setiap usulan tugas membawa potongan transkrip
+  aslinya. Usulan yang kutipannya tidak cocok dibuang sebelum masuk database.
+- **Gerbang 1 — review.** Manusia mengubah judul, pemilik, dan tenggat, atau
+  membuang usulan. Tidak ada tugas aktif sebelum disetujui.
+- **Gerbang 2 — pengingat dan eskalasi.** Louis menyusun pesan, manusia membaca,
+  mengedit, lalu menyetujui. Tidak ada email yang terkirim tanpa keputusan manusia.
+- **Aturan penagihan deterministik.** Maksimal 2 pengingat per tugas per minggu,
+  hanya pada jam kerja, eskalasi setelah 2 hari lewat tenggat dan sudah diingatkan.
+- **Tautan bertoken.** Pemilik tugas membuka satu tautan, menandai selesai dengan
+  bukti, terhambat, atau minta perpanjangan. Tidak ada parsing balasan email.
+- **Jejak agen.** Setiap tool yang dipanggil beserta masukannya ditampilkan di
+  halaman rapat, dan setiap aksi tercatat di halaman audit.
+
+## Arsitektur
+
+```mermaid
+flowchart LR
+  T[Transkrip] --> E[runExtraction]
+  E --> M[Model: primer -> fallback]
+  M --> G{Pemeriksaan kutipan}
+  E --> R[Aturan: pemilik, kalender, tugas berulang]
+  G --> D[Draft tugas]
+  R --> D
+  D --> H1[Gerbang 1: manusia]
+  H1 --> A[Tugas aktif]
+  A --> C[Cron: penjadwal]
+  C --> H2[Gerbang 2: manusia]
+  H2 --> N[Email / inbox]
+  N --> L[Tautan bertoken]
+  L --> S[Status: selesai / terhambat / perpanjangan]
+```
+
+Detail alur, tool, dan aturan ada di [`docs/01-alur-dan-arsitektur.md`](docs/01-alur-dan-arsitektur.md).
+
+## Tech stack
+
+- Next.js 16 (App Router), React 19, TypeScript strict
+- Tailwind CSS 4
+- Zod untuk validasi keluaran model
+- Vercel AI SDK + Gemini (`@ai-sdk/google`), dengan fallback rule-based
+- Vitest
+- Penyimpanan: berkas JSON lokal (`.data/db.json`) untuk demo, dibungkus satu modul
+  `src/lib/db.ts` supaya bisa diganti Postgres/Supabase tanpa menyentuh fitur
+
+## Prasyarat
+
+- Node.js 20 atau lebih baru (diuji pada Node 22)
+- npm
+- Opsional: `GEMINI_API_KEY` untuk ekstraksi dengan model. Tanpa kunci ini aplikasi
+  tetap berjalan memakai ekstraksi rule-based.
+
+## Environment variables
+
+Lihat `.env.example`.
+
+| Variabel | Wajib | Fungsi |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | tidak | Mengaktifkan ekstraksi dengan model |
+| `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback |
+| `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
+| `RESEND_API_KEY` | tidak | Mengirim email sungguhan |
+| `RESEND_FROM` | tidak | Alamat pengirim |
+| `TOKEN_SECRET` | produksi | Menandatangani tautan tugas |
+| `CRON_SECRET` | tidak | Melindungi `/api/cron/remind` |
+| `LOUIS_DB_FILE` | tidak | Lokasi berkas data |
+
+## Menjalankan
+
+```bash
+npm ci
+cp .env.example .env.local   # opsional, isi kunci bila punya
+npm run dev
+```
+
+Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
+
+Perintah lain:
+
+```bash
+npm test          # unit test
+npm run typecheck # TypeScript
+npm run build     # build produksi
+npm run seed      # hapus data demo, lalu mulai ulang server
+npm run smoke     # cek route utama (server harus berjalan)
+```
+
+## Contoh penggunaan
+
+1. Buka **Rapat baru**, tempel transkrip, simpan.
+2. Tekan **Jalankan Louis**. Halaman rapat menampilkan jejak agen dan daftar usulan
+   dengan kutipan sumber serta skor keyakinan.
+3. Ubah pemilik atau tenggat bila perlu, hilangkan centang untuk membuang, lalu
+   **Setujui & aktifkan**.
+4. Buka **Persetujuan**, tekan **Jalankan penjadwal** (centang *abaikan jam kerja*
+   bila sedang di luar 09.00–17.00). Muncul usulan pengingat/eskalasi.
+5. Baca, edit bila perlu, lalu **Setujui & kirim**. Tanpa `RESEND_API_KEY`,
+   pengiriman dicatat di audit dan inbox aplikasi.
+6. Buka **Tugas**, salin tautan tugas, lalu tandai selesai dengan bukti. Tugas
+   ditutup dan muncul di audit.
+
+## Akun demo
+
+Tidak ada login pada versi ini. Pengguna yang dicatat sebagai pengambil keputusan
+ada di `src/lib/session.ts` (Dinda Pratiwi, project manager). Semua data sintetis:
+empat orang, tiga rapat, sembilan tugas dengan berbagai status.
+
+## Pengujian
+
+`npm test` mencakup aturan penagihan (jam kerja, batas mingguan, eskalasi),
+pemeriksaan kutipan, ekstraksi rule-based, deteksi tugas berulang, penjadwal, dan
+tanda tangan tautan tugas.
+
+## Batasan yang diakui
+
+- Penyimpanan JSON satu proses, bukan database produksi.
+- Belum ada autentikasi; identitas pengambil keputusan masih tetap.
+- Transkripsi audio belum ada — input berupa teks.
+- Tanpa `RESEND_API_KEY`, email tidak benar-benar terkirim.
+- Kalender hanya memeriksa akhir pekan, belum hari libur nasional.
+
+## Lisensi & kredit
+
+MIT. Pola arsitektur (rantai model + validasi Zod + gerbang manusia) mengacu pada
+proyek sebelumnya milik tim yang sama, EcoSort AI; seluruh modul agen, state
+machine, penjadwal, dan gerbang pada proyek ini dibangun baru.
