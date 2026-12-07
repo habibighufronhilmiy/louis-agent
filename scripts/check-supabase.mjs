@@ -1,0 +1,45 @@
+import { createClient } from '@supabase/supabase-js';
+
+const url = process.env.SUPABASE_URL;
+const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!url || !key) {
+  console.error('GAGAL: SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY kosong di .env.local.');
+  console.error('Jalankan: node --env-file=.env.local scripts/check-supabase.mjs');
+  process.exit(1);
+}
+if (key.length < 100) {
+  console.error('GAGAL: kunci terlalu pendek. Pastikan memakai kunci service_role, bukan anon.');
+  process.exit(1);
+}
+
+const client = createClient(url, key, { auth: { persistSession: false } });
+const tables = ['people', 'meetings', 'tasks', 'events', 'approvals'];
+let failed = 0;
+
+console.log(`Proyek: ${url}`);
+
+for (const table of tables) {
+  const { count, error } = await client
+    .from(table)
+    .select('*', { count: 'exact', head: true });
+
+  if (error) {
+    failed += 1;
+    console.log(`GAGAL  ${table.padEnd(10)} ${error.message}`);
+    continue;
+  }
+  console.log(`ok     ${table.padEnd(10)} ${count} baris`);
+}
+
+const { data, error } = await client.from('approvals').select('status').eq('status', 'pending');
+if (!error && data && data.length > 1) {
+  console.log('catatan: ada lebih dari satu usulan pending; cek indeks approvals_pending_unique.');
+}
+
+if (failed > 0) {
+  console.error(`\n${failed} tabel bermasalah. Jalankan supabase/migrations/0001_init.sql dulu.`);
+  process.exit(1);
+}
+
+console.log('\nSkema terbaca. Kalau people masih 0, buka aplikasi sekali untuk menanam seed demo.');
