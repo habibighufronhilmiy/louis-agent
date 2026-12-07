@@ -93,8 +93,9 @@ Respons 401 bila secret salah. Respons 200 dengan `proposed: 0` dan
 
 Jadwal Vercel ada di `vercel.json`: `0 9 * * *` (UTC) = 16.00 WIB. Jadwal ini
 dipilih agar tetap lolos pemeriksaan jam kerja sebelum perhitungan zona waktu
-dipindah ke `Asia/Jakarta` (lihat `docs/22`). Setelah itu, jadwal boleh digeser
-ke 02.00 UTC (09.00 WIB).
+dipindah ke `Asia/Jakarta`. Setelah perpindahan itu, jadwal harus digeser ke
+02.00 UTC (09.00 WIB); catat utang teknis ini di `docs/17` saat perubahan
+tersebut dikerjakan.
 
 Sifat: idempoten terhadap usulan yang sudah `pending`; memanggil dua kali tidak
 menggandakan.
