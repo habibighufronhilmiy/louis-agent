@@ -54,3 +54,7 @@
   ke 0,5 setelah diuji pada kalimat nyata. Semua tercatat di `docs/17`.
 - 2026-12-07: proyek dipindah ke `Documents/lomba3`, build dan test diulang di
   lokasi baru, hasil tetap 32 test lulus.
+- 2026-12-07: auth cron diperbaiki untuk Vercel (`Authorization: Bearer`), route
+  gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
+  `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
+  (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
