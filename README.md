@@ -82,7 +82,7 @@ Halaman anggota (lewat tautan bertoken):
 
 ## Prasyarat
 
-- Node.js 20 atau lebih baru (diuji pada Node 22)
+- Node.js 22.12 atau lebih baru (diuji pada Node 22.23)
 - npm
 - Opsional: `GEMINI_API_KEY` untuk ekstraksi dengan model. Tanpa kunci ini aplikasi
   tetap berjalan memakai ekstraksi rule-based.

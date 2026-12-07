@@ -129,7 +129,7 @@ Aturan keras (agen AI WAJIB mematuhi):
 
 ## 7. Batasan teknis
 
-- TypeScript `strict: true`, Node ≥ 20.
+- TypeScript `strict: true`, Node ≥ 22.12.
 - Semua akses penyimpanan lewat `src/lib/db.ts`. Jangan memakai `fs` atau
   `@supabase/supabase-js` di tempat lain. Saat menambah kolom, ubah adapter
   Supabase dan SQL migrasi bersamaan.
