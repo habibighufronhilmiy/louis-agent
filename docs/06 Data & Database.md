@@ -1,9 +1,16 @@
 # 06 Data & Database
 
-## Bentuk penyimpanan saat ini
+## Bentuk penyimpanan
 
-Satu berkas JSON di `.data/db.json` (bisa diubah lewat `LOUIS_DB_FILE`).
-Lima koleksi, tidak ada relasi yang dipaksakan oleh basis data.
+Ada dua adapter dengan bentuk data yang sama:
+
+- **Supabase (Postgres)** — dipakai bila `SUPABASE_URL` dan
+  `SUPABASE_SERVICE_ROLE_KEY` diisi. Ini jalur produksi.
+- **Berkas JSON** di `.data/db.json` — dipakai bila env Supabase kosong. Untuk
+  pengembangan lokal, test, dan demo offline.
+
+Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
+`events`, `approvals`. Kode fitur tidak tahu backend mana yang aktif.
 
 ```
 {
@@ -98,9 +105,10 @@ Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
 5. Transisi status hanya terjadi di tiga tempat: `approveDrafts`, `runChase`
    (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia).
 
-## Jalur pindah ke Postgres
+## Skema Supabase
 
-Yang perlu dibuat saat pindah:
+Berkas migrasi yang dijalankan: `supabase/migrations/0001_init.sql`. Salinan di
+bawah untuk rujukan cepat; berkas SQL adalah sumber kebenaran.
 
 ```sql
 create table people (
@@ -184,4 +192,6 @@ Catatan penting:
 beragam (termasuk satu yang sudah lewat tenggat, satu berulang, satu selesai
 dengan bukti), dan satu usulan eskalasi yang menunggu. Semua sintetis.
 
-`npm run seed` menghapus berkas data; seed ditanam ulang saat server dijalankan.
+- JSON: `npm run seed` menghapus berkas; seed ditanam ulang saat server berjalan.
+- Supabase: seed ditanam otomatis saat tabel `people` kosong. Untuk mengulang,
+  kosongkan kelima tabel lewat SQL Editor, lalu buka aplikasi sekali.

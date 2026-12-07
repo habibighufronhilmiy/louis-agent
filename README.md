@@ -77,8 +77,8 @@ Halaman anggota (lewat tautan bertoken):
 - Zod untuk validasi keluaran model
 - Vercel AI SDK + Gemini (`@ai-sdk/google`), dengan fallback rule-based
 - Vitest
-- Penyimpanan: berkas JSON lokal (`.data/db.json`) untuk demo, dibungkus satu modul
-  `src/lib/db.ts` supaya bisa diganti Postgres/Supabase tanpa menyentuh fitur
+- Penyimpanan: Supabase (Postgres) untuk produksi; berkas JSON lokal sebagai
+  fallback saat env Supabase kosong. Keduanya di balik `src/lib/db.ts`.
 
 ## Prasyarat
 
@@ -94,6 +94,8 @@ Lihat `.env.example`.
 | Variabel | Wajib | Fungsi |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | tidak | Mengaktifkan ekstraksi dengan model |
+| `SUPABASE_URL` | tidak | Mengaktifkan penyimpanan Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | tidak | Kunci service role, hanya di server |
 | `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback |
 | `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
 | `RESEND_API_KEY` | tidak | Mengirim email sungguhan |
@@ -111,6 +113,15 @@ npm run dev
 ```
 
 Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
+
+Untuk memakai Supabase (disarankan sebelum deploy):
+
+1. Buat proyek Supabase, lalu jalankan `supabase/migrations/0001_init.sql` di SQL
+   Editor.
+2. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
+3. Buka aplikasi sekali; seed demo ditanam otomatis saat tabel `people` kosong.
+
+Tanpa dua variabel itu, aplikasi memakai `.data/db.json`.
 
 Perintah lain:
 
@@ -182,7 +193,8 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Batasan yang diakui
 
-- Penyimpanan JSON satu proses, bukan database produksi.
+- Jalur Supabase belum diuji terhadap proyek nyata (JSON sudah teruji).
+- Penyimpanan Supabase menulis seluruh snapshot, belum atomik per perubahan.
 - Belum ada autentikasi; identitas pengambil keputusan masih tetap.
 - Transkripsi audio belum ada — input berupa teks.
 - Tanpa `RESEND_API_KEY`, email tidak benar-benar terkirim.

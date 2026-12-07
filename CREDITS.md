@@ -9,6 +9,7 @@
 | zod | MIT | Validasi keluaran model dan input |
 | ai | Apache-2.0 | Memanggil model (Vercel AI SDK) |
 | @ai-sdk/google | Apache-2.0 | Provider Gemini |
+| @supabase/supabase-js | MIT | Penyimpanan produksi (Supabase) |
 | tailwindcss, @tailwindcss/postcss | MIT | Styling |
 | typescript | Apache-2.0 | Bahasa |
 | vitest | MIT | Pengujian |
