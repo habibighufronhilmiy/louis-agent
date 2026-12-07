@@ -1,0 +1,76 @@
+{
+  "note": "Label manual untuk data/eval/transcripts. Tanggal memakai tahun berjalan saat evaluasi dijalankan. Cocokkan dengan keluaran sebelum disetujui di gate 1.",
+  "cases": [
+    {
+      "file": "01-komitmen-jelas.txt",
+      "expected_tasks": [
+        {
+          "title_contains": "revisi copy",
+          "owner": "Rani Kusuma",
+          "due": "Jumat"
+        },
+        {
+          "title_contains": "aset foto",
+          "owner": "Bagas Nugroho",
+          "due": "Senin"
+        }
+      ]
+    },
+    {
+      "file": "02-tanpa-pemilik.txt",
+      "expected_tasks": [
+        { "title_contains": "akun demo", "owner": null, "due": "Rabu" },
+        { "title_contains": "pertanyaan", "owner": null, "due": null }
+      ]
+    },
+    {
+      "file": "03-tenggat-relatif.txt",
+      "expected_tasks": [
+        { "title_contains": "jadwal shooting", "owner": "Sinta Maharani", "due": "besok" },
+        { "title_contains": "harga", "owner": "Rani Kusuma", "due": "minggu depan" },
+        { "title_contains": "laporan progres", "owner": "Bagas Nugroho", "due": "lusa" }
+      ]
+    },
+    { "file": "04-tanpa-komitmen.txt", "expected_tasks": [] },
+    {
+      "file": "05-komitmen-ganda.txt",
+      "expected_tasks": [
+        { "title_contains": "laporan mingguan", "owner": "Rani Kusuma", "due": "Jumat" }
+      ]
+    },
+    {
+      "file": "06-nama-ambigu.txt",
+      "expected_tasks": [
+        { "title_contains": "halaman harga", "owner": "Rani Kusuma", "due": "besok" },
+        { "title_contains": "stok merchandise", "owner": null, "due": "besok" }
+      ]
+    },
+    {
+      "file": "07-tenggat-lampau.txt",
+      "expected_tasks": [
+        { "title_contains": "proposal", "owner": "Sinta Maharani", "due": "2026-12-01" },
+        { "title_contains": "dokumentasi handover", "owner": "Bagas Nugroho", "due": null }
+      ]
+    },
+    {
+      "file": "08-campur-bahasa.txt",
+      "expected_tasks": [
+        { "title_contains": "client feedback", "owner": "Rani Kusuma", "due": "Friday" },
+        { "title_contains": "hero section", "owner": "Bagas Nugroho", "due": "next Monday" }
+      ]
+    },
+    {
+      "file": "09-pertanyaan-mirip-komitmen.txt",
+      "expected_tasks": [
+        { "title_contains": "invoice", "owner": "Rani Kusuma", "due": "besok" }
+      ]
+    },
+    {
+      "file": "10-berulang.txt",
+      "expected_tasks": [
+        { "title_contains": "invoice klien Nusa", "owner": "Rani Kusuma", "due": "akhir bulan" },
+        { "title_contains": "laporan progres", "owner": "Bagas Nugroho", "due": "Rabu" }
+      ]
+    }
+  ]
+}
