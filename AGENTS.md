@@ -71,6 +71,20 @@ Aturan:
 4. PR butuh CI hijau (typecheck, test, build) dan satu anggota lain mencoba
    perubahannya.
 
+Ukuran dan cakupan PR:
+
+- Satu PR = satu tujuan yang bisa dijelaskan dalam satu kalimat, termasuk test
+  dan dokumen yang dibutuhkan tujuan itu.
+- Beberapa commit boleh dalam satu PR, asal menuju tujuan yang sama.
+- Jangan menggabungkan dua pekerjaan yang tidak berhubungan. Kalau judulnya butuh
+  kata "dan", pecah.
+- Patokan: di atas ±400 baris diff atau menyentuh beberapa modul tak berkaitan,
+  pecah menjadi PR terpisah.
+- Saat meninjau: cek CI lebih dulu. Kalau merah, minta diperbaiki tanpa membaca
+  diff. Baru setelah hijau, baca perubahannya.
+- PR yang menganggur lebih dari sehari: minta pemiliknya menarik `dev` terbaru
+  sebelum digabungkan.
+
 Aturan keras (agen AI WAJIB mematuhi):
 
 - **Jangan pernah commit langsung ke `main` atau `dev`.**
