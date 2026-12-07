@@ -69,7 +69,11 @@ Kegagalan: `redirect('/t/<token>?err=<pesan>')`.
 
 ### `GET|POST /api/cron/remind`
 
-Header: `x-cron-secret` bila `CRON_SECRET` diisi.
+Header: `Authorization: Bearer <CRON_SECRET>` — format yang dikirim Vercel Cron.
+`x-cron-secret` tetap diterima untuk panggilan manual.
+
+Bila `CRON_SECRET` kosong: di produksi route menolak (500, gagal tertutup); di
+non-produksi panggilan lokal diizinkan agar mudah dites.
 
 Respons 200:
 
@@ -86,6 +90,12 @@ Respons 200:
 
 Respons 401 bila secret salah. Respons 200 dengan `proposed: 0` dan
 `skipped: "di luar jam kerja"` bila dipanggil di luar 09.00–17.00.
+
+Jadwal Vercel ada di `vercel.json`: `0 9 * * *` (UTC) = 16.00 WIB. Jadwal ini
+dipilih agar tetap lolos pemeriksaan jam kerja sebelum perhitungan zona waktu
+dipindah ke `Asia/Jakarta`. Setelah perpindahan itu, jadwal harus digeser ke
+02.00 UTC (09.00 WIB); catat utang teknis ini di `docs/17` saat perubahan
+tersebut dikerjakan.
 
 Sifat: idempoten terhadap usulan yang sudah `pending`; memanggil dua kali tidak
 menggandakan.

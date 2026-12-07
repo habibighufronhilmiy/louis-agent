@@ -59,7 +59,8 @@ flowchart TB
 
 ## Alur permintaan: penagihan
 
-1. Cron memanggil `/api/cron/remind` (header `x-cron-secret` bila diisi).
+1. Cron Vercel memanggil `/api/cron/remind` dengan header
+   `Authorization: Bearer <CRON_SECRET>`.
 2. `runChase` memeriksa jam kerja, lalu setiap tugas: status, tenggat, jumlah
    pengingat 7 hari terakhir, dan apakah sudah ada usulan yang menunggu.
 3. Untuk setiap keputusan, dibuat baris `approvals` berstatus `pending` dan satu
@@ -92,7 +93,9 @@ catatan `shortcut:` ada di kode.
 - Variabel lingkungan: lihat `.env.example`.
 - Supabase: jalankan `supabase/migrations/0001_init.sql` sekali di SQL Editor.
   Seed demo ditanam otomatis saat tabel `people` masih kosong.
-- Cron harian memanggil route penjadwal dengan `CRON_SECRET`.
+- Cron harian dijadwalkan `vercel.json` (`0 9 * * *` UTC = 16.00 WIB) dan
+  memanggil route penjadwal dengan `CRON_SECRET`; produksi menolak bila secret
+  kosong.
 
 ## Keamanan
 
