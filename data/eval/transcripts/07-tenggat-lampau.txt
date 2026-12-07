@@ -1,0 +1,5 @@
+Dinda: Sekalian kita tutup yang tertunda.
+Dinda: Sinta, tolong kirim proposal tanggal 1 Desember.
+Sinta: Baik, saya kirim proposal tanggal 1 Desember.
+Dinda: Bagas, rapikan dokumentasi handover sprint 13.
+Bagas: Saya rapikan minggu ini.

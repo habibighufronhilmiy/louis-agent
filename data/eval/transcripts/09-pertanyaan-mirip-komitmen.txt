@@ -1,0 +1,6 @@
+Dinda: Apakah kamu sudah kirim laporan mingguan?
+Rani: Sudah, saya kirim tadi pagi.
+Dinda: Apakah invoice klien sudah di-update?
+Rani: Belum, masih menunggu konfirmasi.
+Dinda: Kalau begitu, Rani tolong update invoice klien besok.
+Rani: Baik, besok saya update.

@@ -11,6 +11,8 @@
 | `@ai-sdk/google` | Apache-2.0 | Provider Gemini |
 | `tailwindcss`, `@tailwindcss/postcss` | MIT | Styling |
 | `vitest` | MIT | Pengujian |
+| `eslint`, `eslint-config-next` | MIT | Lint |
+| `playwright` | Apache-2.0 | Tangkapan layar dokumentasi |
 | `typescript` | Apache-2.0 | Bahasa |
 
 Semua dependensi dibaca langsung dari `package.json`. Tidak ada library UI
