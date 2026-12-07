@@ -1,12 +1,18 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.SUPABASE_URL;
+const rawUrl = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+// Dashboard menampilkan dua URL; yang benar adalah Project URL tanpa /rest/v1.
+const url = (rawUrl ?? '').replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
 
 if (!url || !key) {
   console.error('GAGAL: SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY kosong di .env.local.');
   console.error('Jalankan: node --env-file=.env.local scripts/check-supabase.mjs');
   process.exit(1);
+}
+if (url !== rawUrl) {
+  console.log(`catatan: SUPABASE_URL dirapikan dari ${rawUrl}`);
 }
 
 const looksLikePublishable = key.startsWith('sb_publishable_') || key.startsWith('anon');
