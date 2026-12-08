@@ -1,14 +1,15 @@
 # 00 Handover
 
-## Status (7 Desember 2026)
+## Status (8 Desember 2026)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
 - Scaffold selesai dan berjalan lokal: 8 route, 32 test lulus, `npm run build` sukses.
 - Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
   memakai aturan deterministik, bukan model.
-- Penyimpanan: adapter Supabase (tabel penuh + RLS) sudah ada dan dipilih sebagai
-  jalur produksi; berkas JSON tetap dipakai untuk lokal. Jalur Supabase **belum
-  diuji** terhadap proyek Supabase nyata.
+- Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
+  produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
+  proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
+  token, dan reset berjalan.
 - Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
 
 ## Keputusan
@@ -41,7 +42,7 @@
 1. Isi `GEMINI_API_KEY`, jalankan ekstraksi pada satu transkrip nyata, catat
    hasilnya di `docs/16 Evaluasi Model.md`.
 2. Deploy ke Vercel, uji alur penuh dari URL publik.
-3. Ganti `src/lib/db.ts` ke Supabase sebelum final (satu berkas).
+3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
 4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
 5. Latihan tanya jawab memakai `docs/15`.
 
@@ -58,3 +59,10 @@
   gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
   `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
   (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
+- 2026-12-08: jalur Supabase diuji pada proyek nyata. 5 tabel terbaca, seed
+  menghasilkan 4 people / 3 meetings / 9 tasks / 22 events / 1 approval. Cron
+  menolak tanpa Bearer (401) dan menerima dengan Bearer (200), lalu mengusulkan
+  2 pengingat tanpa duplikat. Gerbang 2 mengubah tugas menjadi `nudged`, halaman
+  token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
+  `npm run check:db` masih false positive karena memakai HEAD (204); perbaiki di
+  PR terpisah.
