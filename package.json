@@ -13,6 +13,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "pretest": "npm run typecheck",
     "test": "vitest run",
     "eval": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/agent/eval-real.test.ts",
     "seed": "node scripts/seed.mjs",

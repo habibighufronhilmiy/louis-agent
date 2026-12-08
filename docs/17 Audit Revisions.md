@@ -67,6 +67,18 @@ dan tidak tahu ekstraksi sedang berjalan.
 Perbaikan: `src/components/submit-button.tsx` memakai `useFormStatus`;
 dipakai di ekstraksi, gerbang 1, penjadwal, dan gerbang 2.
 
+**A-11 Hasil keputusan gerbang 2 dibuang dan kutipan sumber tidak tampil.**
+Gejala: setelah menyetujui pengingat, halaman selalu menampilkan "Keputusan
+tersimpan." walau email gagal terkirim; dan reviewer tidak bisa melihat kalimat
+transkrip yang menjadi dasar usulan.
+Penyebab: `decideApprovalAction` mengabaikan nilai balik `decideApproval`, dan
+halaman `/approvals` tidak merender `task.quote`.
+Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
+`rejected`/`stale`); `src/features/approvals/notice.ts` memetakan hasil ke banner
+(`error` untuk gagal kirim, `warn` untuk mode demo atau usulan basi). Halaman
+kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
+tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**

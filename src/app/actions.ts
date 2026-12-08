@@ -71,13 +71,16 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 }
 
 export async function decideApprovalAction(formData: FormData): Promise<void> {
-  await decideApproval(
+  const result = await decideApproval(
     text(formData, 'approvalId'),
     text(formData, 'decision') === 'reject' ? 'reject' : 'approve',
     { subject: text(formData, 'subject'), body: text(formData, 'body') }
   );
   revalidateAll();
-  redirect('/approvals?done=1');
+
+  const detail =
+    result.outcome === 'failed' ? `&reason=${encodeURIComponent(result.reason)}` : '';
+  redirect(`/approvals?${result.outcome}=1${detail}`);
 }
 
 export async function runChaseAction(formData: FormData): Promise<void> {

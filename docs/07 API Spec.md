@@ -49,7 +49,18 @@ Efek: status persetujuan diperbarui. Bila disetujui: email dikirim (bila Resend
 aktif), tugas berubah menjadi `nudged` (dengan `reminderCount + 1`) atau
 `escalated`, kejadian audit dicatat.
 
-Kegagalan: persetujuan yang sudah diproses diabaikan; tidak ada pengiriman.
+Hasil diteruskan ke halaman, bukan dibuang:
+
+| Hasil | Query | Arti |
+| --- | --- | --- |
+| `sent` | `?sent=1` | Email terkirim |
+| `queued` | `?queued=1` | Keputusan tersimpan, email belum dikonfigurasi |
+| `failed` | `?failed=1&reason=<pesan>` | Keputusan tersimpan, pengiriman gagal |
+| `rejected` | `?rejected=1` | Ditolak, tidak ada pengiriman |
+| `stale` | `?stale=1` | Usulan sudah diproses sebelumnya |
+
+Kegagalan: usulan yang sudah diproses tidak dikirim ulang (`stale`). Email yang
+gagal **tidak** dilaporkan sebagai berhasil, walau status tugas sudah berubah.
 
 ### `runChaseAction(formData)`
 
@@ -125,7 +136,12 @@ sekarang.
 | `?err=1` di `/meetings/new` | Judul kosong atau transkrip kurang dari 40 karakter |
 | `?saved=1` di `/meetings/[id]` | Tugas berhasil diaktifkan |
 | `?err=<pesan>` di `/meetings/[id]` | Usulan keyakinan rendah disimpan tanpa dicentang periksa |
-| `?done=1` di `/approvals` | Keputusan tersimpan |
+| `?done=1` di `/approvals` | Keputusan tersimpan (format lama, tetap didukung) |
+| `?sent=1` di `/approvals` | Keputusan tersimpan dan email terkirim |
+| `?queued=1` di `/approvals` | Keputusan tersimpan, email belum dikonfigurasi |
+| `?failed=1&reason=<pesan>` di `/approvals` | Keputusan tersimpan tetapi pengiriman gagal |
+| `?rejected=1` di `/approvals` | Usulan ditolak |
+| `?stale=1` di `/approvals` | Usulan sudah diproses sebelumnya |
 | `?chase=N` di `/approvals` | Penjadwal dijalankan, N usulan baru |
 | `?ok=1` di `/t/[token]` | Perubahan anggota tersimpan |
 | `?err=<pesan>` di `/t/[token]` | Token tidak valid, tugas sudah ditutup, atau bukti kosong |

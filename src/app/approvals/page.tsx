@@ -1,16 +1,36 @@
 import { decideApprovalAction, runChaseAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
-import { Card, Chip, Empty, SectionTitle } from '@/components/ui';
+import {
+  Empty,
+  PageTitle,
+  Section,
+  SectionHead,
+  StatusText,
+  btnPrimary,
+  btnSecondary,
+  cx,
+} from '@/components/ui';
+import { approvalNotice } from '@/features/approvals/notice';
+import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
-import { fmtDateTime, STATUS_LABEL } from '@/lib/format';
+import { fmtDate, fmtDateTime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ApprovalsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string; chase?: string }>;
+  searchParams: Promise<{
+    sent?: string;
+    queued?: string;
+    failed?: string;
+    reason?: string;
+    rejected?: string;
+    stale?: string;
+    done?: string;
+    chase?: string;
+  }>;
 }) {
   const params = await searchParams;
   const db = await getDb();
@@ -21,110 +41,134 @@ export default async function ApprovalsPage({
     .slice(0, 5);
 
   const taskById = new Map(db.tasks.map((task) => [task.id, task]));
+  const notice = approvalNotice(params);
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Persetujuan</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">Gerbang 2 — sebelum Louis menghubungi siapa pun</h1>
-        <p className="mt-3 text-sm text-muted">
-          Pengingat dan eskalasi disusun Louis, lalu berhenti di sini. Kamu bisa mengubah isi pesan,
-          menyetujui, atau menolak.
-        </p>
-      </header>
+    <div>
+      <PageTitle meta="Louis menyusun pesan, kamu yang mengirim. Tidak ada yang keluar tanpa persetujuan.">
+        Persetujuan
+      </PageTitle>
 
-      {params.done ? (
-        <p className="rounded-lg border border-accent/25 bg-accent-soft px-4 py-3 text-sm text-accent">
-          Keputusan tersimpan.
+      {notice ? (
+        <p
+          role="status"
+          className={cx(
+            'mt-6 px-4 py-3 text-sm',
+            notice.tone === 'error'
+              ? 'rounded-md border border-danger/30 bg-flagsoft text-danger'
+              : notice.tone === 'warn'
+                ? 'border-l-2 border-line bg-surface text-muted'
+                : 'border-l-2 border-brand bg-surface'
+          )}
+        >
+          {notice.message}
         </p>
       ) : null}
 
       {params.chase !== undefined ? (
-        <p className="rounded-lg border border-line bg-surface px-4 py-3 text-sm text-muted">
-          Penjadwal dijalankan: {params.chase} usulan baru.
+        <p className="mt-6 border-l-2 border-line bg-surface px-4 py-3 text-sm text-muted">
+          Penjadwal dijalankan, {params.chase} usulan baru.
         </p>
       ) : null}
 
       {!env.resendKey ? (
-        <p className="rounded-lg border border-line bg-surface px-4 py-3 text-xs text-muted">
+        <p className="mt-6 text-[13px] text-muted">
           Mode demo: email belum dikonfigurasi. Persetujuan tetap tercatat di audit dan inbox, jadi
-          alur bisa didemokan tanpa kunci layanan email.
+          alur bisa dinilai tanpa kunci layanan email.
         </p>
       ) : null}
 
-      <Card>
-        <SectionTitle
+      <Section className="mt-8">
+        <SectionHead
           title={`${pending.length} menunggu keputusan`}
-          hint="Tidak ada yang terkirim sebelum kamu menekan setujui"
           action={
-            <form action={runChaseAction} className="flex items-center gap-2">
-              <label className="flex items-center gap-1.5 text-[11px] text-muted">
+            <form action={runChaseAction} className="flex items-center gap-3">
+              <label className="flex items-center gap-1.5 text-[13px] text-muted">
                 <input type="checkbox" name="force" value="on" className="size-3.5" />
                 Abaikan jam kerja
               </label>
               <SubmitButton
                 label="Jalankan penjadwal"
-                pendingLabel="Memeriksa…"
-                className="rounded-md border border-line bg-paper px-3 py-1.5 text-xs font-medium hover:border-accent/40 hover:text-accent"
+                pendingLabel="Memeriksa..."
+                className={btnSecondary}
               />
             </form>
           }
         />
+
         {pending.length === 0 ? (
           <Empty>Tidak ada usulan. Louis hanya menagih saat aturan terpenuhi.</Empty>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul>
             {pending.map((approval) => {
               const task = taskById.get(approval.taskId);
               return (
-                <li key={approval.id} className="px-5 py-5">
-                  <form action={decideApprovalAction} className="space-y-3">
-                    <input type="hidden" name="approvalId" value={approval.id} />
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Chip tone={approval.kind === 'escalate' ? 'warn' : 'accent'}>
-                        {approval.kind === 'escalate' ? 'Usul eskalasi' : 'Usul pengingat'}
-                      </Chip>
-                      {task ? <Chip>{STATUS_LABEL[task.status]}</Chip> : null}
-                      <span className="text-xs text-muted">ke {approval.to}</span>
+                <li key={approval.id} className="border-t border-line py-5">
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px]">
+                    <StatusText tone={approval.kind === 'escalate' ? 'danger' : 'flag'}>
+                      {approval.kind === 'escalate' ? 'usul eskalasi' : 'usul pengingat'}
+                    </StatusText>
+                    {task ? <span className="font-medium">{task.title}</span> : null}
+                    <span className="ml-auto font-mono text-[12px] text-muted tnum">
+                      {fmtDateTime(approval.createdAt)}
+                    </span>
+                  </div>
+
+                  {task ? (
+                    <div className="mb-3 space-y-1.5">
+                      <p className="text-[13px] text-muted">
+                        {task.ownerName}
+                        {task.dueDate ? `, tenggat ${fmtDate(task.dueDate)}` : ', tanpa tenggat'}
+                        {isLowConfidence(task)
+                          ? `, keyakinan ${Math.round(task.confidence * 100)}%`
+                          : ''}
+                      </p>
+                      {task.quote ? (
+                        <blockquote className="border-l-2 border-line pl-3 font-mono text-[13px] leading-[1.7] text-muted">
+                          {task.quote}
+                        </blockquote>
+                      ) : null}
                     </div>
+                  ) : null}
 
-                    {task ? (
-                      <p className="text-sm font-medium">{task.title}</p>
-                    ) : null}
-
-                    <label className="block text-xs">
-                      <span className="mb-1 block uppercase tracking-wider text-muted">Subjek</span>
+                  <form
+                    action={decideApprovalAction}
+                    className="max-w-[720px] rounded-md border border-line bg-surface"
+                  >
+                    <input type="hidden" name="approvalId" value={approval.id} />
+                    <div className="grid gap-x-3 gap-y-1 border-b border-line px-4 py-3 text-[13px] sm:grid-cols-[72px_1fr]">
+                      <span className="text-muted">Kepada</span>
+                      <span className="font-mono">{approval.to}</span>
+                      <span className="text-muted">Subjek</span>
                       <input
                         name="subject"
                         defaultValue={approval.subject}
-                        className="w-full rounded-md border border-line bg-paper px-2 py-1.5 text-sm"
+                        className="w-full bg-transparent font-medium"
                       />
-                    </label>
-
-                    <label className="block text-xs">
-                      <span className="mb-1 block uppercase tracking-wider text-muted">Isi pesan</span>
+                    </div>
+                    <label className="block">
+                      <span className="sr-only">Isi pesan</span>
                       <textarea
                         name="body"
-                        rows={7}
+                        rows={Math.min(12, Math.max(3, approval.body.split('\n').length + 1))}
                         defaultValue={approval.body}
-                        className="w-full rounded-md border border-line bg-paper px-2 py-1.5 font-mono text-[12px] leading-relaxed"
+                        className="w-full resize-none bg-transparent px-4 py-3 font-mono text-[13px] leading-[1.75]"
                       />
                     </label>
-
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
                       <SubmitButton
                         name="decision"
                         value="approve"
-                        label="Setujui & kirim"
-                        pendingLabel="Mengirim…"
-                        className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                        label="Setujui dan kirim"
+                        pendingLabel="Mengirim..."
+                        className={btnPrimary}
                       />
                       <SubmitButton
                         name="decision"
                         value="reject"
                         label="Tolak"
-                        pendingLabel="Menyimpan…"
-                        className="rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-medium text-muted hover:text-warn"
+                        pendingLabel="Menyimpan..."
+                        className={btnSecondary}
                       />
                     </div>
                   </form>
@@ -133,28 +177,31 @@ export default async function ApprovalsPage({
             })}
           </ul>
         )}
-      </Card>
+      </Section>
 
       {decided.length > 0 ? (
-        <Card>
-          <SectionTitle title="Keputusan terakhir" />
-          <ul className="divide-y divide-line">
+        <Section className="mt-10">
+          <SectionHead title="Keputusan terakhir" />
+          <ul>
             {decided.map((approval) => {
               const task = taskById.get(approval.taskId);
               return (
-                <li key={approval.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                  <span className="min-w-0 flex-1 truncate text-muted">
-                    {task?.title ?? approval.taskId}
+                <li
+                  key={approval.id}
+                  className="flex flex-wrap items-baseline gap-x-3 border-t border-line/70 py-3 text-[13px]"
+                >
+                  <span className="min-w-0 flex-1 truncate">{task?.title ?? approval.taskId}</span>
+                  <span className="font-mono text-[12px] text-muted tnum">
+                    {fmtDateTime(approval.decidedAt)}
                   </span>
-                  <span className="text-xs text-muted">{fmtDateTime(approval.decidedAt)}</span>
-                  <Chip tone={approval.status === 'approved' ? 'accent' : 'neutral'}>
-                    {approval.status === 'approved' ? 'Disetujui' : 'Ditolak'}
-                  </Chip>
+                  <span className={approval.status === 'approved' ? 'text-ink' : 'text-muted'}>
+                    {approval.status === 'approved' ? 'disetujui' : 'ditolak'}
+                  </span>
                 </li>
               );
             })}
           </ul>
-        </Card>
+        </Section>
       ) : null}
     </div>
   );

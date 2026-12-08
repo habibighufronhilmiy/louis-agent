@@ -1,7 +1,9 @@
 import { submitTaskStatusAction } from '@/app/actions';
-import { Card, Chip } from '@/components/ui';
+import { SubmitButton } from '@/components/submit-button';
+import { Section, SectionHead, StatusText, btnPrimary, btnSecondary } from '@/components/ui';
+import { dueInfo, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
-import { fmtDate, fmtDateTime, STATUS_LABEL } from '@/lib/format';
+import { fmtDateTime } from '@/lib/format';
 import { verifyTaskToken } from '@/lib/token';
 
 export const dynamic = 'force-dynamic';
@@ -22,104 +24,113 @@ export default async function MemberTaskPage({
 
   if (!task) {
     return (
-      <Card className="mx-auto max-w-xl px-6 py-8">
-        <h1 className="font-serif text-2xl">Tautan tidak valid</h1>
-        <p className="mt-2 text-sm text-muted">
+      <div className="mx-auto max-w-md py-8">
+        <p className="font-mono text-[12px] text-muted">Louis, satu tugas</p>
+        <h1 className="mt-3 text-2xl font-semibold">Tautan tidak valid</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Tautan ini hanya berlaku untuk satu tugas. Minta tautan baru dari pengelola rapat.
         </p>
-      </Card>
+      </div>
     );
   }
 
+  const due = dueInfo(task);
   const events = db.events
     .filter((event) => event.taskId === task.id)
     .sort((a, b) => b.at.localeCompare(a.at));
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <p className="text-xs uppercase tracking-[0.18em] text-muted">Louis · satu tugas</p>
-      <Card className="px-6 py-6">
-        <h1 className="font-serif text-2xl leading-snug">{task.title}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Chip tone={task.status === 'done' ? 'neutral' : 'accent'}>{STATUS_LABEL[task.status]}</Chip>
-          <span className="text-xs text-muted">Tenggat {fmtDate(task.dueDate)}</span>
+    <div className="mx-auto max-w-md">
+      <p className="font-mono text-[12px] text-muted">Louis, satu tugas</p>
+
+      <h1 className="mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.01em]">
+        {task.title}
+      </h1>
+
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px]">
+        <StatusText tone={due.tone}>{due.label}</StatusText>
+        <span className="text-muted">{statusWord(task)}</span>
+        {due.date ? (
+          <span className="font-mono text-[12px] text-muted tnum">tenggat {due.date}</span>
+        ) : null}
+      </div>
+
+      {task.quote ? (
+        <blockquote className="mt-5 rounded-md border border-line bg-surface px-4 py-3 font-mono text-[13px] leading-[1.7] text-muted">
+          {task.quote}
+        </blockquote>
+      ) : null}
+
+      {ok ? (
+        <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+          Tersimpan. Pengelola rapat melihat perubahan ini.
+        </p>
+      ) : null}
+      {err ? (
+        <p
+          role="alert"
+          className="mt-5 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
+        >
+          {err}
+        </p>
+      ) : null}
+
+      <form action={submitTaskStatusAction} className="mt-6 space-y-3">
+        <input type="hidden" name="token" value={token} />
+        <label className="block">
+          <span className="mb-1.5 block text-[13px] text-muted">Bukti atau catatan</span>
+          <textarea
+            name="evidence"
+            rows={3}
+            placeholder="Tautan hasil kerja, atau alasan bila terhambat"
+            className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed transition-colors hover:border-ink/25"
+          />
+        </label>
+        <div className="grid gap-2">
+          <SubmitButton
+            name="action"
+            value="done"
+            label="Selesai"
+            pendingLabel="Menyimpan..."
+            className={`${btnPrimary} h-11 w-full`}
+          />
+          <SubmitButton
+            name="action"
+            value="blocked"
+            label="Terhambat"
+            pendingLabel="Menyimpan..."
+            className={`${btnSecondary} h-11 w-full`}
+          />
+          <SubmitButton
+            name="action"
+            value="extension"
+            label="Butuh 3 hari lagi"
+            pendingLabel="Menyimpan..."
+            className={`${btnSecondary} h-11 w-full`}
+          />
         </div>
-        {task.quote ? (
-          <blockquote className="mt-4 border-l-2 border-line pl-3 text-xs leading-relaxed text-muted">
-            “{task.quote}”
-          </blockquote>
-        ) : null}
+        <p className="text-[13px] leading-relaxed text-muted">
+          Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Louis tidak pernah menutup
+          tugas atas namanya sendiri.
+        </p>
+      </form>
 
-        {ok ? (
-          <p className="mt-4 rounded-md border border-accent/25 bg-accent-soft px-3 py-2 text-sm text-accent">
-            Tersimpan. Pengelola rapat melihat perubahan ini.
-          </p>
-        ) : null}
-        {err ? (
-          <p className="mt-4 rounded-md border border-warn/25 bg-warn-soft px-3 py-2 text-sm text-warn">
-            {err}
-          </p>
-        ) : null}
-
-        <form action={submitTaskStatusAction} className="mt-5 space-y-3">
-          <input type="hidden" name="token" value={token} />
-          <label className="block text-sm">
-            <span className="mb-1 block text-xs uppercase tracking-wider text-muted">
-              Bukti atau catatan
-            </span>
-            <textarea
-              name="evidence"
-              rows={3}
-              placeholder="Tautan hasil kerja, atau alasan bila terhambat"
-              className="w-full rounded-md border border-line bg-paper px-3 py-2 text-sm"
-            />
-          </label>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
-              name="action"
-              value="done"
-              className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-            >
-              Selesai
-            </button>
-            <button
-              type="submit"
-              name="action"
-              value="blocked"
-              className="rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-medium text-muted hover:text-warn"
-            >
-              Terhambat
-            </button>
-            <button
-              type="submit"
-              name="action"
-              value="extension"
-              className="rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-medium text-muted hover:text-accent"
-            >
-              Butuh 3 hari lagi
-            </button>
-          </div>
-          <p className="text-xs text-muted">
-            Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Louis tidak pernah menutup
-            tugas atas namanya sendiri.
-          </p>
-        </form>
-      </Card>
-
-      <Card className="px-6 py-5">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Riwayat</h2>
-        <ol className="mt-3 space-y-3">
+      <Section className="mt-8">
+        <SectionHead title="Riwayat" />
+        <ol>
           {events.map((event) => (
-            <li key={event.id} className="text-xs">
-              <span className="text-muted">{fmtDateTime(event.at)}</span>
-              <span className="mx-2 text-line">·</span>
-              <span>{event.actor}</span>
-              <p className="mt-0.5 text-muted">{event.note}</p>
+            <li key={event.id} className="border-t border-line/70 py-3 text-[13px]">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                <span className="font-mono text-[12px] text-muted tnum">
+                  {fmtDateTime(event.at)}
+                </span>
+                <span className="font-medium">{event.actor}</span>
+              </div>
+              <p className="mt-0.5 leading-relaxed text-muted">{event.note}</p>
             </li>
           ))}
         </ol>
-      </Card>
+      </Section>
     </div>
   );
 }

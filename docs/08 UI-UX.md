@@ -2,83 +2,134 @@
 
 ## Prinsip
 
-1. **Satu keputusan per layar.** Gate 1 hanya tentang menyetujui usulan; gate 2
-   hanya tentang menyetujui pesan keluar.
+1. **Satu keputusan per layar.** Gerbang 1 hanya tentang menyetujui usulan; gerbang
+   2 hanya tentang menyetujui pesan keluar.
 2. **Bukti di samping keputusan.** Kutipan transkrip selalu tampil di samping
    tombol setuju, bukan di halaman lain.
 3. **Agen tidak boleh terlihat lebih pintar dari kenyataan.** Skor keyakinan
    ditampilkan apa adanya; usulan di bawah 0,6 diberi warna peringatan.
-4. **Tenang, bukan meriah.** Ini alat kerja yang dibuka tiap hari, bukan landing
-   page. Tidak ada animasi masuk, tidak ada ilustrasi dekoratif.
+4. **Tenang, bukan meriah.** Ini alat kerja yang dibuka tiap hari. Satu elemen
+   berani (header dan alur), sisanya disiplin.
+
+## Identitas
+
+Louis terasa seperti berkas tindak lanjut, bukan dashboard SaaS. Caranya: kolom
+bergaris, angka tabular, mono untuk bukti dan tanggal, dan satu bidang hijau
+gelap di kepala halaman. Tidak ada serif, tidak ada krem, tidak ada kartu
+membulat per baris.
 
 ## Tata letak
 
 - Lebar maksimum konten 1024 px (`max-w-5xl`), padding horizontal 24 px.
-- Header tunggal: nama produk, tagline pendek, lima tautan navigasi.
-- Halaman dibagi menjadi: judul halaman (serif), paragraf penjelas singkat, lalu
-  kartu-kartu.
-- Kartu: latar putih, garis 1 px, sudut 8 px, tanpa bayangan.
-- Jarak antarkartu 24 px; padding dalam kartu 20 px.
+- Header: wordmark "Louis" + tagline pendek, empat tautan navigasi, satu tombol
+  utama "Rapat baru". Di bawah 640 px, navigasi pindah ke baris kedua.
+- Halaman dibagi menjadi: judul berisi kabar, satu baris alur, lalu bagian yang
+  dipisah garis rambut.
+- Bagian tidak dibungkus kartu. Pemisah antarbagian adalah garis 1 px.
+- Jarak vertikal: 40 px antarbagian, 14 px antar baris.
 
 ## Token desain
 
 | Token | Nilai | Dipakai untuk |
 | --- | --- | --- |
-| `paper` | `#faf8f4` | Latar halaman |
-| `surface` | `#ffffff` | Kartu |
-| `ink` | `#17140f` | Teks utama |
-| `muted` | `#6d655b` | Teks sekunder |
-| `line` | `#e6e0d6` | Garis dan pembatas |
-| `accent` | `#0f6b5c` | Aksi utama, status aktif |
-| `accent-soft` | `#e5f2ee` | Latar chip aktif |
-| `warn` | `#a33f14` | Lewat tenggat, keyakinan rendah |
-| `warn-soft` | `#fbece5` | Latar peringatan |
+| `paper` | `#f2f3f0` | Latar halaman |
+| `surface` | `#ffffff` | Bidang memo, input, tombol sekunder |
+| `ink` | `#131917` | Teks utama |
+| `muted` | `#5b6460` | Teks sekunder |
+| `line` | `#d8dcd7` | Garis dan pembatas |
+| `brand` | `#0e3b2e` | Header, tombol utama, tautan aksen |
+| `brandink` | `#e9f1ec` | Teks di atas bidang brand |
+| `lime` | `#cdf564` | Hanya untuk tombol utama di header |
+| `flag` | `#b93d12` | Antrean "menunggu kamu", aktor agen |
+| `flagsoft` | `#f8e9e2` | Latar slip peringatan |
+| `danger` | `#8f2a20` | Terlambat, galat, keyakinan rendah |
+| `today` | `#6b4400` | Tenggat hari ini |
 
-Tipografi: judul halaman memakai serif (`Iowan Old Style`/Georgia), isi memakai
-sans sistem. Skala: judul 30 px, judul kartu 14 px semi-bold, isi 14 px, meta 12
-px, label 11 px huruf besar dengan jarak lebar.
+Aturan warna: `lime` hanya boleh muncul di atas `brand`, tidak pernah sebagai
+teks di atas kertas. Tiga warna status tidak boleh dipakai untuk hal lain.
+
+## Tipografi
+
+- IBM Plex Sans (400, 500, 600) untuk antarmuka.
+- IBM Plex Mono (400, 500) untuk kutipan transkrip, tanggal, angka, dan nama
+  tool.
+- Skala: judul halaman 34/40 (ponsel 26/32), judul bagian 15/600, isi 15/24,
+  sekunder 13/20, data mono 13, mikro 12. Tidak ada teks di bawah 11 px.
+- Angka memakai `font-variant-numeric: tabular-nums` (kelas `tnum`).
+- Rata kiri. Lebar baris isi maksimal 72 karakter.
 
 ## Komponen
 
-- **Kartu** — pembungkus tunggal dengan judul bagian, petunjuk singkat, dan slot
-  aksi di kanan.
-- **Chip** — status dan penanda; empat nada: netral, aksen, peringatan, selesai.
-- **Stat** — angka ringkas untuk dasbor.
-- **Tombol utama** — latar aksen, teks putih, sudut 6 px. Satu per layar.
-- **Tombol sekunder** — garis, latar kertas. Untuk tolak, buang, jalankan manual.
-- **Blok kutipan** — garis kiri 2 px, teks 12 px miring tidak dipakai; teks
-  normal agar tetap terbaca.
+- **Header** — bidang `brand`, tinggi 64 px (56 px di ponsel). Tautan aktif
+  ditandai garis lime 2 px di bawah teks. Tombol utama: latar lime, teks brand,
+  sudut 8 px.
+- **Baris alur** — empat angka (usulan, ditagih, menunggu kamu, selesai) dengan
+  label 13 px. Angka 24 px mono. Tahap yang butuh tindakan berwarna `flag` dan
+  bisa diklik menuju halaman terkait. Ini elemen khas produk; jangan diganti
+  kartu KPI.
+- **Baris daftar** — inisial 24 px, judul 15 px medium, meta 13 px, kolom kanan
+  berisi label tenggat relatif dan tanggal mono. Dipisah garis rambut, tanpa
+  kartu dan tanpa bayangan.
+- **Inisial** — lingkaran 24 px, satu warna (`#dfe3dd` dengan teks `#2f3a34`),
+  maksimal dua huruf. Tidak ada foto. Nama lengkap selalu ada sebagai teks di
+  baris yang sama.
+- **Memo** — kotak garis 1 px, sudut 4 px, lebar maksimal 720 px. Kepala memo
+  berisi "Kepada" dan "Subjek", isi memakai mono, tinggi mengikuti panjang pesan.
+- **Tombol utama** — latar `brand`, teks putih, tinggi 36 px, sudut 6 px.
+- **Tombol sekunder** — permukaan putih, garis 1 px, teks ink.
+- **Kutipan** — garis kiri 2 px `line`, mono 13/22, tanpa tanda kutip dekoratif.
 
 ## Keadaan yang wajib dirancang
 
 | Keadaan | Tampilan |
 | --- | --- |
 | Kosong | Satu kalimat penjelas, bukan ilustrasi |
-| Memuat | Tombol nonaktif + teks "Jalankan Louis" berubah "Memproses…" |
-| Berhasil | Banner hijau tipis di atas konten |
-| Gagal validasi | Banner merah tipis, form tetap terisi |
-| Agen gagal | Usulan tetap muncul dari fallback + chip keyakinan rendah |
+| Memuat | Tombol nonaktif, teks berubah ("Memproses..."), `aria-busy` |
+| Berhasil | Garis kiri `brand` 2 px di atas permukaan, satu kalimat |
+| Gagal validasi | Kotak `flagsoft` dengan garis `danger`, form tetap terisi |
+| Agen gagal | Usulan tetap muncul dari fallback, keyakinan ditandai |
 | Token salah | Halaman mandiri tanpa data tugas |
+
+Umpan balik keputusan di gerbang 2 menyebut hasil yang sebenarnya, bukan pesan
+sukses umum:
+
+| Hasil | Tampilan |
+| --- | --- |
+| Email terkirim | Garis kiri brand: keputusan tersimpan dan email terkirim |
+| Email belum dikonfigurasi | Garis kiri abu: tersimpan, tetapi hanya tercatat di audit |
+| Pengiriman gagal | Kotak `flagsoft` bergaris `danger`: sebutkan alasannya, jangan klaim terkirim |
+| Usulan sudah diproses | Garis kiri abu: tidak ada yang dikirim ulang |
+| Ditolak | Garis kiri brand: tidak ada email yang dikirim |
 
 ## Nada penulisan
 
 - Kalimat pendek, bahasa Indonesia, tanpa istilah pemasaran.
-- Agen selalu menyebut dirinya sebagai pengusul: "Louis mengusulkan…", bukan
-  "Louis mengirim…".
-- Hindari "AI-powered", "revolusioner", "seamless".
-- Angka ditulis apa adanya: "lewat tenggat 3 hari", bukan "terlambat".
+- Agen menyebut dirinya pengusul: "Louis mengusulkan", bukan "Louis mengirim".
+- Hindari "AI-powered", "revolusioner", "seamless", dan tanda pisah panjang di
+  teks antarmuka.
+- Angka ditulis apa adanya: "Telat 6 hari", bukan "terlambat".
 
 ## Aksesibilitas
 
-- Setiap input punya label terlihat atau `aria-label` (pemilik, tenggat).
-- Fokus keyboard memakai outline 2 px berwarna aksen.
-- Kontras teks utama terhadap latar 15:1; teks sekunder 5:1.
-- Checkbox pada gate 1 diberi `aria-label` berisi judul tugas.
-- Tombol memakai `<button>`; tautan memakai `<a>`.
+- Setiap input punya label terlihat atau `aria-label` (pemilik, tenggat, judul).
+- Fokus keyboard memakai outline 2 px `brand` dengan offset 2 px.
+- Kontras minimum 4,5:1 untuk teks. `flag`, `danger`, dan `today` di atas kertas
+  sudah diukur lolos.
+- Checkbox pada gerbang 1 diberi `aria-label` berisi judul tugas.
 - Status tidak hanya dibedakan warna; selalu ada teks.
-- Halaman anggota dirancang untuk layar 360 px: satu kolom, target sentuh ≥ 40 px.
+- Tombol memakai `<button>`, tautan memakai `<a>`.
+- Halaman anggota dirancang untuk 360 px: satu kolom, target sentuh 44 px.
+- `prefers-reduced-motion` mematikan transisi.
 
 ## Yang sengaja tidak ada
 
-Dark mode, animasi transisi, grafik, ilustrasi, avatar, dan emoji. Semuanya
-menambah permukaan tanpa menambah pemahaman.
+Dark mode, animasi masuk, ilustrasi dekoratif, emoji, grafik palsu, dan foto
+profil. Inisial singkat diizinkan karena membantu memindai pemilik tugas; foto
+tidak, karena menambah beban tanpa menambah informasi.
+
+## Larangan yang dijaga saat meninjau
+
+Krem hangat dengan judul serif, empat kotak KPI, kartu membulat untuk setiap
+baris, bayangan berlapis, gradien, pil status berwarna-warni, label huruf besar
+di atas judul, dan meta yang dirangkai titik tengah. Semuanya pernah muncul di
+versi awal dan sengaja dihapus.
