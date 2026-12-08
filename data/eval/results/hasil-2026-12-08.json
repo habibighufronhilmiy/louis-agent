@@ -1,0 +1,93 @@
+{
+  "tanggal": "2026-12-08T10:00:02.189Z",
+  "model": "gemini-3.5-flash-lite (default)",
+  "kasus": 10,
+  "presisi": 1,
+  "recall": 0.941,
+  "akurasi_pemilik": 1,
+  "kutipan_sah": 1,
+  "tugas_diharapkan": 17,
+  "tugas_diusulkan": 16,
+  "per_kasus": [
+    {
+      "file": "01-komitmen-jelas.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "02-tanpa-pemilik.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "03-tenggat-relatif.txt",
+      "expected": 3,
+      "actual": 3,
+      "matched": 3,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "04-tanpa-komitmen.txt",
+      "expected": 0,
+      "actual": 0,
+      "matched": 0,
+      "source": "fallback",
+      "rejected": 0
+    },
+    {
+      "file": "05-komitmen-ganda.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "06-nama-ambigu.txt",
+      "expected": 2,
+      "actual": 1,
+      "matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "07-tenggat-lampau.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "08-campur-bahasa.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "09-pertanyaan-mirip-komitmen.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "10-berulang.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    }
+  ]
+}

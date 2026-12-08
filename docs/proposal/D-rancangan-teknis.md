@@ -93,9 +93,10 @@ draft → assigned → nudged → overdue → escalated → done
   data sintetis. Untuk penggunaan nyata diperlukan persetujuan peserta dan
   penyaringan nama.
 
-Hasil evaluasi pada 10 transkrip sintetis: presisi `[isi dari docs/16]`, recall
-`[isi dari docs/16]`, akurasi pemilik `[isi dari docs/16]`, kutipan sah
-`[isi dari docs/16]` (target 1,00).
+Hasil evaluasi pada 10 transkrip sintetis (17 tugas berlabel): presisi **0,941**,
+recall **0,941**, akurasi pemilik **1,000**, kutipan sah **1,000** (tidak ada
+usulan tanpa kutipan yang cocok). Satu komitmen terlewat pada kasus nama ambigu;
+analisis dan rencana perbaikan ada di `docs/16`.
 
 ## D.4 Tech stack
 
