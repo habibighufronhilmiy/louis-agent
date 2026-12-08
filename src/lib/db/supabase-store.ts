@@ -15,6 +15,7 @@ type Row = Record<string, unknown>;
 
 const TABLES = ['people', 'meetings', 'tasks', 'events', 'approvals'] as const;
 type Table = (typeof TABLES)[number];
+type StoreError = Error & { code?: string; table?: Table };
 
 function personToRow(p: Person): Row {
   return { id: p.id, name: p.name, email: p.email, manager_id: p.managerId };
@@ -147,6 +148,58 @@ function approvalFromRow(r: Row): Approval {
   };
 }
 
+function approvalKey(a: Approval): string {
+  return `${a.taskId}:${a.kind}`;
+}
+
+/**
+ * Reconciles a save snapshot with the stored approvals after a pending-index
+ * conflict. A stored pending approval wins over an incoming duplicate; rows
+ * with the same id still use the incoming version.
+ */
+export function reconcileApprovals(existing: Approval[], incoming: Approval[]): Approval[] {
+  const incomingById = new Map(incoming.map((a) => [a.id, a]));
+  const storedPending = new Map<string, Approval>();
+
+  for (const a of existing) {
+    if (a.status !== 'pending') continue;
+    const next = incomingById.get(a.id);
+    if (next && next.status !== 'pending') continue;
+    const key = approvalKey(a);
+    if (!storedPending.has(key)) storedPending.set(key, a);
+  }
+
+  const result: Approval[] = [];
+  const seenIds = new Set<string>();
+  const pendingKeys = new Set<string>();
+
+  for (const a of incoming) {
+    if (seenIds.has(a.id)) continue;
+    if (a.status === 'pending') {
+      const key = approvalKey(a);
+      const held = storedPending.get(key);
+      if (held && held.id !== a.id) continue;
+      if (pendingKeys.has(key)) continue;
+      pendingKeys.add(key);
+    }
+    result.push(a);
+    seenIds.add(a.id);
+  }
+
+  for (const [key, a] of storedPending) {
+    if (seenIds.has(a.id)) continue;
+    const hasReplacement = incoming.some(
+      (x) => x.status === 'pending' && approvalKey(x) === key
+    );
+    if (hasReplacement) {
+      result.push(a);
+      seenIds.add(a.id);
+    }
+  }
+
+  return result;
+}
+
 /**
  * Supabase sebagai penyimpanan produksi.
  *
@@ -155,13 +208,13 @@ function approvalFromRow(r: Row): Approval {
  * pengguna). Pecah menjadi repository per tabel + RPC transaksional saat data
  * melewati ribuan baris atau ada lebih dari satu penulis bersamaan.
  */
-export function createSupabaseStore(): Store {
-  const client: SupabaseClient = createClient(
+export function createSupabaseStore(
+  client: SupabaseClient = createClient(
     process.env.SUPABASE_URL as string,
     process.env.SUPABASE_SERVICE_ROLE_KEY as string,
     { auth: { persistSession: false } }
-  );
-
+  )
+): Store {
   async function readAll(): Promise<Db> {
     const [people, meetings, tasks, events, approvals] = await Promise.all([
       client.from('people').select('*'),
@@ -184,17 +237,73 @@ export function createSupabaseStore(): Store {
     };
   }
 
-  async function replace(table: Table, rows: Row[]): Promise<void> {
-    if (rows.length > 0) {
-      const { error } = await client.from(table).upsert(rows, { onConflict: 'id' });
-      if (error) throw new Error(`[db] upsert ${table}: ${error.message}`);
-    }
+  function storeError(
+    operation: 'upsert' | 'prune',
+    table: Table,
+    error: { message: string; code?: string }
+  ): StoreError {
+    const wrapped = new Error(`[db] ${operation} ${table}: ${error.message}`) as StoreError;
+    wrapped.code = error.code;
+    wrapped.table = table;
+    return wrapped;
+  }
 
-    const ids = rows.map((row) => String(row.id));
+  function isApprovalConflict(error: unknown): boolean {
+    return (
+      error instanceof Error &&
+      (error as StoreError).code === '23505' &&
+      (error as StoreError).table === 'approvals'
+    );
+  }
+
+  async function upsertRows(table: Table, rows: Row[]): Promise<void> {
+    if (rows.length === 0) return;
+    const { error } = await client.from(table).upsert(rows, { onConflict: 'id' });
+    if (error) throw storeError('upsert', table, error);
+  }
+
+  async function pruneRows(table: Table, ids: string[]): Promise<void> {
     const query = client.from(table).delete();
     const { error } =
-      ids.length > 0 ? await query.not('id', 'in', `(${ids.join(',')})`) : await query.not('id', 'is', null);
-    if (error) throw new Error(`[db] prune ${table}: ${error.message}`);
+      ids.length > 0
+        ? await query.not('id', 'in', `(${ids.join(',')})`)
+        : await query.not('id', 'is', null);
+    if (error) throw storeError('prune', table, error);
+  }
+
+  async function replace(table: Table, rows: Row[]): Promise<void> {
+    await upsertRows(table, rows);
+    await pruneRows(table, rows.map((row) => String(row.id)));
+  }
+
+  async function replaceApprovals(approvals: Approval[]): Promise<void> {
+    const rows = approvals.map(approvalToRow);
+    // Retire decided rows first so a replacement pending row can use the
+    // partial unique key without a 23505.
+    await upsertRows('approvals', rows.filter((row) => row.status !== 'pending'));
+    await upsertRows('approvals', rows.filter((row) => row.status === 'pending'));
+    await pruneRows('approvals', rows.map((row) => String(row.id)));
+  }
+
+  async function readApprovals(): Promise<Approval[]> {
+    const { data, error } = await client
+      .from('approvals')
+      .select('*')
+      .order('created_at', { ascending: true });
+    if (error) throw new Error(`[db] read approvals: ${error.message}`);
+    return (data ?? []).map(approvalFromRow);
+  }
+
+  async function saveApprovals(approvals: Approval[]): Promise<void> {
+    try {
+      await replaceApprovals(approvals);
+    } catch (error) {
+      if (!isApprovalConflict(error)) throw error;
+      // Keep the stored pending approval, drop the duplicate from the stale
+      // snapshot, and retry once.
+      const existing = await readApprovals();
+      await replaceApprovals(reconcileApprovals(existing, approvals));
+    }
   }
 
   return {
@@ -213,7 +322,7 @@ export function createSupabaseStore(): Store {
       await replace('meetings', db.meetings.map(meetingToRow));
       await replace('tasks', db.tasks.map(taskToRow));
       await replace('events', db.events.map(eventToRow));
-      await replace('approvals', db.approvals.map(approvalToRow));
+      await saveApprovals(db.approvals);
     },
 
     async reset() {

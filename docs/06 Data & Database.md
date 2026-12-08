@@ -178,8 +178,13 @@ create index tasks_status_due on tasks (status, due_date);
 
 Catatan penting:
 
-- Indeks unik parsial `approvals_pending_unique` menggantikan pengecekan
-  `alreadyPending` di kode — lebih kuat karena berlaku lintas proses.
+- Indeks unik parsial `approvals_pending_unique` menjadi jaring pengaman
+  lintas proses; `alreadyPending` di `runChase` tetap mencegah duplikat dalam
+  satu snapshot.
+- Adapter Supabase menangani `23505` dari indeks ini: usulan pending yang
+  sudah tersimpan dipertahankan, duplikat dari snapshot dibuang, lalu simpan
+  diulang sekali. Baris non-pending ditulis lebih dulu agar pengganti pending
+  bisa memakai kunci yang sama.
 - `tasks.status` diberi `check` agar status liar tidak masuk.
 - Semua tanggal memakai `date` lokal untuk tenggat dan `timestamptz` untuk
   kejadian, supaya bug zona waktu tidak terulang (lihat `docs/17`).
