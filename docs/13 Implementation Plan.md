@@ -66,10 +66,12 @@ Status per 8 Desember 2026.
 - [ ] Otorisasi per rapat
 - [ ] Hapus ketergantungan pada `src/lib/session.ts`
 
-## Fase 8 — rilis dan materi (belum)
+## Fase 8 — rilis dan materi (sebagian)
 
-- [ ] Deploy produksi dan uji alur penuh dari URL publik
-- [ ] Evaluasi model dan laporan di `docs/16`
+- [x] Deploy produksi: https://louis-agent.vercel.app (8 Des 2026), env lengkap
+- [x] Cron produksi diuji: Bearer 200 (4 usulan), tanpa auth 401
+- [x] Evaluasi model dan laporan di `docs/16`
+- [ ] Uji interaksi UI (setujui pengingat) langsung dari URL publik
 - [ ] Proposal final (`docs/20`)
 - [ ] Poster 1080 × 1350
 - [ ] Video satu take (`docs/21`)
