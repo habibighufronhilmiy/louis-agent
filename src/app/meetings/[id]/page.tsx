@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { approveDraftsAction, extractMeetingAction } from '@/app/actions';
+import { SubmitButton } from '@/components/submit-button';
 import { Card, Chip, Empty, SectionTitle } from '@/components/ui';
+import { Gate1Form } from '@/features/meetings/gate1-form';
+import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { fmtDate, fmtDateTime, STATUS_LABEL } from '@/lib/format';
 
@@ -12,10 +15,10 @@ export default async function MeetingDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; err?: string }>;
 }) {
   const { id } = await params;
-  const { saved } = await searchParams;
+  const { saved, err } = await searchParams;
   const db = await getDb();
   const meeting = db.meetings.find((m) => m.id === id);
   if (!meeting) notFound();
@@ -55,6 +58,15 @@ export default async function MeetingDetailPage({
         </p>
       ) : null}
 
+      {err ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-sm text-warn"
+        >
+          {err}
+        </p>
+      ) : null}
+
       {meeting.status === 'drafted' ? (
         <Card>
           <SectionTitle
@@ -67,12 +79,11 @@ export default async function MeetingDetailPage({
               Transkrip akan diproses sekali. Hasilnya selalu berupa draft, tidak ada tugas aktif
               sebelum kamu menyetujui.
             </p>
-            <button
-              type="submit"
+            <SubmitButton
+              label="Jalankan Louis"
+              pendingLabel="Memproses…"
               className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-            >
-              Jalankan Louis
-            </button>
+            />
           </form>
         </Card>
       ) : null}
@@ -105,7 +116,7 @@ export default async function MeetingDetailPage({
             title="Gerbang 1 — review usulan"
             hint="Ubah pemilik atau tenggat bila perlu. Hilangkan centang untuk membuang."
           />
-          <form action={approveDraftsAction}>
+          <Gate1Form action={approveDraftsAction}>
             <input type="hidden" name="meetingId" value={meeting.id} />
             <ul className="divide-y divide-line">
               {drafts.map((task) => (
@@ -122,6 +133,7 @@ export default async function MeetingDetailPage({
                       <input
                         name={`title_${task.id}`}
                         defaultValue={task.title}
+                        aria-label="Judul tugas"
                         className="w-full rounded-md border border-line bg-paper px-2 py-1.5 text-sm font-medium"
                       />
                       <blockquote className="border-l-2 border-line pl-3 text-xs leading-relaxed text-muted">
@@ -148,29 +160,41 @@ export default async function MeetingDetailPage({
                           aria-label="Tenggat"
                           className="rounded-md border border-line bg-paper px-2 py-1.5"
                         />
-                        <Chip tone={task.confidence < 0.6 ? 'warn' : 'neutral'}>
+                        <Chip tone={isLowConfidence(task) ? 'warn' : 'neutral'}>
                           keyakinan {Math.round(task.confidence * 100)}%
                         </Chip>
                         {task.recurring ? <Chip tone="accent">berulang</Chip> : null}
                       </div>
+                      {isLowConfidence(task) ? (
+                        <label className="flex items-start gap-2 rounded-md border border-warn/25 bg-warn-soft px-2 py-1.5 text-xs text-warn">
+                          <input
+                            type="checkbox"
+                            name={`confirm_${task.id}`}
+                            className="mt-0.5 size-3.5 accent-[#a33f14]"
+                          />
+                          <span>
+                            Keyakinan di bawah 60%. Sudah saya baca kutipannya dan memutuskan
+                            mengaktifkan tugas ini.
+                          </span>
+                        </label>
+                      ) : null}
                     </div>
                   </div>
                 </li>
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4">
-              <button
-                type="submit"
+              <SubmitButton
+                label="Setujui & aktifkan"
+                pendingLabel="Mengaktifkan…"
                 className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-              >
-                Setujui & aktifkan
-              </button>
+              />
               <p className="text-xs text-muted">
                 Tugas tanpa pemilik tetap disetujui, tapi tidak akan ditagih sampai kamu
                 menentukannya.
               </p>
             </div>
-          </form>
+          </Gate1Form>
         </Card>
       ) : null}
 

@@ -1,4 +1,5 @@
 import { decideApprovalAction, runChaseAction } from '@/app/actions';
+import { SubmitButton } from '@/components/submit-button';
 import { Card, Chip, Empty, SectionTitle } from '@/components/ui';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
@@ -61,12 +62,11 @@ export default async function ApprovalsPage({
                 <input type="checkbox" name="force" value="on" className="size-3.5" />
                 Abaikan jam kerja
               </label>
-              <button
-                type="submit"
+              <SubmitButton
+                label="Jalankan penjadwal"
+                pendingLabel="Memeriksa…"
                 className="rounded-md border border-line bg-paper px-3 py-1.5 text-xs font-medium hover:border-accent/40 hover:text-accent"
-              >
-                Jalankan penjadwal
-              </button>
+              />
             </form>
           }
         />
@@ -112,22 +112,20 @@ export default async function ApprovalsPage({
                     </label>
 
                     <div className="flex flex-wrap gap-2">
-                      <button
-                        type="submit"
+                      <SubmitButton
                         name="decision"
                         value="approve"
+                        label="Setujui & kirim"
+                        pendingLabel="Mengirim…"
                         className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
-                      >
-                        Setujui & kirim
-                      </button>
-                      <button
-                        type="submit"
+                      />
+                      <SubmitButton
                         name="decision"
                         value="reject"
+                        label="Tolak"
+                        pendingLabel="Menyimpan…"
                         className="rounded-md border border-line bg-paper px-3 py-1.5 text-sm font-medium text-muted hover:text-warn"
-                      >
-                        Tolak
-                      </button>
+                      />
                     </div>
                   </form>
                 </li>
