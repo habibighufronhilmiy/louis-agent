@@ -90,7 +90,8 @@ catatan `shortcut:` ada di kode.
 ## Deployment
 
 - Vercel, region Singapura.
-- Variabel lingkungan: lihat `.env.example`.
+- Variabel lingkungan: lihat `.env.example`. `NEXT_PUBLIC_SITE_URL` wajib
+  menunjuk domain publik agar tautan tugas di email tidak mengarah ke localhost.
 - Supabase: jalankan `supabase/migrations/0001_init.sql` sekali di SQL Editor.
   Seed demo ditanam otomatis saat tabel `people` masih kosong.
 - Cron harian dijadwalkan `vercel.json` (`0 9 * * *` UTC = 16.00 WIB) dan
@@ -103,5 +104,8 @@ catatan `shortcut:` ada di kode.
   halaman bertoken.
 - Token tugas: HMAC-SHA256 atas id tugas, dipotong 32 karakter base64url. Token
   yang diubah ditolak; tidak ada token yang bisa mengubah tugas lain.
+- `TOKEN_SECRET` wajib berisi nilai rahasia di produksi. Nilai kosong atau
+  placeholder (`dev-only-secret`, `ganti-di-produksi`) ditolak saat
+  menandatangani tautan, sehingga deploy yang lupa mengisi env gagal keras.
 - Tidak ada PII pada data demo. Semua nama, email, dan transkrip sintetis.
 - Tidak ada rahasia di client; `GEMINI_API_KEY` hanya dibaca di server.
