@@ -96,6 +96,12 @@ Urutannya tetap dan tidak boleh diubah:
 | 0,6–0,79 | Usulan normal, tetap wajib lewat gate 1 |
 | < 0,6 | Chip peringatan; tidak boleh disetujui massal tanpa dibaca |
 
+"Disetujui massal" di gerbang 1 ditegakkan di dua tempat: server menolak seluruh
+form bila ada usulan < 0,6 yang disimpan tanpa centang "sudah saya periksa"
+(`src/features/meetings/gate1.ts`), dan form menahan diri sebelum terkirim supaya
+suntingan judul/pemilik tidak hilang. Centang itu per usulan, bukan satu untuk
+semua.
+
 Fallback deterministik sengaja dibatasi maksimal 0,7. Artinya: tanpa model,
 semua usulan tampil sebagai "perlu diperiksa". Itu disengaja supaya tidak ada
 yang mengira hasil aturan sederhana setara hasil model.
