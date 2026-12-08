@@ -89,6 +89,7 @@ catatan `shortcut:` ada di kode.
 
 ## Deployment
 
+- URL produksi: https://louis-agent.vercel.app (Node 22.x).
 - Vercel, region Singapura.
 - Variabel lingkungan: lihat `.env.example`. `NEXT_PUBLIC_SITE_URL` wajib
   menunjuk domain publik agar tautan tugas di email tidak mengarah ke localhost.
