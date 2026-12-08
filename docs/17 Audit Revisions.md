@@ -79,6 +79,13 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-12 Perpanjangan tanpa tenggat memakai tanggal UTC.**
+Gejala: tugas tanpa `dueDate` yang diminta perpanjangan antara pukul 00.00–06.59
+WIB mendapat tenggat yang mundur sehari. Penyebab: basis tanggal diambil dari
+`toISOString().slice(0,10)` di `src/features/tasks/service.ts`. Perbaikan: basis
+memakai `today()` dari `src/lib/date.ts` (tanggal lokal). Test:
+`tests/tasks/service.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**

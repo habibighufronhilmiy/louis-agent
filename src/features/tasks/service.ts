@@ -1,4 +1,4 @@
-import { addDays } from '@/lib/date';
+import { addDays, today } from '@/lib/date';
 import { mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { verifyTaskToken } from '@/lib/token';
@@ -59,7 +59,7 @@ export async function submitTaskStatus(
     }
 
     if (action === 'extension') {
-      const base = task.dueDate ?? new Date().toISOString().slice(0, 10);
+      const base = task.dueDate ?? today();
       task.dueDate = addDays(base, 3);
       db.events.push({
         id: newId('e'),

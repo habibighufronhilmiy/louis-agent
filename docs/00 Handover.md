@@ -84,6 +84,9 @@
   duplikat dari snapshot, lalu mencoba simpan sekali lagi. Test baru di
   `tests/lib/db/supabase-store.test.ts`. Lint, typecheck, test, dan build
   hijau.
+- 2026-12-08: perpanjangan tugas tanpa tenggat memakai `today()` (tanggal
+  lokal), bukan `toISOString()`; test regresi di `tests/tasks/service.test.ts`.
+  Lint, typecheck, test, dan build hijau.
 - 2026-12-08: gerbang 2 menampilkan kutipan sumber, pemilik, tenggat, dan penanda
   keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
   sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
