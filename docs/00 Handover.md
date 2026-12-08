@@ -79,3 +79,6 @@
   token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
   hitungan null di `check:db` disebabkan `SUPABASE_URL` diisi REST endpoint
   (`.../rest/v1/`), bukan Project URL; sudah dinormalkan di #16/#17.
+- 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
+  alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
+  inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.

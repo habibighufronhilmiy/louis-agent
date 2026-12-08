@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createMeetingAction } from '@/app/actions';
-import { Card, SectionTitle } from '@/components/ui';
+import { SubmitButton } from '@/components/submit-button';
+import { PageTitle, Section, SectionHead, btnPrimary, inputCls } from '@/components/ui';
 import { today } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
@@ -26,73 +27,72 @@ export default async function NewMeetingPage({
   const dateDefault = today();
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Rapat baru</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">Tempel transkrip, Louis menyaring komitmen</h1>
-        <p className="mt-3 text-sm text-muted">
-          Setiap usulan wajib membawa kutipan asli dari transkrip. Usulan yang kutipannya tidak cocok
-          dibuang sebelum sampai ke meja review.
-        </p>
-      </header>
+    <div>
+      <Link href="/" className="text-[13px] text-muted transition-colors hover:text-brand">
+        Kembali ke dasbor
+      </Link>
+
+      <div className="mt-4">
+        <PageTitle meta="Setiap usulan wajib membawa kutipan asli dari transkrip. Usulan yang kutipannya tidak cocok dibuang sebelum sampai ke meja review.">
+          Tempel transkrip, Louis menyaring komitmen.
+        </PageTitle>
+      </div>
 
       {params.err ? (
-        <p className="rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-sm text-warn">
+        <p
+          role="alert"
+          className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
+        >
           Judul wajib diisi dan transkrip minimal 40 karakter.
         </p>
       ) : null}
 
-      <Card>
-        <SectionTitle title="Transkrip" hint="Teks rapat, notulen, atau hasil transkripsi" />
-        <form action={createMeetingAction} className="space-y-4 px-5 py-5">
-          <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
-            <label className="block text-sm">
-              <span className="mb-1 block text-xs uppercase tracking-wider text-muted">Judul rapat</span>
+      <Section className="mt-8">
+        <SectionHead title="Transkrip" hint="teks rapat, notulen, atau hasil transkripsi" />
+        <form action={createMeetingAction} className="space-y-5 py-5">
+          <div className="grid gap-5 sm:grid-cols-[1fr_180px]">
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] text-muted">Judul rapat</span>
               <input
                 name="title"
                 required
                 maxLength={120}
                 placeholder="Weekly klien Nusa Retail"
-                className="w-full rounded-md border border-line bg-paper px-3 py-2"
+                className={`${inputCls} w-full`}
               />
             </label>
-            <label className="block text-sm">
-              <span className="mb-1 block text-xs uppercase tracking-wider text-muted">Tanggal</span>
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] text-muted">Tanggal</span>
               <input
                 type="date"
                 name="date"
                 defaultValue={dateDefault}
-                className="w-full rounded-md border border-line bg-paper px-3 py-2"
+                className={`${inputCls} w-full font-mono text-[13px]`}
               />
             </label>
           </div>
 
-          <label className="block text-sm">
-            <span className="mb-1 block text-xs uppercase tracking-wider text-muted">Transkrip</span>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] text-muted">Transkrip</span>
             <textarea
               name="transcript"
               required
               minLength={40}
               rows={14}
               defaultValue={transcript}
-              placeholder="Tempel transkrip rapat di sini…"
-              className="w-full rounded-md border border-line bg-paper px-3 py-2 font-mono text-[13px] leading-relaxed"
+              placeholder="Tempel transkrip rapat di sini"
+              className="w-full rounded-md border border-line bg-surface px-3 py-3 font-mono text-[13px] leading-[1.8] transition-colors hover:border-ink/25"
             />
           </label>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="submit"
-              className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
-            >
-              Simpan dan ekstrak
-            </button>
-            <Link href="/meetings/new?sample=1" className="text-sm text-muted hover:text-accent">
+          <div className="flex flex-wrap items-center gap-4">
+            <SubmitButton label="Simpan dan ekstrak" pendingLabel="Menyimpan..." className={btnPrimary} />
+            <Link href="/meetings/new?sample=1" className="text-[13px] text-muted hover:text-brand">
               Isi contoh transkrip
             </Link>
           </div>
         </form>
-      </Card>
+      </Section>
     </div>
   );
 }

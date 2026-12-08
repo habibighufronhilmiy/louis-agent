@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Card, Chip, Empty, SectionTitle, Stat } from '@/components/ui';
-import { byDue, isOpen, isOverdue } from '@/features/tasks/view';
+import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, cx } from '@/components/ui';
+import { byDue, dueInfo, isOpen, isOverdue, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
-import { fmtDate, STATUS_LABEL } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,34 +12,81 @@ export default async function DashboardPage() {
   const open = db.tasks.filter(isOpen).sort(byDue);
   const overdue = open.filter((t) => isOverdue(t, now));
   const pending = db.approvals.filter((a) => a.status === 'pending');
+  const drafts = db.tasks.filter((t) => t.status === 'draft');
   const done = db.tasks.filter((t) => t.status === 'done');
-  const closure = Math.round((done.length / Math.max(1, done.length + open.length)) * 100);
+
+  const oldestDraft = db.meetings.find((m) => m.status === 'extracted');
+  const nextDraft = drafts[0]?.meetingId ?? oldestDraft?.id;
+
+  const headline =
+    pending.length > 0 && drafts.length > 0
+      ? `${pending.length} pesan dan ${drafts.length} usulan menunggu keputusanmu.`
+      : pending.length > 0
+        ? `${pending.length} pesan menunggu persetujuanmu.`
+        : drafts.length > 0
+          ? `${drafts.length} usulan menunggu review.`
+          : 'Semua tindak lanjut berjalan.';
+
+  const steps = [
+    {
+      count: drafts.length,
+      label: 'usulan',
+      href: nextDraft ? `/meetings/${nextDraft}` : '/meetings/new',
+      active: false,
+    },
+    { count: open.length, label: 'ditagih', href: '/tasks', active: false },
+    {
+      count: pending.length,
+      label: 'menunggu kamu',
+      href: '/approvals',
+      active: pending.length > 0,
+    },
+    { count: done.length, label: 'selesai', href: '/tasks?status=done', active: false },
+  ];
+
   const attention = [...overdue, ...open.filter((t) => !isOverdue(t, now))].slice(0, 6);
 
   return (
-    <div className="space-y-8">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Dasbor</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">Tindak lanjut yang belum selesai</h1>
-        <p className="mt-3 text-sm text-muted">
-          Louis mengusulkan tugas dari transkrip, menagih sesuai aturan, dan berhenti di gerbang
-          persetujuan. Tidak ada pesan yang terkirim tanpa kamu setujui.
-        </p>
-      </header>
+    <div>
+      <PageTitle
+        meta={
+          overdue.length > 0
+            ? `${overdue.length} tugas lewat tenggat. Tidak ada yang terkirim sebelum kamu setujui.`
+            : 'Tidak ada yang terkirim sebelum kamu setujui.'
+        }
+      >
+        {headline}
+      </PageTitle>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Tugas terbuka" value={String(open.length)} hint={`${overdue.length} lewat tenggat`} />
-        <Stat label="Menunggu persetujuan" value={String(pending.length)} hint="Gerbang kedua" />
-        <Stat label="Selesai" value={String(done.length)} hint="Ditutup pemilik dengan bukti" />
-        <Stat label="Tingkat penyelesaian" value={`${closure}%`} hint="Selesai dibanding total" />
+      <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
+        {steps.map((step) => (
+          <Link key={step.label} href={step.href} className="group">
+            <span
+              className={cx(
+                'block font-mono text-2xl tnum transition-colors',
+                step.active ? 'text-flag' : 'text-ink group-hover:text-brand'
+              )}
+            >
+              {step.count}
+            </span>
+            <span
+              className={cx(
+                'mt-1 block text-[13px]',
+                step.active ? 'text-flag' : 'text-muted'
+              )}
+            >
+              {step.label}
+            </span>
+          </Link>
+        ))}
       </div>
 
-      <Card>
-        <SectionTitle
+      <Section className="mt-10">
+        <SectionHead
           title="Perlu perhatian"
-          hint="Diurutkan dari tenggat paling dekat"
+          hint="urut dari tenggat terdekat"
           action={
-            <Link href="/tasks" className="text-xs font-medium text-accent hover:underline">
+            <Link href="/tasks" className="text-[13px] font-medium text-brand hover:underline">
               Semua tugas
             </Link>
           }
@@ -48,58 +94,69 @@ export default async function DashboardPage() {
         {attention.length === 0 ? (
           <Empty>Tidak ada tugas terbuka. Mulai dari rapat baru.</Empty>
         ) : (
-          <ul className="divide-y divide-line">
-            {attention.map((task) => (
-              <li key={task.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{task.title}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {task.ownerName} · tenggat {fmtDate(task.dueDate)}
-                    {task.recurring ? ' · berulang' : ''}
-                  </p>
-                </div>
-                <Chip tone={isOverdue(task, now) ? 'warn' : 'neutral'}>
-                  {STATUS_LABEL[task.status]}
-                </Chip>
-              </li>
-            ))}
+          <ul>
+            {attention.map((task) => {
+              const due = dueInfo(task, now);
+              return (
+                <li
+                  key={task.id}
+                  className="flex items-center gap-3 border-t border-line/70 py-3.5"
+                >
+                  <Initials name={task.ownerName} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium">{task.title}</p>
+                    <p className="mt-0.5 text-[13px] text-muted">
+                      {task.ownerName}, {statusWord(task)}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <StatusText tone={due.tone}>{due.label}</StatusText>
+                    {due.date ? (
+                      <span className="mt-0.5 block font-mono text-[12px] text-muted tnum">
+                        {due.date}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
-      </Card>
+      </Section>
 
-      <Card>
-        <SectionTitle
+      <Section className="mt-10">
+        <SectionHead
           title="Rapat"
-          hint="Transkrip masuk, Louis mengusulkan tindak lanjut"
-          action={
-            <Link href="/meetings/new" className="text-xs font-medium text-accent hover:underline">
-              Rapat baru
-            </Link>
-          }
+          hint="transkrip masuk, Louis mengusulkan tindak lanjut"
         />
-        <ul className="divide-y divide-line">
+        <ul>
           {db.meetings.slice(0, 5).map((meeting) => (
-            <li key={meeting.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-              <div className="min-w-0 flex-1">
-                <Link
-                  href={`/meetings/${meeting.id}`}
-                  className="text-sm font-medium hover:text-accent"
-                >
+            <li key={meeting.id} className="border-t border-line/70">
+              <Link
+                href={`/meetings/${meeting.id}`}
+                className="flex items-baseline gap-3 py-3.5 transition-colors hover:text-brand"
+              >
+                <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
                   {meeting.title}
-                </Link>
-                <p className="mt-1 text-xs text-muted">{fmtDate(meeting.date)}</p>
-              </div>
-              <Chip tone={meeting.status === 'approved' ? 'accent' : 'neutral'}>
-                {meeting.status === 'drafted'
-                  ? 'Belum diekstrak'
-                  : meeting.status === 'extracted'
-                    ? 'Menunggu review'
-                    : 'Disetujui'}
-              </Chip>
+                </span>
+                <span className="shrink-0 font-mono text-[12px] text-muted tnum">
+                  {new Date(`${meeting.date}T12:00:00`).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                  })}
+                </span>
+                <span className="w-28 shrink-0 text-right text-[13px] text-muted">
+                  {meeting.status === 'drafted'
+                    ? 'belum diekstrak'
+                    : meeting.status === 'extracted'
+                      ? 'menunggu review'
+                      : 'disetujui'}
+                </span>
+              </Link>
             </li>
           ))}
         </ul>
-      </Card>
+      </Section>
     </div>
   );
 }
