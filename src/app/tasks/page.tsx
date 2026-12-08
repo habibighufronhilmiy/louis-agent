@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Card, Chip, Empty, SectionTitle } from '@/components/ui';
-import { byDue, isOpen, isOverdue } from '@/features/tasks/view';
+import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, cx } from '@/components/ui';
+import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
-import { fmtDate, STATUS_LABEL } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,59 +32,66 @@ export default async function TasksPage({
     .sort(byDue);
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Tugas</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">Semua yang pernah dijanjikan</h1>
-        <p className="mt-3 text-sm text-muted">
-          Status berubah karena aksi manusia: disetujui, diingatkan, dieskalasi, atau ditutup
-          pemiliknya dengan bukti.
-        </p>
-      </header>
+    <div>
+      <PageTitle meta="Status berubah karena tindakan manusia: disetujui, diingatkan, dieskalasi, atau ditutup pemiliknya dengan bukti.">
+        Semua yang pernah dijanjikan.
+      </PageTitle>
 
-      <div className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Filter tugas" className="mt-8 flex gap-5 border-b border-line">
         {FILTERS.map((filter) => (
           <Link
             key={filter.key}
             href={`/tasks?status=${filter.key}`}
-            className={`rounded-full border px-3 py-1 transition-colors ${
+            className={cx(
+              '-mb-px border-b-2 pb-2 text-[13px] transition-colors',
               status === filter.key
-                ? 'border-accent/25 bg-accent-soft text-accent'
-                : 'border-line bg-surface text-muted hover:text-ink'
-            }`}
+                ? 'border-brand text-ink'
+                : 'border-transparent text-muted hover:text-ink'
+            )}
           >
             {filter.label}
           </Link>
         ))}
-      </div>
+      </nav>
 
-      <Card>
-        <SectionTitle title={`${rows.length} tugas`} hint="Diurutkan dari tenggat paling dekat" />
+      <Section className="border-t-0">
+        <SectionHead title={`${rows.length} tugas`} hint="urut dari tenggat terdekat" />
         {rows.length === 0 ? (
           <Empty>Tidak ada tugas pada filter ini.</Empty>
         ) : (
-          <ul className="divide-y divide-line">
-            {rows.map((task) => (
-              <li key={task.id} className="flex flex-wrap items-start gap-3 px-5 py-4">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{task.title}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {task.ownerName} · tenggat {fmtDate(task.dueDate)}
-                    {task.reminderCount > 0 ? ` · ${task.reminderCount} pengingat` : ''}
-                    {task.recurring ? ' · berulang' : ''}
-                  </p>
-                  {task.evidence ? (
-                    <p className="mt-1 break-words text-xs text-muted">Bukti: {task.evidence}</p>
-                  ) : null}
-                </div>
-                <Chip tone={isOverdue(task, now) ? 'warn' : task.status === 'done' ? 'neutral' : 'accent'}>
-                  {STATUS_LABEL[task.status]}
-                </Chip>
-              </li>
-            ))}
+          <ul>
+            {rows.map((task) => {
+              const due = dueInfo(task, now);
+              return (
+                <li key={task.id} className="flex items-start gap-3 border-t border-line/70 py-3.5">
+                  <Initials name={task.ownerName} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] font-medium">{task.title}</p>
+                    <p className="mt-0.5 text-[13px] text-muted">
+                      {task.ownerName}
+                      {task.reminderCount > 0 ? `, ${task.reminderCount} pengingat` : ''}
+                      {task.recurring ? ', berulang' : ''}
+                    </p>
+                    {task.evidence ? (
+                      <p className="mt-1 break-words font-mono text-[12px] text-muted">
+                        Bukti: {task.evidence}
+                      </p>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <StatusText tone={due.tone}>{due.label}</StatusText>
+                    {due.date ? (
+                      <span className="mt-0.5 block font-mono text-[12px] text-muted tnum">
+                        {due.date}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
-      </Card>
+      </Section>
     </div>
   );
 }

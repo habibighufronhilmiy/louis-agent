@@ -88,3 +88,6 @@
   keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
   sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
   yang sudah diproses (A-11).
+- 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
+  alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
+  inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.

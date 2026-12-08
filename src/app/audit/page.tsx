@@ -1,22 +1,8 @@
-import { Card, SectionTitle } from '@/components/ui';
+import { PageTitle, Section, SectionHead } from '@/components/ui';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
-import type { TaskEvent } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
-
-const LABEL: Record<TaskEvent['type'], string> = {
-  created: 'Diusulkan',
-  approved: 'Disetujui',
-  nudged: 'Diingatkan',
-  escalation_proposed: 'Usul eskalasi',
-  nudge_proposed: 'Usul pengingat',
-  escalated: 'Dieskalasi',
-  blocked: 'Terhambat',
-  extension_requested: 'Minta perpanjangan',
-  closed: 'Ditutup',
-  dropped: 'Dibuang',
-};
 
 export default async function AuditPage() {
   const db = await getDb();
@@ -24,37 +10,41 @@ export default async function AuditPage() {
   const events = [...db.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 80);
 
   return (
-    <div className="space-y-6">
-      <header className="max-w-2xl">
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Audit</p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">Setiap langkah punya jejak</h1>
-        <p className="mt-3 text-sm text-muted">
-          Siapa yang memutuskan, kapan, dan dengan alasan apa. Louis tercatat sebagai aktor
-          tersendiri, jadi perilakunya bisa dipertanggungjawabkan.
-        </p>
-      </header>
+    <div>
+      <PageTitle meta="Setiap keputusan tercatat dengan aktor dan alasannya. Louis muncul sebagai aktor tersendiri, jadi perilakunya bisa dipertanggungjawabkan.">
+        Audit
+      </PageTitle>
 
-      <Card>
-        <SectionTitle title={`${events.length} kejadian terakhir`} />
-        <ol className="divide-y divide-line">
+      <Section className="mt-8">
+        <SectionHead title={`${events.length} kejadian terakhir`} />
+        <ol>
           {events.map((event) => (
-            <li key={event.id} className="px-5 py-3">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-xs font-semibold uppercase tracking-wider text-accent">
-                  {LABEL[event.type]}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm">
+            <li
+              key={event.id}
+              className="grid gap-x-4 gap-y-1 border-t border-line/70 py-3 sm:grid-cols-[104px_150px_1fr]"
+            >
+              <span className="font-mono text-[12px] text-muted tnum">
+                {fmtDateTime(event.at)}
+              </span>
+              <span
+                className={
+                  event.actor === 'louis'
+                    ? 'text-[13px] font-medium text-flag'
+                    : 'text-[13px] font-medium'
+                }
+              >
+                {event.actor}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[15px]">
                   {titleById.get(event.taskId) ?? event.taskId}
-                </span>
-                <span className="text-xs text-muted">{fmtDateTime(event.at)}</span>
+                </p>
+                <p className="mt-0.5 text-[13px] text-muted">{event.note}</p>
               </div>
-              <p className="mt-1 text-xs text-muted">
-                {event.actor} — {event.note}
-              </p>
             </li>
           ))}
         </ol>
-      </Card>
+      </Section>
     </div>
   );
 }
