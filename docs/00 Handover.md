@@ -24,6 +24,9 @@
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
 - Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
   inbox aplikasi.
+- Branch protection aktif di `main` dan `dev`: wajib PR, wajib check `verify`,
+  tanpa force push, tanpa hapus branch. Admin masih bisa bypass (disengaja agar
+  tidak terkunci saat tenggat).
 - Pola teknis: rantai model dengan fallback deterministik, validasi keluaran
   dengan Zod, gerbang manusia, dan pengujian unit untuk setiap aturan.
 
