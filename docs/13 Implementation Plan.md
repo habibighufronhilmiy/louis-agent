@@ -1,6 +1,6 @@
 # 13 Implementation Plan
 
-Status per 7 Desember 2026.
+Status per 8 Desember 2026.
 
 ## Fase 1 — fondasi (selesai)
 
@@ -49,13 +49,14 @@ Status per 7 Desember 2026.
 - [x] Perpanjangan 3 hari
 - [x] Riwayat tugas
 
-## Fase 6 — penyimpanan produksi (kode selesai, uji belum)
+## Fase 6 — penyimpanan produksi (teruji di proyek nyata)
 
 - [x] Adapter Supabase + fallback JSON di balik `src/lib/db.ts`
 - [x] Migrasi `supabase/migrations/0001_init.sql` (tabel, indeks, RLS)
 - [x] Unik parsial untuk usulan pending
 - [x] Seed demo otomatis saat tabel kosong
-- [ ] Uji jalur Supabase terhadap proyek nyata
+- [x] Uji jalur Supabase terhadap proyek nyata (8 Des 2026: migrasi, seed, CRUD,
+  cron, gerbang 2, halaman token, reset)
 - [ ] Uji beban ringan: 50 tugas, 200 kejadian
 
 ## Fase 7 — identitas (belum)

@@ -1,15 +1,17 @@
 # 00 Handover
 
-## Status (7 Desember 2026)
+## Status (8 Desember 2026)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
 - Scaffold selesai dan berjalan lokal: 8 route, semua check hijau. Jumlah test
   sengaja tidak dicatat di sini; lihat status CI agar tidak usang.
-- Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
-  memakai aturan deterministik, bukan model.
-- Penyimpanan: adapter Supabase (tabel penuh + RLS) sudah ada dan dipilih sebagai
-  jalur produksi; berkas JSON tetap dipakai untuk lokal. Jalur Supabase **belum
-  diuji** terhadap proyek Supabase nyata.
+- Aplikasi belum dideploy. `GEMINI_API_KEY` sudah diisi dan evaluasi model sudah
+  dijalankan (8 Des 2026): presisi 0,941, recall 0,941, kutipan sah 1,000 pada
+  10 transkrip sintetis; rincian di `docs/16`.
+- Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
+  produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
+  proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
+  token, dan reset berjalan.
 - Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
 
 ## Keputusan
@@ -42,10 +44,10 @@
 
 ## Langkah berikutnya
 
-1. Isi `GEMINI_API_KEY`, jalankan ekstraksi pada satu transkrip nyata, catat
-   hasilnya di `docs/16 Evaluasi Model.md`.
+1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
+   dataset uji dan perbaiki kasus nama ambigu.
 2. Deploy ke Vercel, uji alur penuh dari URL publik.
-3. Ganti `src/lib/db.ts` ke Supabase sebelum final (satu berkas).
+3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
 4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
 5. Latihan tanya jawab memakai `docs/15`.
 
@@ -65,3 +67,10 @@
 - 2026-12-08: gerbang 1 tidak lagi bisa menyetujui massal usulan keyakinan rendah
   (A-09) dan semua tombol gerbang kini punya keadaan memuat (A-10). Lint,
   typecheck, dan build hijau.
+- 2026-12-08: jalur Supabase diuji pada proyek nyata. 5 tabel terbaca, seed
+  menghasilkan 4 people / 3 meetings / 9 tasks / 22 events / 1 approval. Cron
+  menolak tanpa Bearer (401) dan menerima dengan Bearer (200), lalu mengusulkan
+  2 pengingat tanpa duplikat. Gerbang 2 mengubah tugas menjadi `nudged`, halaman
+  token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
+  hitungan null di `check:db` disebabkan `SUPABASE_URL` diisi REST endpoint
+  (`.../rest/v1/`), bukan Project URL; sudah dinormalkan di #16/#17.
