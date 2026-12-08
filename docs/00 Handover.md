@@ -79,3 +79,8 @@
   token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
   hitungan null di `check:db` disebabkan `SUPABASE_URL` diisi REST endpoint
   (`.../rest/v1/`), bukan Project URL; sudah dinormalkan di #16/#17.
+- 2026-12-08: adapter Supabase menangani bentrok `approvals_pending_unique`
+  (23505) dengan mempertahankan usulan pending yang tersimpan, membuang
+  duplikat dari snapshot, lalu mencoba simpan sekali lagi. Test baru di
+  `tests/lib/db/supabase-store.test.ts`. Lint, typecheck, test, dan build
+  hijau.
