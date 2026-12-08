@@ -8,17 +8,29 @@ import {
   StatusText,
   btnPrimary,
   btnSecondary,
+  cx,
 } from '@/components/ui';
+import { approvalNotice } from '@/features/approvals/notice';
+import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
-import { fmtDateTime } from '@/lib/format';
+import { fmtDate, fmtDateTime } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ApprovalsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string; chase?: string }>;
+  searchParams: Promise<{
+    sent?: string;
+    queued?: string;
+    failed?: string;
+    reason?: string;
+    rejected?: string;
+    stale?: string;
+    done?: string;
+    chase?: string;
+  }>;
 }) {
   const params = await searchParams;
   const db = await getDb();
@@ -29,6 +41,7 @@ export default async function ApprovalsPage({
     .slice(0, 5);
 
   const taskById = new Map(db.tasks.map((task) => [task.id, task]));
+  const notice = approvalNotice(params);
 
   return (
     <div>
@@ -36,8 +49,20 @@ export default async function ApprovalsPage({
         Persetujuan
       </PageTitle>
 
-      {params.done ? (
-        <p className="mt-6 border-l-2 border-brand bg-surface px-4 py-3 text-sm">Keputusan tersimpan.</p>
+      {notice ? (
+        <p
+          role="status"
+          className={cx(
+            'mt-6 px-4 py-3 text-sm',
+            notice.tone === 'error'
+              ? 'rounded-md border border-danger/30 bg-flagsoft text-danger'
+              : notice.tone === 'warn'
+                ? 'border-l-2 border-line bg-surface text-muted'
+                : 'border-l-2 border-brand bg-surface'
+          )}
+        >
+          {notice.message}
+        </p>
       ) : null}
 
       {params.chase !== undefined ? (
@@ -79,7 +104,7 @@ export default async function ApprovalsPage({
               const task = taskById.get(approval.taskId);
               return (
                 <li key={approval.id} className="border-t border-line py-5">
-                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 text-[13px]">
+                  <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px]">
                     <StatusText tone={approval.kind === 'escalate' ? 'danger' : 'flag'}>
                       {approval.kind === 'escalate' ? 'usul eskalasi' : 'usul pengingat'}
                     </StatusText>
@@ -88,6 +113,23 @@ export default async function ApprovalsPage({
                       {fmtDateTime(approval.createdAt)}
                     </span>
                   </div>
+
+                  {task ? (
+                    <div className="mb-3 space-y-1.5">
+                      <p className="text-[13px] text-muted">
+                        {task.ownerName}
+                        {task.dueDate ? `, tenggat ${fmtDate(task.dueDate)}` : ', tanpa tenggat'}
+                        {isLowConfidence(task)
+                          ? `, keyakinan ${Math.round(task.confidence * 100)}%`
+                          : ''}
+                      </p>
+                      {task.quote ? (
+                        <blockquote className="border-l-2 border-line pl-3 font-mono text-[13px] leading-[1.7] text-muted">
+                          {task.quote}
+                        </blockquote>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   <form
                     action={decideApprovalAction}

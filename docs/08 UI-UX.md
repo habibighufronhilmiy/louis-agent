@@ -90,6 +90,17 @@ teks di atas kertas. Tiga warna status tidak boleh dipakai untuk hal lain.
 | Agen gagal | Usulan tetap muncul dari fallback, keyakinan ditandai |
 | Token salah | Halaman mandiri tanpa data tugas |
 
+Umpan balik keputusan di gerbang 2 menyebut hasil yang sebenarnya, bukan pesan
+sukses umum:
+
+| Hasil | Tampilan |
+| --- | --- |
+| Email terkirim | Garis kiri brand: keputusan tersimpan dan email terkirim |
+| Email belum dikonfigurasi | Garis kiri abu: tersimpan, tetapi hanya tercatat di audit |
+| Pengiriman gagal | Kotak `flagsoft` bergaris `danger`: sebutkan alasannya, jangan klaim terkirim |
+| Usulan sudah diproses | Garis kiri abu: tidak ada yang dikirim ulang |
+| Ditolak | Garis kiri brand: tidak ada email yang dikirim |
+
 ## Nada penulisan
 
 - Kalimat pendek, bahasa Indonesia, tanpa istilah pemasaran.
