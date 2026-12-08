@@ -55,12 +55,16 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
   const edits: DraftEdit[] = drafts.map((task) => ({
     id: task.id,
     keep: formData.get(`keep_${task.id}`) === 'on',
+    confirm: formData.get(`confirm_${task.id}`) === 'on',
     title: text(formData, `title_${task.id}`, task.title),
     ownerId: text(formData, `owner_${task.id}`, task.ownerId ?? ''),
     dueDate: text(formData, `due_${task.id}`, task.dueDate ?? ''),
   }));
 
-  await approveDrafts(meetingId, edits);
+  const result = await approveDrafts(meetingId, edits);
+  if (!result.ok) {
+    redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
+  }
   revalidateAll();
   revalidatePath(`/meetings/${meetingId}`);
   redirect(`/meetings/${meetingId}?saved=1`);

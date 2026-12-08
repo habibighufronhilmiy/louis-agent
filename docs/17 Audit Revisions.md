@@ -51,6 +51,22 @@ Gejala: setelah beberapa hari, seed tidak lagi punya tugas lewat tenggat sehingg
 demo penjadwal kosong. Perbaikan: semua tanggal seed dihitung relatif terhadap
 hari ini.
 
+**A-09 Usulan keyakinan rendah bisa ikut disetujui massal.**
+Gejala: `docs/05` melarang usulan di bawah 0,6 disetujui massal, tetapi satu
+tombol "Setujui & aktifkan" menyimpan semua draft termasuk yang 0,3–0,5.
+Penyebab: aturan hanya ditulis di dokumen, tidak ada di kode.
+Perbaikan: `src/features/meetings/gate1.ts` (`decideDraft`) menolak seluruh form
+bila ada usulan < 0,6 yang disimpan tanpa centang periksa per usulan; form
+menahan submit lebih dulu agar suntingan tidak hilang. Test:
+`tests/meetings/gate1.test.ts`.
+
+**A-10 Tidak ada keadaan memuat di gerbang 1.**
+Gejala: `docs/08` mewajibkan tombol nonaktif dan teks berubah ("Memproses…"),
+tetapi tombol mengirim tanpa umpan balik sehingga pengguna bisa menekan dua kali
+dan tidak tahu ekstraksi sedang berjalan.
+Perbaikan: `src/components/submit-button.tsx` memakai `useFormStatus`;
+dipakai di ekstraksi, gerbang 1, penjadwal, dan gerbang 2.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**

@@ -3,7 +3,8 @@
 ## Status (8 Desember 2026)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
-- Scaffold selesai dan berjalan lokal: 8 route, 32 test lulus, `npm run build` sukses.
+- Scaffold selesai dan berjalan lokal: 8 route, semua check hijau. Jumlah test
+  sengaja tidak dicatat di sini; lihat status CI agar tidak usang.
 - Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
   memakai aturan deterministik, bukan model.
 - Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
@@ -25,6 +26,9 @@
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
 - Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
   inbox aplikasi.
+- Branch protection aktif di `main` dan `dev`: wajib PR, wajib check `verify`,
+  tanpa force push, tanpa hapus branch. Admin masih bisa bypass (disengaja agar
+  tidak terkunci saat tenggat).
 - Pola teknis: rantai model dengan fallback deterministik, validasi keluaran
   dengan Zod, gerbang manusia, dan pengujian unit untuk setiap aturan.
 
@@ -54,15 +58,18 @@
   kutipan pendek lolos pemeriksaan. Ambang kemiripan tugas berulang diturunkan
   ke 0,5 setelah diuji pada kalimat nyata. Semua tercatat di `docs/17`.
 - 2026-12-07: proyek dipindah ke `Documents/lomba3`, build dan test diulang di
-  lokasi baru, hasil tetap 32 test lulus.
+  lokasi baru, hasil tetap hijau.
 - 2026-12-07: auth cron diperbaiki untuk Vercel (`Authorization: Bearer`), route
   gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
   `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
   (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
+- 2026-12-08: gerbang 1 tidak lagi bisa menyetujui massal usulan keyakinan rendah
+  (A-09) dan semua tombol gerbang kini punya keadaan memuat (A-10). Lint,
+  typecheck, dan build hijau.
 - 2026-12-08: jalur Supabase diuji pada proyek nyata. 5 tabel terbaca, seed
   menghasilkan 4 people / 3 meetings / 9 tasks / 22 events / 1 approval. Cron
   menolak tanpa Bearer (401) dan menerima dengan Bearer (200), lalu mengusulkan
   2 pengingat tanpa duplikat. Gerbang 2 mengubah tugas menjadi `nudged`, halaman
   token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
-  `npm run check:db` masih false positive karena memakai HEAD (204); perbaiki di
-  PR terpisah.
+  hitungan null di `check:db` disebabkan `SUPABASE_URL` diisi REST endpoint
+  (`.../rest/v1/`), bukan Project URL; sudah dinormalkan di #16/#17.

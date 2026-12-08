@@ -7,9 +7,11 @@ Tanpa angka, klaim "agen bisa membaca rapat" hanya opini.
 
 ## Status saat ini
 
-- Rantai model sudah terpasang, tetapi **belum dijalankan dengan kunci API**.
-- Yang sudah teruji adalah jalur deterministik dan pemeriksaan kutipan (32 test).
-- Bagian hasil di bawah ini masih kosong dan **tidak boleh diisi dengan karangan**.
+- Rantai model sudah dijalankan dengan kunci API (8 Des 2026) pada 10 transkrip
+  sintetis.
+- Jalur deterministik dan pemeriksaan kutipan sudah teruji lewat unit test.
+- Hasil di bawah berasal dari run nyata; data mentahnya tersimpan di
+  `data/eval/results/`.
 
 ## Dataset uji
 
@@ -46,21 +48,55 @@ karena itu yang menjamin agen tidak mengarang.
 ## Cara menjalankan
 
 1. Isi `GEMINI_API_KEY` di `.env.local`.
-2. Untuk tiap transkrip uji: buat rapat, jalankan Louis, catat usulan yang muncul
-   (sebelum disetujui), bandingkan dengan label.
-3. Simpan hasil mentah di `data/eval/hasil-YYYY-MM-DD.json` (belum ada; buat saat
-   evaluasi pertama).
-4. Tulis ringkasan dan confusion matrix di dokumen ini.
+2. Jalankan:
 
-Otomasi (setelah evaluasi manual pertama): skrip `scripts/eval-extraction.mjs`
-yang memanggil `runExtraction` langsung pada berkas transkrip dan membandingkan
-hasilnya dengan label.
+   ```bash
+   node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/agent/eval-real.test.ts
+   # atau: npm run eval   (kalau kunci sudah diekspor ke environment shell)
+   ```
+
+3. Hasil tercetak sebagai JSON dan disimpan otomatis di
+   `data/eval/results/hasil-YYYY-MM-DD.json`.
+4. Salin ringkasan ke tabel di bawah. Jangan mengarang angka.
+
+Tanpa `GEMINI_API_KEY`, suite ini **dilewati** (`describe.skip`), sehingga
+`npm test` dan CI tetap deterministik.
+
+Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, dan persentase
+kutipan sah. Kecocokan judul memakai `title_contains` dari label; kecocokan
+tanggal belum dinilai otomatis karena label memakai frasa relatif ("Jumat").
 
 ## Hasil
 
 | Tanggal | Model | Presisi | Recall | Kutipan sah | Pemilik | Tanggal |
 | --- | --- | --- | --- | --- | --- | --- |
-| _belum dijalankan_ | | | | | | |
+| 8 Des 2026 | `gemini-3.5-flash-lite` (default) | 0,941 | 0,941 | 1,000 | 1,000 | tidak diukur otomatis |
+
+Data mentah: `data/eval/results/hasil-2026-12-08.json`.
+17 tugas berlabel, 17 diusulkan, 16 cocok. Semua usulan berasal dari model
+(`source: gemini`), tidak ada yang jatuh ke fallback, dan tidak ada usulan yang
+dibuang oleh pemeriksaan kutipan.
+
+### Satu kegagalan yang ditemukan
+
+Kasus `06-nama-ambigu.txt` (dua orang bernama "Rani", satu di antaranya tidak ada
+di direktori): diharapkan 2 tugas, diusulkan 1. Model menggabungkan atau
+membuang komitmen kedua alih-alih menyimpannya tanpa pemilik.
+
+Penyebab yang paling mungkin: instruksi "owner_name hanya dari daftar peserta"
+membuat model memilih melewatkan tugas yang pemiliknya tidak dikenali.
+
+Perbaikan yang diusulkan (belum dikerjakan): tambahkan aturan eksplisit "kalau
+pemilik tidak ada di daftar, tetap keluarkan tugas dengan owner_name null", lalu
+jalankan ulang evaluasi. Ini menaikkan recall tanpa mengorbankan presisi, karena
+pemilik tetap wajib dipilih manusia di gerbang 1.
+
+### Yang belum diukur
+
+Akurasi tanggal. Label memakai frasa relatif ("Jumat", "minggu depan") sehingga
+perbandingan otomatis butuh tanggal acuan yang sama; saat ini hanya dicek manual
+pada beberapa kasus. Jangan menulis angka tanggal di proposal sampai metrik ini
+benar-benar dihitung.
 
 ## Pemetaan kegagalan
 

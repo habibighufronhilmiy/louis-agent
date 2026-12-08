@@ -27,6 +27,9 @@ Transkrip sintetis untuk mengukur presisi dan recall ekstraksi. Labelnya ada di
    akurasi tanggal.
 4. Tulis hasil di `docs/16`. Jangan mengarang angka.
 
+Cara otomatis: `npm run eval` (butuh `GEMINI_API_KEY`). Hasil mentah disimpan di
+`data/eval/results/`.
+
 ## Aturan
 
 - Semua data sintetis. Jangan menambahkan transkrip rapat nyata tanpa izin.

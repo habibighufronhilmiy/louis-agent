@@ -11,6 +11,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/agent/eval-real.test.ts",
     "seed": "node scripts/seed.mjs",
     "check:db": "node --env-file=.env.local scripts/check-supabase.mjs",
     "shots": "node scripts/screenshots.mjs",

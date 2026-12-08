@@ -30,13 +30,16 @@ Waktu: hingga ±45 detik bila dua model dicoba.
 ### `approveDraftsAction(formData)`
 
 Masukan: `meetingId`, dan untuk setiap draft: `keep_<id>` (`on` bila disimpan),
-`title_<id>`, `owner_<id>`, `due_<id>`.
+`title_<id>`, `owner_<id>`, `due_<id>`, dan `confirm_<id>` (`on` bila usulan
+keyakinan rendah sudah dibaca).
 
 Efek: tugas disimpan menjadi `assigned` (dengan pemilik) atau `approved` (tanpa
 pemilik); yang tidak dicentang menjadi `dropped`. Status rapat menjadi
 `approved`. Satu kejadian audit per tugas.
 
-Kegagalan: tidak ada; input kosong memakai nilai lama.
+Kegagalan: `redirect('/meetings/<id>?err=<pesan>')` bila ada usulan keyakinan
+rendah (< 0,6) yang disimpan tanpa `confirm_<id>`. Tidak ada tugas yang berubah
+saat itu; menyimpan sebagian dilarang supaya suntingan tidak hilang.
 
 ### `decideApprovalAction(formData)`
 
@@ -121,6 +124,7 @@ sekarang.
 | --- | --- |
 | `?err=1` di `/meetings/new` | Judul kosong atau transkrip kurang dari 40 karakter |
 | `?saved=1` di `/meetings/[id]` | Tugas berhasil diaktifkan |
+| `?err=<pesan>` di `/meetings/[id]` | Usulan keyakinan rendah disimpan tanpa dicentang periksa |
 | `?done=1` di `/approvals` | Keputusan tersimpan |
 | `?chase=N` di `/approvals` | Penjadwal dijalankan, N usulan baru |
 | `?ok=1` di `/t/[token]` | Perubahan anggota tersimpan |
