@@ -79,3 +79,7 @@
   token menutup tugas dengan bukti, dan `resetDb()` mengembalikan seed. Catatan:
   hitungan null di `check:db` disebabkan `SUPABASE_URL` diisi REST endpoint
   (`.../rest/v1/`), bukan Project URL; sudah dinormalkan di #16/#17.
+- 2026-12-08: gerbang 2 menampilkan kutipan sumber, pemilik, tenggat, dan penanda
+  keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
+  sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
+  yang sudah diproses (A-11).
