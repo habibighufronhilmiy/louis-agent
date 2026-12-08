@@ -60,6 +60,17 @@ px, label 11 px huruf besar dengan jarak lebar.
 | Agen gagal | Usulan tetap muncul dari fallback + chip keyakinan rendah |
 | Token salah | Halaman mandiri tanpa data tugas |
 
+Umpan balik keputusan di gerbang 2 menyebut hasil yang sebenarnya, bukan pesan
+sukses umum:
+
+| Hasil | Tampilan |
+| --- | --- |
+| Email terkirim | Banner hijau: keputusan tersimpan dan email terkirim |
+| Email belum dikonfigurasi | Banner netral: tersimpan, tetapi hanya tercatat di audit |
+| Pengiriman gagal | Banner peringatan: sebutkan alasannya, jangan klaim terkirim |
+| Usulan sudah diproses | Banner netral: tidak ada yang dikirim ulang |
+| Ditolak | Banner hijau: tidak ada email yang dikirim |
+
 ## Nada penulisan
 
 - Kalimat pendek, bahasa Indonesia, tanpa istilah pemasaran.

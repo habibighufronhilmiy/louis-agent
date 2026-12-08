@@ -84,3 +84,7 @@
   duplikat dari snapshot, lalu mencoba simpan sekali lagi. Test baru di
   `tests/lib/db/supabase-store.test.ts`. Lint, typecheck, test, dan build
   hijau.
+- 2026-12-08: gerbang 2 menampilkan kutipan sumber, pemilik, tenggat, dan penanda
+  keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
+  sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
+  yang sudah diproses (A-11).

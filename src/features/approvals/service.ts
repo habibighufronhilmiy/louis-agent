@@ -1,9 +1,12 @@
 import { mutate } from '@/lib/db';
 import { sendMail } from '@/lib/email';
+import { env } from '@/lib/env';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
 
-export type DecisionResult = { delivered: boolean; reason: string };
+export type DecisionOutcome = 'sent' | 'queued' | 'failed' | 'rejected' | 'stale';
+
+export type DecisionResult = { outcome: DecisionOutcome; reason: string };
 
 /**
  * Gerbang 2: pengingat dan eskalasi baru dikirim setelah manusia menyetujui.
@@ -45,7 +48,7 @@ export async function decideApproval(
       actor: currentUser.name,
       note:
         decision === 'approve'
-          ? `${approval.kind === 'nudge' ? 'Pengingat' : 'Eskalasi'} disetujui dan dikirim ke ${approval.to}`
+          ? `${approval.kind === 'nudge' ? 'Pengingat' : 'Eskalasi'} disetujui untuk ${approval.to}`
           : `${approval.kind === 'nudge' ? 'Pengingat' : 'Eskalasi'} ditolak`,
       at: nowIso(),
     });
@@ -53,8 +56,17 @@ export async function decideApproval(
     return { approval, task };
   });
 
-  if (!db) return { delivered: false, reason: 'Persetujuan sudah diproses' };
-  if (decision === 'reject') return { delivered: false, reason: 'Ditolak, tidak ada yang dikirim' };
+  if (!db) return { outcome: 'stale', reason: 'Persetujuan sudah diproses' };
+  if (decision === 'reject') return { outcome: 'rejected', reason: 'Ditolak, tidak ada yang dikirim' };
 
-  return sendMail({ to: db.approval.to, subject: db.approval.subject, body: db.approval.body });
+  const mail = await sendMail({
+    to: db.approval.to,
+    subject: db.approval.subject,
+    body: db.approval.body,
+  });
+  if (mail.delivered) return { outcome: 'sent', reason: mail.reason };
+  return {
+    outcome: env.resendKey ? 'failed' : 'queued',
+    reason: mail.reason,
+  };
 }

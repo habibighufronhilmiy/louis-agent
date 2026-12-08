@@ -1,16 +1,27 @@
 import { decideApprovalAction, runChaseAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
 import { Card, Chip, Empty, SectionTitle } from '@/components/ui';
+import { approvalNotice } from '@/features/approvals/notice';
+import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
-import { fmtDateTime, STATUS_LABEL } from '@/lib/format';
+import { fmtDate, fmtDateTime, STATUS_LABEL } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ApprovalsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string; chase?: string }>;
+  searchParams: Promise<{
+    sent?: string;
+    queued?: string;
+    failed?: string;
+    reason?: string;
+    rejected?: string;
+    stale?: string;
+    done?: string;
+    chase?: string;
+  }>;
 }) {
   const params = await searchParams;
   const db = await getDb();
@@ -21,6 +32,7 @@ export default async function ApprovalsPage({
     .slice(0, 5);
 
   const taskById = new Map(db.tasks.map((task) => [task.id, task]));
+  const notice = approvalNotice(params);
 
   return (
     <div className="space-y-6">
@@ -33,9 +45,18 @@ export default async function ApprovalsPage({
         </p>
       </header>
 
-      {params.done ? (
-        <p className="rounded-lg border border-accent/25 bg-accent-soft px-4 py-3 text-sm text-accent">
-          Keputusan tersimpan.
+      {notice ? (
+        <p
+          role="status"
+          className={
+            notice.tone === 'error'
+              ? 'rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-sm text-warn'
+              : notice.tone === 'warn'
+                ? 'rounded-lg border border-line bg-paper px-4 py-3 text-sm text-muted'
+                : 'rounded-lg border border-accent/25 bg-accent-soft px-4 py-3 text-sm text-accent'
+          }
+        >
+          {notice.message}
         </p>
       ) : null}
 
@@ -89,7 +110,27 @@ export default async function ApprovalsPage({
                     </div>
 
                     {task ? (
-                      <p className="text-sm font-medium">{task.title}</p>
+                      <div className="space-y-1.5">
+                        <p className="text-sm font-medium">{task.title}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                          <span>{task.ownerName || 'Belum ada pemilik'}</span>
+                          <span aria-hidden="true">·</span>
+                          <span>{task.dueDate ? `tenggat ${fmtDate(task.dueDate)}` : 'tanpa tenggat'}</span>
+                          {isLowConfidence(task) ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="text-warn">
+                                keyakinan {Math.round(task.confidence * 100)}%
+                              </span>
+                            </>
+                          ) : null}
+                        </div>
+                        {task.quote ? (
+                          <blockquote className="border-l-2 border-line pl-3 text-xs leading-relaxed text-muted">
+                            “{task.quote}”
+                          </blockquote>
+                        ) : null}
+                      </div>
                     ) : null}
 
                     <label className="block text-xs">
