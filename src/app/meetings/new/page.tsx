@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createMeetingAction } from '@/app/actions';
 import { Card, SectionTitle } from '@/components/ui';
+import { today } from '@/lib/date';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,7 @@ export default async function NewMeetingPage({
 }) {
   const params = await searchParams;
   const transcript = params.sample ? SAMPLE : '';
-  const today = new Date().toISOString().slice(0, 10);
+  const dateDefault = today();
 
   return (
     <div className="space-y-6">
@@ -60,7 +61,7 @@ export default async function NewMeetingPage({
               <input
                 type="date"
                 name="date"
-                defaultValue={today}
+                defaultValue={dateDefault}
                 className="w-full rounded-md border border-line bg-paper px-3 py-2"
               />
             </label>
