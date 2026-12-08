@@ -101,7 +101,7 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
 
     const summary = {
       tanggal: today.toISOString(),
-      model: process.env.GEMINI_MODEL_PRIMARY ?? 'default',
+      model: process.env.GEMINI_MODEL_PRIMARY ?? 'gemini-3.5-flash-lite (default)',
       kasus: cases.length,
       presisi: Number(precision.toFixed(3)),
       recall: Number(recall.toFixed(3)),
