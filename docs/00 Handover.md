@@ -91,3 +91,7 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
+  mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
+  lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,
+  typecheck, test, dan build hijau.

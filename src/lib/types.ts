@@ -48,20 +48,25 @@ export type Meeting = {
   createdAt: string;
 };
 
+export const EVENT_TYPES = [
+  'created',
+  'approved',
+  'nudged',
+  'nudge_proposed',
+  'escalation_proposed',
+  'escalated',
+  'blocked',
+  'extension_requested',
+  'closed',
+  'dropped',
+] as const;
+
+export type TaskEventType = (typeof EVENT_TYPES)[number];
+
 export type TaskEvent = {
   id: string;
   taskId: string;
-  type:
-    | 'created'
-    | 'approved'
-    | 'nudged'
-    | 'nudge_proposed'
-    | 'escalation_proposed'
-    | 'escalated'
-    | 'blocked'
-    | 'extension_requested'
-    | 'closed'
-    | 'dropped';
+  type: TaskEventType;
   actor: string;
   note: string;
   at: string;

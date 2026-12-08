@@ -154,7 +154,13 @@ create table events (
   type text not null,
   actor text not null,
   note text not null,
-  at timestamptz not null default now()
+  at timestamptz not null default now(),
+  constraint events_type_check check (
+    type in (
+      'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
+      'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+    )
+  )
 );
 
 create table approvals (
@@ -186,6 +192,9 @@ Catatan penting:
   diulang sekali. Baris non-pending ditulis lebih dulu agar pengganti pending
   bisa memakai kunci yang sama.
 - `tasks.status` diberi `check` agar status liar tidak masuk.
+- `events.type` dibatasi `events_type_check` agar sama dengan `EVENT_TYPES` di
+  `src/lib/types.ts`; `0001_init.sql` juga menambahkan constraint ke database
+  lama lewat blok idempoten.
 - Semua tanggal memakai `date` lokal untuk tenggat dan `timestamptz` untuk
   kejadian, supaya bug zona waktu tidak terulang (lihat `docs/17`).
 - RLS: aktifkan, cabut hak tulis dari client, dan hanya izinkan lewat service
