@@ -46,15 +46,23 @@ karena itu yang menjamin agen tidak mengarang.
 ## Cara menjalankan
 
 1. Isi `GEMINI_API_KEY` di `.env.local`.
-2. Untuk tiap transkrip uji: buat rapat, jalankan Louis, catat usulan yang muncul
-   (sebelum disetujui), bandingkan dengan label.
-3. Simpan hasil mentah di `data/eval/hasil-YYYY-MM-DD.json` (belum ada; buat saat
-   evaluasi pertama).
-4. Tulis ringkasan dan confusion matrix di dokumen ini.
+2. Jalankan:
 
-Otomasi (setelah evaluasi manual pertama): skrip `scripts/eval-extraction.mjs`
-yang memanggil `runExtraction` langsung pada berkas transkrip dan membandingkan
-hasilnya dengan label.
+   ```bash
+   node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/agent/eval-real.test.ts
+   # atau: npm run eval   (kalau kunci sudah diekspor ke environment shell)
+   ```
+
+3. Hasil tercetak sebagai JSON dan disimpan otomatis di
+   `data/eval/results/hasil-YYYY-MM-DD.json`.
+4. Salin ringkasan ke tabel di bawah. Jangan mengarang angka.
+
+Tanpa `GEMINI_API_KEY`, suite ini **dilewati** (`describe.skip`), sehingga
+`npm test` dan CI tetap deterministik.
+
+Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, dan persentase
+kutipan sah. Kecocokan judul memakai `title_contains` dari label; kecocokan
+tanggal belum dinilai otomatis karena label memakai frasa relatif ("Jumat").
 
 ## Hasil
 
