@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "description": "Louis - agen yang menagih tindak lanjut rapat sampai selesai",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
