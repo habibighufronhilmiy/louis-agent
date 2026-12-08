@@ -33,9 +33,6 @@ if (await runButton.count()) {
   await page.getByText('Gerbang 1').first().waitFor({ timeout: 60_000 });
 }
 await page.goto(`${base}/meetings/m_03`, { waitUntil: 'networkidle' });
-if (await page.getByText('Lihat 4 langkah').count()) {
-  await page.getByText('Lihat 4 langkah').click();
-}
 await page.screenshot({ path: path.join(outDir, 'jejak-agen.png'), fullPage: true });
 console.log('ok jejak-agen');
 
