@@ -44,9 +44,22 @@ for (const table of tables) {
   console.log(`ok     ${table.padEnd(10)} ${count} baris`);
 }
 
-const { data, error } = await client.from('approvals').select('status').eq('status', 'pending');
-if (!error && data && data.length > 1) {
-  console.log('catatan: ada lebih dari satu usulan pending; cek indeks approvals_pending_unique.');
+const { data, error } = await client
+  .from('approvals')
+  .select('task_id, kind')
+  .eq('status', 'pending');
+
+if (!error && data) {
+  const seen = new Set();
+  const duplicates = data.filter((row) => {
+    const key = `${row.task_id}:${row.kind}`;
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+  if (duplicates.length > 0) {
+    console.log('catatan: ada usulan pending ganda untuk tugas yang sama; cek indeks approvals_pending_unique.');
+  }
 }
 
 if (failed > 0) {

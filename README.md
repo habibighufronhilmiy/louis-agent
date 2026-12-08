@@ -8,6 +8,8 @@ menghubungi siapa pun.
 Dibuat untuk **Tech League 2026, cabang Software Development** (GDG on Campus IPB
 University), tema *Agentic Era: Human-AI Collaboration in the Digital Economy*.
 
+**Demo:** https://louis-agent.vercel.app
+
 ## Masalah
 
 Di agensi kecil, project manager menulis action item di notulen lalu menagihnya

@@ -5,9 +5,13 @@
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
 - Scaffold selesai dan berjalan lokal: 8 route, semua check hijau. Jumlah test
   sengaja tidak dicatat di sini; lihat status CI agar tidak usang.
-- Aplikasi belum dideploy. `GEMINI_API_KEY` sudah diisi dan evaluasi model sudah
-  dijalankan (8 Des 2026): presisi 0,941, recall 0,941, kutipan sah 1,000 pada
-  10 transkrip sintetis; rincian di `docs/16`.
+- Aplikasi live di https://louis-agent.vercel.app (8 Des 2026). Env produksi
+  terpasang: Supabase prod, Gemini, `TOKEN_SECRET`, `NEXT_PUBLIC_SITE_URL`,
+  `CRON_SECRET`. Cron dengan Bearer balas 200 dan mengusulkan 4 pengingat; tanpa
+  auth 401. Halaman anggota dengan token produksi balas 200.
+- `GEMINI_API_KEY` sudah diisi dan evaluasi model sudah dijalankan (8 Des 2026):
+  presisi 0,941, recall 0,941, kutipan sah 1,000 pada 10 transkrip sintetis;
+  rincian di `docs/16`.
 - Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
   produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
   proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
@@ -46,7 +50,8 @@
 
 1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
    dataset uji dan perbaiki kasus nama ambigu.
-2. Deploy ke Vercel, uji alur penuh dari URL publik.
+2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app; sisa: uji
+   interaksi UI (setujui pengingat) langsung dari URL publik.
 3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
 4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
 5. Latihan tanya jawab memakai `docs/15`.
