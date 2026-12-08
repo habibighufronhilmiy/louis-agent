@@ -58,3 +58,6 @@
   gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
   `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
   (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
+- 2026-12-08: gerbang 1 tidak lagi bisa menyetujui massal usulan keyakinan rendah
+  (A-09) dan semua tombol gerbang kini punya keadaan memuat (A-10). 42 test lulus;
+  lint, typecheck, dan build hijau.

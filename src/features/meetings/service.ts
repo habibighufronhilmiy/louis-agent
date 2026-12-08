@@ -1,4 +1,5 @@
 import { runExtraction } from '@/features/agent/extract';
+import { decideDraft } from '@/features/meetings/gate1';
 import { getDb, mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
@@ -83,19 +84,36 @@ export async function extractMeeting(meetingId: string): Promise<number> {
 export type DraftEdit = {
   id: string;
   keep: boolean;
+  /** Centang "sudah saya periksa" untuk usulan berkeyakinan rendah. */
+  confirm: boolean;
   title: string;
   ownerId: string;
   dueDate: string;
 };
 
-/** Gerbang 1: manusia menyetujui, mengubah, atau membuang sebelum tugas aktif. */
-export async function approveDrafts(meetingId: string, edits: DraftEdit[]): Promise<number> {
-  return mutate((db) => {
-    let approved = 0;
-    for (const edit of edits) {
-      const task = db.tasks.find((t) => t.id === edit.id && t.status === 'draft');
-      if (!task) continue;
+export type ApproveResult = { ok: true; approved: number } | { ok: false; error: string };
 
+/**
+ * Gerbang 1: manusia menyetujui, mengubah, atau membuang sebelum tugas aktif.
+ *
+ * Usulan keyakinan rendah hanya bisa disimpan bila barisnya dicentang periksa
+ * (`docs/05`). Kalau ada satu saja yang belum dicentang, tidak ada tugas yang
+ * tersimpan sama sekali supaya form tidak terisi separuh.
+ */
+export async function approveDrafts(meetingId: string, edits: DraftEdit[]): Promise<ApproveResult> {
+  return mutate((db) => {
+    const targets = edits.flatMap((edit) => {
+      const task = db.tasks.find((t) => t.id === edit.id && t.status === 'draft');
+      return task ? [{ edit, task }] : [];
+    });
+
+    for (const { edit, task } of targets) {
+      const decision = decideDraft(task, { keep: edit.keep, confirm: edit.confirm });
+      if (!decision.ok) return { ok: false as const, error: decision.error };
+    }
+
+    let approved = 0;
+    for (const { edit, task } of targets) {
       if (!edit.keep) {
         task.status = 'dropped';
         task.updatedAt = nowIso();
@@ -130,6 +148,6 @@ export async function approveDrafts(meetingId: string, edits: DraftEdit[]): Prom
 
     const meeting = db.meetings.find((m) => m.id === meetingId);
     if (meeting) meeting.status = 'approved';
-    return approved;
+    return { ok: true as const, approved };
   });
 }
