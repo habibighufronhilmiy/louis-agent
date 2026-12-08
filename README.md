@@ -100,7 +100,8 @@ Lihat `.env.example`.
 | `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
 | `RESEND_API_KEY` | tidak | Mengirim email sungguhan |
 | `RESEND_FROM` | tidak | Alamat pengirim |
-| `TOKEN_SECRET` | produksi | Menandatangani tautan tugas |
+| `NEXT_PUBLIC_SITE_URL` | produksi | Alamat publik untuk tautan tugas di email/inbox |
+| `TOKEN_SECRET` | produksi | Menandatangani tautan tugas; wajib nilai rahasia |
 | `CRON_SECRET` | tidak | Melindungi `/api/cron/remind` |
 | `LOUIS_DB_FILE` | tidak | Lokasi berkas data |
 

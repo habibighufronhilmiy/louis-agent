@@ -1,6 +1,25 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-const secret = () => process.env.TOKEN_SECRET || 'dev-only-secret';
+const DEV_SECRET = 'dev-only-secret';
+const PLACEHOLDER_SECRETS = new Set([DEV_SECRET, 'ganti-di-produksi']);
+
+/**
+ * Tautan bertoken hanya aman dengan secret sungguhan di produksi. Tolak nilai
+ * kosong atau placeholder di awal, jangan diam-diam menandatangani dengan
+ * default yang bisa dipalsukan.
+ */
+export function resolveTokenSecret(
+  value: string | undefined,
+  nodeEnv: string | undefined
+): string {
+  const secret = value?.trim() ?? '';
+  if (nodeEnv === 'production' && (!secret || PLACEHOLDER_SECRETS.has(secret))) {
+    throw new Error('TOKEN_SECRET wajib diisi dengan nilai rahasia saat produksi');
+  }
+  return secret || DEV_SECRET;
+}
+
+const secret = () => resolveTokenSecret(process.env.TOKEN_SECRET, process.env.NODE_ENV);
 
 function sign(taskId: string): string {
   return createHmac('sha256', secret()).update(taskId).digest('base64url').slice(0, 32);
