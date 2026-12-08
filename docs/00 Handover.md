@@ -5,8 +5,9 @@
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
 - Scaffold selesai dan berjalan lokal: 8 route, semua check hijau. Jumlah test
   sengaja tidak dicatat di sini; lihat status CI agar tidak usang.
-- Aplikasi belum dideploy. `GEMINI_API_KEY` belum diisi, jadi ekstraksi saat ini
-  memakai aturan deterministik, bukan model.
+- Aplikasi belum dideploy. `GEMINI_API_KEY` sudah diisi dan evaluasi model sudah
+  dijalankan (8 Des 2026): presisi 0,941, recall 0,941, kutipan sah 1,000 pada
+  10 transkrip sintetis; rincian di `docs/16`.
 - Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
   produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
   proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
@@ -43,8 +44,8 @@
 
 ## Langkah berikutnya
 
-1. Isi `GEMINI_API_KEY`, jalankan ekstraksi pada satu transkrip nyata, catat
-   hasilnya di `docs/16 Evaluasi Model.md`.
+1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
+   dataset uji dan perbaiki kasus nama ambigu.
 2. Deploy ke Vercel, uji alur penuh dari URL publik.
 3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
 4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
