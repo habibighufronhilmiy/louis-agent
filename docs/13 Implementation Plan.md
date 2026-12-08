@@ -57,7 +57,9 @@ Status per 8 Desember 2026.
 - [x] Seed demo otomatis saat tabel kosong
 - [x] Uji jalur Supabase terhadap proyek nyata (8 Des 2026: migrasi, seed, CRUD,
   cron, gerbang 2, halaman token, reset)
-- [ ] Uji beban ringan: 50 tugas, 200 kejadian
+- [x] Uji beban ringan: 50 tugas, 200 kejadian (`tests/load/store.test.ts`;
+  jalur file store, save/read + `runChase`; adapter Supabase sudah diuji pada
+  volume demo)
 
 ## Fase 7 — identitas (belum)
 

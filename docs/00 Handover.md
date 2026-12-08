@@ -91,3 +91,7 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: uji beban ringan 50 tugas / 200 kejadian dijalankan lewat
+  `tests/load/store.test.ts` (file store): save+read 8 ms, chase 2 ms, total
+  12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
+  Lint, typecheck, test, dan build hijau.
