@@ -42,6 +42,13 @@ describe('decide', () => {
     expect(decision?.kind).toBe('escalate');
   });
 
+  it('memakai tanggal Jakarta saat dini hari WIB', () => {
+    const now = new Date('2026-12-09T17:30:00Z');
+    const decision = decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 1 });
+    expect(decision?.kind).toBe('escalate');
+    expect(decision?.reason).toContain('3 hari');
+  });
+
   it('tidak mengusulkan apa pun saat batas pengingat mingguan tercapai', () => {
     const now = new Date(2026, 11, 10, 10, 0);
     expect(decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 2 })).toBeNull();
@@ -71,13 +78,16 @@ describe('decide', () => {
 
 describe('policy helpers', () => {
   it('hanya mengirim di dalam jam kerja', () => {
-    expect(withinWorkHours(new Date(2026, 11, 7, 8, 59), POLICY)).toBe(false);
-    expect(withinWorkHours(new Date(2026, 11, 7, 9, 0), POLICY)).toBe(true);
-    expect(withinWorkHours(new Date(2026, 11, 7, 17, 0), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date('2026-12-07T01:59:00Z'), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date('2026-12-07T02:00:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T09:59:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T10:00:00Z'), POLICY)).toBe(false);
   });
 
-  it('menghitung hari terlambat dari tanggal kalender', () => {
-    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 1, 0))).toBe(2);
-    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 23, 0))).toBe(2);
+  it('menghitung hari terlambat dari tanggal kalender Jakarta', () => {
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T04:00:00Z'))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T16:00:00Z'))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T16:59:59Z'))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T17:30:00Z'))).toBe(3);
   });
 });

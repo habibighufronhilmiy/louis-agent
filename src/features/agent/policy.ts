@@ -18,9 +18,41 @@ export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
 const CHASEABLE: TaskStatus[] = ['assigned', 'nudged'];
 
+const JAKARTA = 'Asia/Jakarta';
+
+function hourInJakarta(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: JAKARTA,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now)
+  );
+}
+
 export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
-  const hour = now.getHours();
+  const hour = hourInJakarta(now);
   return hour >= policy.workStartHour && hour < policy.workEndHour;
+}
+
+const JAKARTA_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: JAKARTA,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function dateOnlyInJakarta(date: Date): string {
+  const parts = JAKARTA_DATE.formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
+}
+
+function dateOnlyToUtc(dateOnly: string): number {
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
 }
 
 function addDays(date: Date, days: number): Date {
@@ -30,9 +62,9 @@ function addDays(date: Date, days: number): Date {
 }
 
 export function lateDaysFor(dueDate: string, now: Date): number {
-  const dueDay = new Date(`${dueDate}T00:00:00`);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.round((today.getTime() - dueDay.getTime()) / 86_400_000);
+  return Math.round(
+    (dateOnlyToUtc(dateOnlyInJakarta(now)) - dateOnlyToUtc(dueDate)) / 86_400_000
+  );
 }
 
 /**

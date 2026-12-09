@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { runChase } from '@/features/agent/chase';
 import { addDays } from '@/lib/date';
 import { defaultSeed } from '@/lib/seed';
@@ -88,7 +88,7 @@ describe('submitTaskStatus (member token flow)', () => {
     expect(blockedEvent.actor).toBe(task.ownerName);
 
     const workNow = new Date();
-    workNow.setHours(10, 0, 0, 0);
+    workNow.setUTCHours(3, 0, 0, 0);
     runChase(memoryDb, { now: workNow });
 
     const escalation = memoryDb.approvals.find(
