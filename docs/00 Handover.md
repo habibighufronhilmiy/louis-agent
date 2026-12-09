@@ -16,6 +16,9 @@
   produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
   proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
   token, dan reset berjalan.
+- Migrasi produksi `0002`, `0003`, dan `events_type_check` sudah diterapkan
+  (9 Des 2026). `npm run check:db` membaca 4 people / 3 meetings / 9 tasks /
+  24 events / 3 approvals.
 - Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
 
 ## Keputusan
@@ -124,3 +127,6 @@
   12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
   Lint, typecheck, test, dan build hijau.
   Lint, typecheck, test, dan build hijau.
+- 2026-12-09: migrasi produksi Supabase dijalankan berurutan `0001`, `0002`,
+  lalu `0003`. Probe `approved`, `overdue`, dan tipe event asing ditolak
+  `23514`; data probe dihapus. `npm run check:db` hijau.
