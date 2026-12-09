@@ -79,6 +79,17 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-12 Perpanjangan tanpa tenggat memakai tanggal yang salah.**
+Gejala: tugas tanpa `dueDate` yang diminta perpanjangan antara pukul 00.00–06.59
+WIB mendapat tenggat yang mundur sehari. Penyebab pertama: basis tanggal diambil
+dari `toISOString().slice(0,10)` di `src/features/tasks/service.ts`. Perbaikan
+pertama: basis memakai `today()` dari `src/lib/date.ts`. Namun `today()` masih
+memakai komponen tanggal lokal server; di Vercel yang berjalan UTC, pukul
+00.00–06.59 WIB masih terbaca sebagai tanggal kemarin. Perbaikan lanjutan:
+`today()` memakai `toDateOnlyInJakarta()` sehingga selalu tanggal Asia/Jakarta.
+Test: `tests/tasks/service.test.ts` memakai instant UTC tanpa mem-mock
+`today()`, dan `tests/lib/date.test.ts` menguji batas 17.00 UTC.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**
