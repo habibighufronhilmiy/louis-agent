@@ -91,8 +91,10 @@ kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
 Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI
 menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
 `TaskStatus`, `OPEN_STATUSES`, `CHASEABLE`, label status, dan constraint
-`tasks_status_check` lewat migrasi `0002`; keterlambatan tetap ditampilkan lewat
-`isOverdue`. Test: typecheck dan test status tugas yang sudah ada.
+`tasks_status_check` lewat migrasi `0002`; sebelum constraint diganti, baris
+`overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
+Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
+status tugas yang sudah ada.
 
 ## Temuan yang belum ditutup
 

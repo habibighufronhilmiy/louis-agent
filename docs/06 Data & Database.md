@@ -109,7 +109,9 @@ menurunkannya dari `dueDate`.
 ## Skema Supabase
 
 Berkas migrasi yang dijalankan berurutan: `supabase/migrations/0001_init.sql`,
-lalu `supabase/migrations/0002_remove_overdue_status.sql`. Salinan di bawah untuk
+lalu `supabase/migrations/0002_remove_overdue_status.sql`. Migrasi `0002`
+memindahkan baris `overdue` yang tersisa ke `assigned`, atau `approved` bila
+belum punya pemilik, sebelum mengganti constraint. Salinan di bawah untuk
 rujukan cepat; berkas SQL adalah sumber kebenaran.
 
 ```sql
