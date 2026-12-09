@@ -84,7 +84,9 @@ Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
 eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
 memakai `dueEndOfDay` (17.00), sedangkan `decide` memakai selisih tanggal
 kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
-`dueEndOfDay` dihapus. Test: `tests/agent/chase.test.ts` dan
+`dueEndOfDay` dihapus. Perbaikan lanjutan: tanggal due dan tanggal hari ini
+dihitung di `Asia/Jakarta`, bukan komponen lokal server; test memakai instant
+dini hari WIB. Test: `tests/agent/chase.test.ts` dan
 `tests/agent/policy.test.ts`.
 
 **A-14 Status `overdue` dihapus dari tipe.**
@@ -104,7 +106,17 @@ Gejala: tugas tanpa pemilik disimpan dengan status `approved`, padahal artinya
 direset lewat `npm run seed` karena tidak ikut migrasi SQL. Test:
 `tests/meetings/unassigned.test.ts`.
 
+**A-16 Jam kerja mengikuti jam server, bukan WIB.**
+Gejala: `withinWorkHours` memakai `Date.getHours()`, sehingga di Vercel (UTC)
+pemeriksaan 09.00–17.00 berarti 16.00–24.00 WIB. Perbaikan: jam dihitung di
+`Asia/Jakarta` dengan `Intl.DateTimeFormat`; test memakai instan UTC. Test:
+`tests/agent/policy.test.ts` dan `tests/agent/chase.test.ts`.
+
 ## Temuan yang belum ditutup
+
+**B-02 `approved` dipakai untuk tugas tanpa pemilik.**
+Semantiknya "disetujui tapi belum ditugaskan". Nama status kurang tepat. Rencana:
+ganti menjadi `unassigned` saat migrasi ke Postgres.
 
 **B-03 Penghitung pengingat memakai `events`.**
 Jumlah pengingat 7 hari terakhir dihitung dari kejadian bertipe `nudged`. Ini
