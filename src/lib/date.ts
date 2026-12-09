@@ -6,8 +6,23 @@ export function toDateOnly(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-export function today(): string {
-  return toDateOnly(new Date());
+const JAKARTA_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+export function toDateOnlyInJakarta(date: Date): string {
+  const parts = JAKARTA_DATE.formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
+}
+
+export function today(now = new Date()): string {
+  return toDateOnlyInJakarta(now);
 }
 
 export function addDays(dateOnly: string, days: number): string {

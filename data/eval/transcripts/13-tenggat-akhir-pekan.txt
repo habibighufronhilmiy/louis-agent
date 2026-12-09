@@ -1,0 +1,6 @@
+Dinda: Ada dua hal yang tenggatnya jatuh di akhir pekan.
+Dinda: Rani, tolong kirim draf kontrak vendor paling lambat tanggal 19 Desember.
+Rani: Baik, draf kontrak vendor saya kirim 19 Desember.
+Dinda: Bagas, tolong cek ulang hasil backup server pada hari Minggu.
+Bagas: Siap, saya cek hasil backup server hari Minggu.
+Sinta: Pastikan keduanya tetap dikonfirmasi sebelum Senin pagi.

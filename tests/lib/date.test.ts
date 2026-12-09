@@ -16,4 +16,9 @@ describe('tanggal lokal', () => {
   it('today mengembalikan bentuk YYYY-MM-DD', () => {
     expect(today()).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('today memakai kalender Asia/Jakarta, bukan zona server', () => {
+    expect(today(new Date('2026-12-07T16:59:59Z'))).toBe('2026-12-07');
+    expect(today(new Date('2026-12-07T17:00:00Z'))).toBe('2026-12-08');
+  });
 });

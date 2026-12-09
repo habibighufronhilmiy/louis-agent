@@ -17,6 +17,11 @@ Transkrip sintetis untuk mengukur presisi dan recall ekstraksi. Labelnya ada di
 | `08-campur-bahasa.txt` | Indonesia–Inggris |
 | `09-pertanyaan-mirip-komitmen.txt` | Pertanyaan yang mirip komitmen |
 | `10-berulang.txt` | Tugas berulang dari rapat sebelumnya |
+| `11-penolakan-komitmen.txt` | Usulan yang ditolak/ditunda, tidak boleh menjadi tugas |
+| `12-alih-pemilik.txt` | Pemilik berubah di tengah percakapan (ambil alih) |
+| `13-tenggat-akhir-pekan.txt` | Tenggat jatuh di akhir pekan dan tanggal eksplisit |
+| `14-tugas-bersyarat.txt` | Campuran laporan pekerjaan selesai dan tugas baru |
+| `15-transkrip-padat.txt` | Transkrip lebih panjang dengan komitmen di awal, tengah, akhir |
 
 ## Cara memakai
 
