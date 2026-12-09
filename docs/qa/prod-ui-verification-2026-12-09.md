@@ -43,9 +43,9 @@ Perintah: `SMOKE_BASE_URL=https://louis-agent.vercel.app npm run smoke`
 
 ## 4. Angka test final
 
-Diukur pada `fix/tasks-token-links` (isi PR #67) setelah kedua fix diterapkan:
+Diukur pada `dev` setelah #67 dan #66 masuk:
 
-- `npm test` → **76 lulus**, 1 skipped, 13 berkas uji (12 jalan, 1 dilewati).
+- `npm test` → **117 lulus**, 1 skipped, 24 berkas uji (23 jalan, 1 dilewati).
 - `tests/tasks/member-link.test.ts` menyumbang 10 test baru; `tests/approvals/notice.test.ts` bertambah asersi tanpa menambah jumlah test.
 - `npm run typecheck`, `npm run lint`, dan `npm run build` hijau, sama seperti CI `verify` di PR #67 dan #66.
 
