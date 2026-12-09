@@ -81,8 +81,9 @@ penyimpanan.
 ## R-13 Perpanjangan tiga hari
 
 Permintaan perpanjangan menggeser `dueDate` tiga hari dari tenggat saat ini, dan
-mencatat kejadian `extension_requested`. Tidak mengubah `reminderCount`, supaya
-batas mingguan tetap berlaku.
+mencatat kejadian `extension_requested`. Tanpa tenggat, basisnya tanggal
+Asia/Jakarta hari ini (`today()`), bukan UTC dan bukan tanggal lokal server.
+Tidak mengubah `reminderCount`, supaya batas mingguan tetap berlaku.
 
 ## R-14 Tidak ada tugas dari kalimat tanya
 

@@ -120,7 +120,8 @@ Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
 Untuk memakai Supabase (disarankan sebelum deploy):
 
 1. Buat proyek Supabase, lalu jalankan semua berkas `supabase/migrations/*.sql`
-   berurutan di SQL Editor.
+   berurutan di SQL Editor. `0001_init.sql` idempoten; jalankan ulang setelah
+   update skema untuk menambahkan constraint baru ke database lama.
 2. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
 3. Buka aplikasi sekali; seed demo ditanam otomatis saat tabel `people` kosong.
 

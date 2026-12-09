@@ -84,6 +84,10 @@
   duplikat dari snapshot, lalu mencoba simpan sekali lagi. Test baru di
   `tests/lib/db/supabase-store.test.ts`. Lint, typecheck, test, dan build
   hijau.
+- 2026-12-08: perpanjangan tugas tanpa tenggat memakai `today()` dengan
+  kalender Asia/Jakarta (`toDateOnlyInJakarta`), bukan `toISOString()` atau
+  tanggal lokal server; test regresi memakai instant UTC tanpa mock di
+  `tests/tasks/service.test.ts`. Lint, typecheck, test, dan build hijau.
 - 2026-12-08: gerbang 2 menampilkan kutipan sumber, pemilik, tenggat, dan penanda
   keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
   sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
@@ -98,3 +102,11 @@
   email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
   dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
   dan build hijau.
+- 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
+  mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
+  lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,
+  typecheck, test, dan build hijau.
+- 2026-12-08: uji beban ringan 50 tugas / 200 kejadian dijalankan lewat
+  `tests/load/store.test.ts` (file store): save+read 8 ms, chase 2 ms, total
+  12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
+  Lint, typecheck, test, dan build hijau.
