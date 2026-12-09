@@ -39,23 +39,23 @@
 
 ## Risiko terbuka
 
-- Penyimpanan JSON tidak aman untuk lebih dari satu instance.
+- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance (produksi
+  sudah memakai Supabase, tetapi masih menulis seluruh snapshot).
 - Belum ada autentikasi dan otorisasi per peran.
-- Ekstraksi dengan model belum diuji karena kunci API belum ada.
-- Status `overdue` ada di tipe tetapi tidak pernah ditulis oleh kode; UI
-  menurunkannya dari tanggal. Perlu disatukan sebelum final.
+- Evaluasi model baru diuji pada transkrip sintetis (`docs/16`); kasus nama
+  ambigu masih perlu diperbaiki dan belum diuji pada transkrip nyata.
 - Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
 
 ## Langkah berikutnya
 
 1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
    dataset uji dan perbaiki kasus nama ambigu.
-2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app; sisa: uji
-   interaksi UI (setujui pengingat) langsung dari URL publik.
-3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
-4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
-5. Latihan tanya jawab memakai `docs/15`.
-6. Opsional Bryant, dikerjakan nanti: uji 50/200 ke Supabase disposable;
+2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app dengan env
+   Supabase terpasang; sisa: uji interaksi UI (setujui pengingat) langsung dari
+   URL publik.
+3. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
+4. Latihan tanya jawab memakai `docs/15`.
+5. Opsional Bryant, dikerjakan nanti: uji 50/200 ke Supabase disposable;
    store parity test file vs Supabase; B-03 optimasi hitung pengingat
    (`last_nudge_at` + index); rate limit ekstraksi dan retensi transkrip 90
    hari (pasca-lomba).
@@ -95,3 +95,10 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: status `overdue` dihapus dari tipe dan constraint
+  `tasks_status_check` lewat migrasi `0002`; baris `overdue` lama dipindahkan ke
+  `assigned` (atau `approved` bila tanpa pemilik) sebelum constraint diganti.
+  Keterlambatan tetap diturunkan dari tanggal. Perhitungan hari terlambat untuk
+  email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
+  dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
+  dan build hijau.
