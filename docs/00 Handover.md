@@ -103,3 +103,7 @@
   terlambat (`lateDaysFor`) juga memakai tanggal `Asia/Jakarta`, bukan komponen
   tanggal server. Test memakai instan UTC, termasuk dini hari WIB, agar hasilnya
   sama di mesin lokal dan CI. Lint, typecheck, test, dan build hijau.
+- 2026-12-08: status tugas tanpa pemilik diganti dari `approved` menjadi
+  `unassigned`; migrasi `0003` memperbarui data lama dan constraint
+  `tasks_status_check`. Test gerbang 1 di `tests/meetings/unassigned.test.ts`.
+  Lint, typecheck, test, dan build hijau.
