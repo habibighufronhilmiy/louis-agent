@@ -6,7 +6,7 @@ dan `chase.ts`, dan masing-masing punya test di `tests/agent/`.
 ## R-01 Hanya tugas aktif yang ditagih
 
 Status yang boleh ditagih: `assigned`, `nudged`.
-Tidak ditagih: `draft`, `approved` (tanpa pemilik), `escalated`, `done`,
+Tidak ditagih: `draft`, `unassigned` (tanpa pemilik), `escalated`, `done`,
 `dropped`. Keterlambatan diturunkan dari tanggal, bukan status tersimpan.
 Uji: `policy.test.ts` — "menghormati status yang sudah selesai, dibuang, atau
 masih draft".
@@ -82,8 +82,9 @@ penyimpanan.
 ## R-13 Perpanjangan tiga hari
 
 Permintaan perpanjangan menggeser `dueDate` tiga hari dari tenggat saat ini, dan
-mencatat kejadian `extension_requested`. Tidak mengubah `reminderCount`, supaya
-batas mingguan tetap berlaku.
+mencatat kejadian `extension_requested`. Tanpa tenggat, basisnya tanggal
+Asia/Jakarta hari ini (`today()`), bukan UTC dan bukan tanggal lokal server.
+Tidak mengubah `reminderCount`, supaya batas mingguan tetap berlaku.
 
 ## R-14 Tidak ada tugas dari kalimat tanya
 

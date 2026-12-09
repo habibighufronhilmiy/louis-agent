@@ -79,6 +79,17 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-12 Perpanjangan tanpa tenggat memakai tanggal yang salah.**
+Gejala: tugas tanpa `dueDate` yang diminta perpanjangan antara pukul 00.00–06.59
+WIB mendapat tenggat yang mundur sehari. Penyebab pertama: basis tanggal diambil
+dari `toISOString().slice(0,10)` di `src/features/tasks/service.ts`. Perbaikan
+pertama: basis memakai `today()` dari `src/lib/date.ts`. Namun `today()` masih
+memakai komponen tanggal lokal server; di Vercel yang berjalan UTC, pukul
+00.00–06.59 WIB masih terbaca sebagai tanggal kemarin. Perbaikan lanjutan:
+`today()` memakai `toDateOnlyInJakarta()` sehingga selalu tanggal Asia/Jakarta.
+Test: `tests/tasks/service.test.ts` memakai instant UTC tanpa mem-mock
+`today()`, dan `tests/lib/date.test.ts` menguji batas 17.00 UTC.
+
 **A-13 Email eskalasi menghitung hari dari pukul 17.00, bukan kalender.**
 Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
 eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
@@ -88,6 +99,7 @@ kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
 dihitung di `Asia/Jakarta`, bukan komponen lokal server; test memakai instant
 dini hari WIB. Test: `tests/agent/chase.test.ts` dan
 `tests/agent/policy.test.ts`.
+
 
 **A-14 Status `overdue` dihapus dari tipe.**
 Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI

@@ -66,7 +66,7 @@ Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
 | `escalatedAt` | ISO \| null | |
 | `createdAt`, `updatedAt` | ISO | |
 
-Status: `draft`, `approved`, `assigned`, `nudged`, `escalated`, `blocked`,
+Status: `draft`, `unassigned`, `assigned`, `nudged`, `escalated`, `blocked`,
 `done`, `dropped`. Keterlambatan tidak disimpan sebagai status; UI
 menurunkannya dari `dueDate`.
 
@@ -109,10 +109,13 @@ menurunkannya dari `dueDate`.
 ## Skema Supabase
 
 Berkas migrasi yang dijalankan berurutan: `supabase/migrations/0001_init.sql`,
-lalu `supabase/migrations/0002_remove_overdue_status.sql`. Migrasi `0002`
-memindahkan baris `overdue` yang tersisa ke `assigned`, atau `approved` bila
-belum punya pemilik, sebelum mengganti constraint. Salinan di bawah untuk
-rujukan cepat; berkas SQL adalah sumber kebenaran.
+`supabase/migrations/0002_remove_overdue_status.sql`, lalu
+`0003_rename_approved_to_unassigned.sql`. Migrasi `0002` memindahkan baris
+`overdue` yang tersisa ke `assigned`, atau `approved` bila belum punya pemilik,
+sebelum mengganti constraint. Migrasi `0003` mengganti `approved` menjadi
+`unassigned`. Berkas JSON lokal tidak ikut migrasi SQL; setelah rename, jalankan
+`npm run seed` agar `.data/db.json` ditanam ulang tanpa status `approved`.
+Salinan di bawah untuk rujukan cepat; berkas SQL adalah sumber kebenaran.
 
 ```sql
 create table people (
@@ -158,7 +161,13 @@ create table events (
   type text not null,
   actor text not null,
   note text not null,
-  at timestamptz not null default now()
+  at timestamptz not null default now(),
+  constraint events_type_check check (
+    type in (
+      'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
+      'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+    )
+  )
 );
 
 create table approvals (
@@ -190,6 +199,9 @@ Catatan penting:
   diulang sekali. Baris non-pending ditulis lebih dulu agar pengganti pending
   bisa memakai kunci yang sama.
 - `tasks.status` diberi `check` agar status liar tidak masuk.
+- `events.type` dibatasi `events_type_check` agar sama dengan `EVENT_TYPES` di
+  `src/lib/types.ts`; `0001_init.sql` juga menambahkan constraint ke database
+  lama lewat blok idempoten.
 - Semua tanggal memakai `date` lokal untuk tenggat dan `timestamptz` untuk
   kejadian, supaya bug zona waktu tidak terulang (lihat `docs/17`).
 - RLS: aktifkan, cabut hak tulis dari client, dan hanya izinkan lewat service

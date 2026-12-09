@@ -71,6 +71,40 @@
         { "title_contains": "invoice klien Nusa", "owner": "Rani Kusuma", "due": "akhir bulan" },
         { "title_contains": "laporan progres", "owner": "Bagas Nugroho", "due": "Rabu" }
       ]
+    },
+    {
+      "file": "11-penolakan-komitmen.txt",
+      "expected_tasks": [
+        { "title_contains": "uji pengguna", "owner": "Sinta Maharani", "due": "Kamis" }
+      ]
+    },
+    {
+      "file": "12-alih-pemilik.txt",
+      "expected_tasks": [
+        { "title_contains": "materi presentasi", "owner": "Sinta Maharani", "due": "Selasa" }
+      ]
+    },
+    {
+      "file": "13-tenggat-akhir-pekan.txt",
+      "expected_tasks": [
+        { "title_contains": "kontrak vendor", "owner": "Rani Kusuma", "due": "2026-12-19" },
+        { "title_contains": "backup server", "owner": "Bagas Nugroho", "due": "Minggu" }
+      ]
+    },
+    {
+      "file": "14-tugas-bersyarat.txt",
+      "expected_tasks": [
+        { "title_contains": "kontras tombol", "owner": "Bagas Nugroho", "due": "Rabu" },
+        { "title_contains": "catatan rilis", "owner": "Rani Kusuma", "due": "Kamis" }
+      ]
+    },
+    {
+      "file": "15-transkrip-padat.txt",
+      "expected_tasks": [
+        { "title_contains": "jadwal wawancara", "owner": "Rani Kusuma", "due": "Selasa" },
+        { "title_contains": "estimasi biaya", "owner": "Sinta Maharani", "due": "Kamis" },
+        { "title_contains": "skrip migrasi", "owner": "Bagas Nugroho", "due": "Jumat" }
+      ]
     }
   ]
 }

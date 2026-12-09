@@ -55,6 +55,11 @@
    URL publik.
 3. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
 4. Latihan tanya jawab memakai `docs/15`.
+5. Opsional Bryant, dikerjakan nanti: uji 50/200 ke Supabase disposable;
+   store parity test file vs Supabase; B-03 optimasi hitung pengingat
+   (`last_nudge_at` + index); rate limit ekstraksi dan retensi transkrip 90
+   hari (pasca-lomba).
+
 
 ## Catatan sesi
 
@@ -84,6 +89,10 @@
   duplikat dari snapshot, lalu mencoba simpan sekali lagi. Test baru di
   `tests/lib/db/supabase-store.test.ts`. Lint, typecheck, test, dan build
   hijau.
+- 2026-12-08: perpanjangan tugas tanpa tenggat memakai `today()` dengan
+  kalender Asia/Jakarta (`toDateOnlyInJakarta`), bukan `toISOString()` atau
+  tanggal lokal server; test regresi memakai instant UTC tanpa mock di
+  `tests/tasks/service.test.ts`. Lint, typecheck, test, dan build hijau.
 - 2026-12-08: gerbang 2 menampilkan kutipan sumber, pemilik, tenggat, dan penanda
   keyakinan rendah di samping tombol setuju, lalu melaporkan hasil keputusan yang
   sebenarnya: terkirim, tercatat tanpa email, gagal kirim, ditolak, atau usulan
@@ -106,4 +115,12 @@
 - 2026-12-08: status tugas tanpa pemilik diganti dari `approved` menjadi
   `unassigned`; migrasi `0003` memperbarui data lama dan constraint
   `tasks_status_check`. Test gerbang 1 di `tests/meetings/unassigned.test.ts`.
+- 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
+  mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
+  lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,
+  typecheck, test, dan build hijau.
+- 2026-12-08: uji beban ringan 50 tugas / 200 kejadian dijalankan lewat
+  `tests/load/store.test.ts` (file store): save+read 8 ms, chase 2 ms, total
+  12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
+  Lint, typecheck, test, dan build hijau.
   Lint, typecheck, test, dan build hijau.
