@@ -1,0 +1,20 @@
+Dinda: Selamat pagi semua, koneksi aman ya hari ini?
+Rani: Aman, suaranya jelas.
+Bagas: Jelas juga dari sini.
+Dinda: Oke kita mulai cepat. Pertama soal riset pengguna klien Nusa.
+Dinda: Rani, tolong finalisasi jadwal wawancara pengguna paling lambat Selasa.
+Rani: Siap, jadwal wawancara pengguna saya kirim Selasa.
+Dinda: Lanjut ke diskusi konsep visual untuk kampanye kuartal depan.
+Sinta: Klien kemarin sempat menyebut ingin warna yang lebih hangat dibanding versi lama.
+Bagas: Menurut saya kita bisa pakai palet hijau gelap dengan aksen terang supaya tetap terbaca.
+Rani: Iya, yang penting di layar ponsel tetap nyaman dibaca tanpa harus zoom.
+Dinda: Catatan bagus, nanti kita bawa ke sesi desain terpisah.
+Dinda: Sekarang soal anggaran produksi konten.
+Dinda: Sinta, tolong rapikan tabel estimasi biaya produksi sebelum Kamis.
+Sinta: Baik, tabel estimasi biaya produksi saya rapikan sebelum Kamis.
+Dinda: Ada kendala lain dari sisi teknis atau vendor?
+Bagas: Vendor cetak kemarin baru kirim contoh kertas, tapi belum ada keputusan final.
+Sinta: Kemarin saya sempat lihat fotonya sekilas, teksturnya cukup bagus untuk brosur.
+Dinda: Satu lagi sebelum kita tutup, ini penting untuk rilis minggu depan.
+Dinda: Bagas, tolong siapkan skrip migrasi basis data paling lambat Jumat.
+Bagas: Siap, skrip migrasi basis data saya siapkan paling lambat Jumat.
