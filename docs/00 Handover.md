@@ -44,8 +44,6 @@
 - Belum ada autentikasi dan otorisasi per peran.
 - Evaluasi model baru diuji pada transkrip sintetis (`docs/16`); kasus nama
   ambigu masih perlu diperbaiki dan belum diuji pada transkrip nyata.
-- Status `overdue` ada di tipe tetapi tidak pernah ditulis oleh kode; UI
-  menurunkannya dari tanggal. Perlu disatukan sebelum final.
 - Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
 
 ## Langkah berikutnya
