@@ -73,9 +73,11 @@ karena itu yang menjamin agen tidak mengarang.
 Tanpa `GEMINI_API_KEY`, suite ini **dilewati** (`describe.skip`), sehingga
 `npm test` dan CI tetap deterministik.
 
-Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, dan persentase
-kutipan sah. Kecocokan judul memakai `title_contains` dari label; kecocokan
-tanggal belum dinilai otomatis karena label memakai frasa relatif ("Jumat").
+Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, akurasi
+tanggal, dan persentase kutipan sah. Kecocokan judul memakai `title_contains`
+dari label; kecocokan tanggal memakai tanggal acuan lokal (`toDateOnly(today)`)
+lewat `tests/agent/eval-due.ts` untuk menerjemahkan frasa relatif ("Jumat",
+"besok", "minggu depan", "akhir bulan", "next Monday") maupun tanggal eksplisit.
 
 ## Hasil
 
@@ -102,12 +104,13 @@ pemilik tidak ada di daftar, tetap keluarkan tugas dengan owner_name null", lalu
 jalankan ulang evaluasi. Ini menaikkan recall tanpa mengorbankan presisi, karena
 pemilik tetap wajib dipilih manusia di gerbang 1.
 
-### Yang belum diukur
+### Yang belum diukur pada run 8 Des 2026
 
-Akurasi tanggal. Label memakai frasa relatif ("Jumat", "minggu depan") sehingga
-perbandingan otomatis butuh tanggal acuan yang sama; saat ini hanya dicek manual
-pada beberapa kasus. Jangan menulis angka tanggal di proposal sampai metrik ini
-benar-benar dihitung.
+Run 8 Des 2026 (`hasil-2026-12-08.json`) dijalankan sebelum penghitungan
+otomatis `akurasi_tanggal` ditambahkan di `tests/agent/eval-real.test.ts` dan
+`tests/agent/eval-due.ts`, sehingga kolom tanggal pada baris 8 Des 2026 tetap
+tertulis `tidak diukur otomatis`. Jangan menulis angka akurasi tanggal di
+proposal sampai `npm run eval` dijalankan ulang dengan `GEMINI_API_KEY`.
 
 ## Pemetaan kegagalan
 
