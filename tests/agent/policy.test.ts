@@ -85,8 +85,8 @@ describe('policy helpers', () => {
   });
 
   it('menghitung hari terlambat dari tanggal kalender Jakarta', () => {
-    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 1, 0))).toBe(2);
-    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 23, 0))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T04:00:00Z'))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T16:00:00Z'))).toBe(2);
     expect(lateDaysFor('2026-12-07', new Date('2026-12-09T16:59:59Z'))).toBe(2);
     expect(lateDaysFor('2026-12-07', new Date('2026-12-09T17:30:00Z'))).toBe(3);
   });
