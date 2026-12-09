@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { runChase } from '@/features/agent/chase';
 import { today } from '@/lib/date';
 import { defaultSeed } from '@/lib/seed';
@@ -116,7 +116,7 @@ describe('defaultSeed integrity', () => {
     }
 
     const workNow = new Date();
-    workNow.setHours(10, 0, 0, 0);
+    workNow.setUTCHours(3, 0, 0, 0);
 
     const first = runChase(db, { now: workNow });
     expect(first.proposed).toBeGreaterThan(0);
