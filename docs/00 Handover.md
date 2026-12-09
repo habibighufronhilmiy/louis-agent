@@ -95,6 +95,13 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: status `overdue` dihapus dari tipe dan constraint
+  `tasks_status_check` lewat migrasi `0002`; baris `overdue` lama dipindahkan ke
+  `assigned` (atau `approved` bila tanpa pemilik) sebelum constraint diganti.
+  Keterlambatan tetap diturunkan dari tanggal. Perhitungan hari terlambat untuk
+  email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
+  dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
+  dan build hijau.
 - 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
   mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
   lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,

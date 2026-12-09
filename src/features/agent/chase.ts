@@ -1,7 +1,7 @@
 import { newId, nowIso } from '@/lib/ids';
 import type { Approval, Db, Task } from '@/lib/types';
 import { escalationEmail } from './messages';
-import { decide, dueEndOfDay, withinWorkHours, POLICY, type Policy } from './policy';
+import { decide, lateDaysFor, withinWorkHours, POLICY, type Policy } from './policy';
 
 export type ChaseSummary = {
   proposed: number;
@@ -11,7 +11,7 @@ export type ChaseSummary = {
 
 function lateDays(task: Task, now: Date): number {
   if (!task.dueDate) return 0;
-  return Math.max(0, Math.floor((now.getTime() - dueEndOfDay(task.dueDate).getTime()) / 86_400_000));
+  return Math.max(0, lateDaysFor(task.dueDate, now));
 }
 
 function alreadyPending(db: Db, taskId: string, kind: Approval['kind']): boolean {

@@ -5,7 +5,6 @@ export const STATUS_LABEL: Record<TaskStatus, string> = {
   approved: 'Disetujui',
   assigned: 'Berjalan',
   nudged: 'Diingatkan',
-  overdue: 'Lewat tenggat',
   escalated: 'Dieskalasi',
   blocked: 'Terhambat',
   done: 'Selesai',
