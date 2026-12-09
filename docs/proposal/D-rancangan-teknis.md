@@ -68,9 +68,11 @@ terkirim otomatis.
 Status tugas:
 
 ```
-draft → assigned → nudged → overdue → escalated → done
+draft → assigned → nudged → escalated → done
               ↘ blocked → escalated
 ```
+
+Keterlambatan dihitung dari tenggat, bukan status tersimpan.
 
 ## D.3 Spesifikasi integrasi AI
 

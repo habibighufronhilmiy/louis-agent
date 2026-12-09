@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { memberLink } from '@/features/tasks/member-link';
 import { verifyTaskToken } from '@/lib/token';
 import type { Task } from '@/lib/types';
@@ -33,7 +33,7 @@ describe('tautan halaman anggota di /tasks', () => {
     expect(verifyTaskToken(link.slice('/t/'.length))).toBe('t_xyz789');
   });
 
-  it.each(['assigned', 'nudged', 'escalated', 'blocked', 'overdue', 'approved'] as const)(
+  it.each(['unassigned', 'assigned', 'nudged', 'escalated', 'blocked'] as const)(
     'tugas %s masih bisa dibuka pemiliknya',
     (status) => {
       expect(memberLink(makeTask({ status }))).not.toBeNull();
