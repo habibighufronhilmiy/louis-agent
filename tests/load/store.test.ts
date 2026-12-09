@@ -9,7 +9,7 @@ import type { Db, Person, Task, TaskEvent } from '@/lib/types';
 const TASK_COUNT = 50;
 const EVENT_COUNT = 200;
 const EVENTS_PER_TASK = EVENT_COUNT / TASK_COUNT;
-const WORK_HOUR = new Date('2026-12-08T03:00:00Z');
+const WORK_HOUR = new Date('2026-12-08T09:30:00Z');
 
 let dir = '';
 let store: Store;
