@@ -60,6 +60,7 @@
    (`last_nudge_at` + index); rate limit ekstraksi dan retensi transkrip 90
    hari (pasca-lomba).
 
+
 ## Catatan sesi
 
 - 2026-12-07: scaffold dibuat. Bug zona waktu ditemukan lewat test: tanggal

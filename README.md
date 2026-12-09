@@ -119,8 +119,8 @@ Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
 
 Untuk memakai Supabase (disarankan sebelum deploy):
 
-1. Buat proyek Supabase, lalu jalankan `supabase/migrations/0001_init.sql` di SQL
-   Editor.
+1. Buat proyek Supabase, lalu jalankan semua berkas `supabase/migrations/*.sql`
+   berurutan di SQL Editor.
 2. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
 3. Buka aplikasi sekali; seed demo ditanam otomatis saat tabel `people` kosong.
 
@@ -196,8 +196,8 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Batasan yang diakui
 
-- Jalur Supabase belum diuji terhadap proyek nyata (JSON sudah teruji).
-- Penyimpanan Supabase menulis seluruh snapshot, belum atomik per perubahan.
+- Penyimpanan Supabase (sudah teruji pada proyek nyata dan live di produksi)
+  masih menulis seluruh snapshot, belum atomik per perubahan.
 - Belum ada autentikasi; identitas pengambil keputusan masih tetap.
 - Transkripsi audio belum ada — input berupa teks.
 - Tanpa `RESEND_API_KEY`, email tidak benar-benar terkirim.

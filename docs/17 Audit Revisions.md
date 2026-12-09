@@ -79,13 +79,24 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
-## Temuan yang belum ditutup
+**A-13 Email eskalasi menghitung hari dari pukul 17.00, bukan kalender.**
+Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
+eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
+memakai `dueEndOfDay` (17.00), sedangkan `decide` memakai selisih tanggal
+kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
+`dueEndOfDay` dihapus. Test: `tests/agent/chase.test.ts` dan
+`tests/agent/policy.test.ts`.
 
-**B-01 Status `overdue` tidak pernah ditulis.**
-Tipe menyediakan `overdue`, tetapi kode tidak pernah menetapkannya; UI memakai
-`isOverdue()` untuk tampilan. Dampak: tidak salah secara perilaku, tetapi bisa
-membingungkan saat juri membaca tipe. Rencana: hapus dari tipe, atau tulis saat
-`runChase` berjalan. Pilih salah satu sebelum final.
+**A-14 Status `overdue` dihapus dari tipe.**
+Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI
+menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
+`TaskStatus`, `OPEN_STATUSES`, `CHASEABLE`, label status, dan constraint
+`tasks_status_check` lewat migrasi `0002`; sebelum constraint diganti, baris
+`overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
+Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
+status tugas yang sudah ada.
+
+## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**
 Semantiknya "disetujui tapi belum ditugaskan". Nama status kurang tepat. Rencana:
@@ -103,10 +114,6 @@ tertinggi sebelum deploy publik.
 **B-05 Belum ada autentikasi.**
 `src/lib/session.ts` berisi satu pengguna tetap. Semua orang yang membuka aplikasi
 bisa menyetujui pengingat. Wajib diselesaikan sebelum dipakai di luar demo.
-
-**B-06 `dueEndOfDay` hanya dipakai test.**
-Fungsi ini tersisa dari versi perhitungan sebelumnya. Rencana: hapus atau pakai
-kembali saat memindahkan perhitungan tenggat ke kode. Jangan biarkan menganggur.
 
 ## Aturan audit berikutnya
 

@@ -66,8 +66,9 @@ Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
 | `escalatedAt` | ISO \| null | |
 | `createdAt`, `updatedAt` | ISO | |
 
-Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
-`blocked`, `done`, `dropped`.
+Status: `draft`, `approved`, `assigned`, `nudged`, `escalated`, `blocked`,
+`done`, `dropped`. Keterlambatan tidak disimpan sebagai status; UI
+menurunkannya dari `dueDate`.
 
 ### events
 
@@ -107,8 +108,11 @@ Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
 
 ## Skema Supabase
 
-Berkas migrasi yang dijalankan: `supabase/migrations/0001_init.sql`. Salinan di
-bawah untuk rujukan cepat; berkas SQL adalah sumber kebenaran.
+Berkas migrasi yang dijalankan berurutan: `supabase/migrations/0001_init.sql`,
+lalu `supabase/migrations/0002_remove_overdue_status.sql`. Migrasi `0002`
+memindahkan baris `overdue` yang tersisa ke `assigned`, atau `approved` bila
+belum punya pemilik, sebelum mengganti constraint. Salinan di bawah untuk
+rujukan cepat; berkas SQL adalah sumber kebenaran.
 
 ```sql
 create table people (
