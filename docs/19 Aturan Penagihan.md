@@ -38,6 +38,7 @@ Uji: "mengingatkan saat tenggat baru lewat dan belum pernah diingatkan".
 ## R-06 Eskalasi setelah lewat dua hari dan sudah diingatkan
 
 Syarat keduanya wajib: `lateDays >= 2` **dan** `reminderCount >= 1`.
+`lateDays` dihitung dari tanggal kalender `Asia/Jakarta`.
 Tujuan: memberi kesempatan satu pengingat sebelum menaikkan ke atasan.
 Uji: "mengusulkan eskalasi setelah lewat dua hari dan sudah diingatkan".
 

@@ -42,6 +42,13 @@ describe('decide', () => {
     expect(decision?.kind).toBe('escalate');
   });
 
+  it('memakai tanggal Jakarta saat dini hari WIB', () => {
+    const now = new Date('2026-12-09T17:30:00Z');
+    const decision = decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 1 });
+    expect(decision?.kind).toBe('escalate');
+    expect(decision?.reason).toContain('3 hari');
+  });
+
   it('tidak mengusulkan apa pun saat batas pengingat mingguan tercapai', () => {
     const now = new Date(2026, 11, 10, 10, 0);
     expect(decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 2 })).toBeNull();
@@ -77,8 +84,10 @@ describe('policy helpers', () => {
     expect(withinWorkHours(new Date('2026-12-07T10:00:00Z'), POLICY)).toBe(false);
   });
 
-  it('menghitung hari terlambat dari tanggal kalender', () => {
+  it('menghitung hari terlambat dari tanggal kalender Jakarta', () => {
     expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 1, 0))).toBe(2);
     expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 23, 0))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T16:59:59Z'))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date('2026-12-09T17:30:00Z'))).toBe(3);
   });
 });

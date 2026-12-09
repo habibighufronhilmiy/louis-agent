@@ -84,15 +84,19 @@ Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
 eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
 memakai `dueEndOfDay` (17.00), sedangkan `decide` memakai selisih tanggal
 kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
-`dueEndOfDay` dihapus. Test: `tests/agent/chase.test.ts` dan
+`dueEndOfDay` dihapus. Perbaikan lanjutan: tanggal due dan tanggal hari ini
+dihitung di `Asia/Jakarta`, bukan komponen lokal server; test memakai instant
+dini hari WIB. Test: `tests/agent/chase.test.ts` dan
 `tests/agent/policy.test.ts`.
 
 **A-14 Status `overdue` dihapus dari tipe.**
 Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI
 menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
 `TaskStatus`, `OPEN_STATUSES`, `CHASEABLE`, label status, dan constraint
-`tasks_status_check` lewat migrasi `0002`; keterlambatan tetap ditampilkan lewat
-`isOverdue`. Test: typecheck dan test status tugas yang sudah ada.
+`tasks_status_check` lewat migrasi `0002`; sebelum constraint diganti, baris
+`overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
+Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
+status tugas yang sudah ada.
 
 **A-16 Jam kerja mengikuti jam server, bukan WIB.**
 Gejala: `withinWorkHours` memakai `Date.getHours()`, sehingga di Vercel (UTC)

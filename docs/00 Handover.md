@@ -39,20 +39,22 @@
 
 ## Risiko terbuka
 
-- Penyimpanan JSON tidak aman untuk lebih dari satu instance.
+- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance (produksi
+  sudah memakai Supabase, tetapi masih menulis seluruh snapshot).
 - Belum ada autentikasi dan otorisasi per peran.
-- Ekstraksi dengan model belum diuji karena kunci API belum ada.
+- Evaluasi model baru diuji pada transkrip sintetis (`docs/16`); kasus nama
+  ambigu masih perlu diperbaiki dan belum diuji pada transkrip nyata.
 - Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
 
 ## Langkah berikutnya
 
 1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
    dataset uji dan perbaiki kasus nama ambigu.
-2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app; sisa: uji
-   interaksi UI (setujui pengingat) langsung dari URL publik.
-3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
-4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
-5. Latihan tanya jawab memakai `docs/15`.
+2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app dengan env
+   Supabase terpasang; sisa: uji interaksi UI (setujui pengingat) langsung dari
+   URL publik.
+3. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
+4. Latihan tanya jawab memakai `docs/15`.
 
 ## Catatan sesi
 
@@ -90,11 +92,14 @@
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
 - 2026-12-08: status `overdue` dihapus dari tipe dan constraint
-  `tasks_status_check` lewat migrasi `0002`; keterlambatan tetap diturunkan dari
-  tanggal. Perhitungan hari terlambat untuk email eskalasi kini memakai kalender
-  yang sama dengan `decide`; `dueEndOfDay` dihapus. Test regresi di
-  `tests/agent/chase.test.ts`. Lint, typecheck, test, dan build hijau.
+  `tasks_status_check` lewat migrasi `0002`; baris `overdue` lama dipindahkan ke
+  `assigned` (atau `approved` bila tanpa pemilik) sebelum constraint diganti.
+  Keterlambatan tetap diturunkan dari tanggal. Perhitungan hari terlambat untuk
+  email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
+  dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
+  dan build hijau.
 - 2026-12-08: jam kerja penjadwal dihitung di `Asia/Jakarta` lewat
-  `Intl.DateTimeFormat`, bukan `Date.getHours()` server. Test memakai instan UTC
-  agar hasilnya sama di mesin lokal dan CI. Lint, typecheck, test, dan build
-  hijau.
+  `Intl.DateTimeFormat`, bukan `Date.getHours()` server. Perhitungan hari
+  terlambat (`lateDaysFor`) juga memakai tanggal `Asia/Jakarta`, bukan komponen
+  tanggal server. Test memakai instan UTC, termasuk dini hari WIB, agar hasilnya
+  sama di mesin lokal dan CI. Lint, typecheck, test, dan build hijau.
