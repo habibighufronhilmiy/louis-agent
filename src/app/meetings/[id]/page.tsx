@@ -202,7 +202,7 @@ export default async function MeetingDetailPage({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-4">
               <SubmitButton label="Setujui dan aktifkan" pendingLabel="Mengaktifkan..." className={btnPrimary} />
               <p className="text-[13px] text-muted">
-                Tugas tanpa pemilik tetap disetujui, tapi tidak ditagih sampai kamu menentukannya.
+                Tugas tanpa pemilik tetap tersimpan, tapi tidak ditagih sampai kamu menentukannya.
               </p>
             </div>
           </Gate1Form>

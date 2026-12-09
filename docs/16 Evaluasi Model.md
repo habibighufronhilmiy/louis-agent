@@ -15,7 +15,9 @@ Tanpa angka, klaim "agen bisa membaca rapat" hanya opini.
 
 ## Dataset uji
 
-Rencana: 10 transkrip sintetis, masing-masing 8–15 kalimat, mencakup:
+Saat ini tersedia 15 transkrip sintetis (10 kasus awal yang sudah dievaluasi
+pada 8 Des 2026 + 5 kasus tambahan untuk menguji penolakan, alih pemilik,
+tenggat akhir pekan, laporan selesai, dan transkrip padat):
 
 1. Rapat dengan komitmen jelas dan nama disebut.
 2. Rapat dengan komitmen tanpa pemilik.
@@ -27,6 +29,15 @@ Rencana: 10 transkrip sintetis, masing-masing 8–15 kalimat, mencakup:
 8. Rapat berbahasa campur Indonesia–Inggris.
 9. Rapat dengan kalimat bertanya yang mirip komitmen.
 10. Rapat yang menyebut tugas berulang dari rapat sebelumnya.
+11. Rapat dengan usulan yang ditolak/ditunda (uji false positive).
+12. Rapat dengan pengalihan pemilik di tengah percakapan.
+13. Rapat dengan tenggat akhir pekan dan tanggal eksplisit.
+14. Rapat yang mencampur laporan tugas selesai dengan komitmen baru.
+15. Rapat yang lebih panjang dengan obrolan ringan serta komitmen di awal,
+    tengah, dan akhir.
+
+Kasus 11–15 belum dijalankan terhadap model; jalankan ulang `npm run eval`
+dengan `GEMINI_API_KEY` sebelum memperbarui tabel hasil di bawah.
 
 Setiap transkrip diberi label manual: daftar tugas yang seharusnya muncul,
 pemilik, dan tanggal.
@@ -62,9 +73,11 @@ karena itu yang menjamin agen tidak mengarang.
 Tanpa `GEMINI_API_KEY`, suite ini **dilewati** (`describe.skip`), sehingga
 `npm test` dan CI tetap deterministik.
 
-Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, dan persentase
-kutipan sah. Kecocokan judul memakai `title_contains` dari label; kecocokan
-tanggal belum dinilai otomatis karena label memakai frasa relatif ("Jumat").
+Metrik yang dihitung otomatis: presisi, recall, akurasi pemilik, akurasi
+tanggal, dan persentase kutipan sah. Kecocokan judul memakai `title_contains`
+dari label; kecocokan tanggal memakai tanggal acuan lokal (`toDateOnly(today)`)
+lewat `tests/agent/eval-due.ts` untuk menerjemahkan frasa relatif ("Jumat",
+"besok", "minggu depan", "akhir bulan", "next Monday") maupun tanggal eksplisit.
 
 ## Hasil
 
@@ -91,12 +104,13 @@ pemilik tidak ada di daftar, tetap keluarkan tugas dengan owner_name null", lalu
 jalankan ulang evaluasi. Ini menaikkan recall tanpa mengorbankan presisi, karena
 pemilik tetap wajib dipilih manusia di gerbang 1.
 
-### Yang belum diukur
+### Yang belum diukur pada run 8 Des 2026
 
-Akurasi tanggal. Label memakai frasa relatif ("Jumat", "minggu depan") sehingga
-perbandingan otomatis butuh tanggal acuan yang sama; saat ini hanya dicek manual
-pada beberapa kasus. Jangan menulis angka tanggal di proposal sampai metrik ini
-benar-benar dihitung.
+Run 8 Des 2026 (`hasil-2026-12-08.json`) dijalankan sebelum penghitungan
+otomatis `akurasi_tanggal` ditambahkan di `tests/agent/eval-real.test.ts` dan
+`tests/agent/eval-due.ts`, sehingga kolom tanggal pada baris 8 Des 2026 tetap
+tertulis `tidak diukur otomatis`. Jangan menulis angka akurasi tanggal di
+proposal sampai `npm run eval` dijalankan ulang dengan `GEMINI_API_KEY`.
 
 ## Pemetaan kegagalan
 
