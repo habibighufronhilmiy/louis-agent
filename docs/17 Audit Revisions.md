@@ -79,6 +79,14 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-13 Banner gerbang 2 menunjuk halaman yang tidak ada.**
+Gejala: banner mode demo menulis "tercatat di audit dan inbox", padahal `/inbox`
+mengembalikan 404 sehingga pengguna mencari halaman yang tidak ada. Penyebab:
+frasa disalin dari rancangan awal sebelum route final. Perbaikan: pesan di
+`src/features/approvals/notice.ts` menunjuk **halaman Persetujuan** (tempat daftar
+*Keputusan terakhir*), README langkah 5 disesuaikan. Test:
+`tests/approvals/notice.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**

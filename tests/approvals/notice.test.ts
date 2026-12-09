@@ -18,10 +18,12 @@ describe('banner hasil gerbang 2', () => {
     expect(notice?.message).toContain('tanpa keterangan');
   });
 
-  it('mode demo menjelaskan email tidak dikonfigurasi', () => {
+  it('mode demo menjelaskan email tidak dikonfigurasi tanpa menyebut inbox', () => {
     const notice = approvalNotice({ queued: '1' });
     expect(notice?.tone).toBe('warn');
     expect(notice?.message).toContain('belum dikonfigurasi');
+    expect(notice?.message).toContain('halaman Persetujuan');
+    expect(notice?.message).not.toContain('inbox');
   });
 
   it('penolakan menyatakan tidak ada email terkirim', () => {
