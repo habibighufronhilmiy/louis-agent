@@ -12,14 +12,14 @@ Rencana kerja ringkas. Rinciannya di `docs/13 Implementation Plan.md`.
 - [x] Halaman anggota bertoken
 - [x] Audit dan jejak agen
 - [x] Adapter Supabase + SQL migrasi (fallback JSON untuk lokal)
-- [x] 32 test, lint, build hijau
+- [x] Unit test, lint, typecheck, dan build hijau
 
 ## Sprint berikut: rilis
 
-- [ ] Isi `GEMINI_API_KEY`, jalankan evaluasi 10 transkrip (`data/eval`)
-- [ ] Buat proyek Supabase, jalankan migrasi, uji jalur Supabase
-- [ ] Deploy Vercel, uji alur penuh dari URL publik
-- [ ] Tangkapan layar untuk lampiran proposal
+- [x] Isi `GEMINI_API_KEY`, jalankan evaluasi 10 transkrip (`data/eval`)
+- [x] Buat proyek Supabase, jalankan migrasi, uji jalur Supabase
+- [ ] Deploy Vercel hidup (`https://louis-agent.vercel.app`); sisa uji interaksi UI dari URL publik
+- [x] Tangkapan layar untuk lampiran proposal (`docs/screenshots/`)
 - [ ] Proposal, poster, video (`docs/20`, `docs/21`)
 
 ## Batas yang disepakati

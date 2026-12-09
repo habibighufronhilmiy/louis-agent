@@ -133,7 +133,7 @@ export async function approveDrafts(meetingId: string, edits: DraftEdit[]): Prom
       task.ownerId = owner?.id ?? null;
       task.ownerName = owner?.name ?? 'Belum ditentukan';
       task.dueDate = edit.dueDate || null;
-      task.status = owner ? 'assigned' : 'approved';
+      task.status = owner ? 'assigned' : 'unassigned';
       task.updatedAt = nowIso();
       approved += 1;
       db.events.push({

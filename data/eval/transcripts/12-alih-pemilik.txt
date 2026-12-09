@@ -1,0 +1,6 @@
+Dinda: Kita butuh materi presentasi progres klien untuk rapat Selasa.
+Dinda: Bagas, tolong siapkan materi presentasi klien untuk Selasa ya.
+Bagas: Jadwal saya minggu ini penuh di perbaikan integrasi pembayaran, takutnya tidak sempat.
+Sinta: Biar saya saja yang siapkan materi presentasi klien untuk Selasa.
+Dinda: Oke, terima kasih Sinta. Berarti materi presentasi klien pindah ke Sinta, tenggat Selasa.
+Bagas: Siap, terima kasih Sinta sudah bantu ambil alih.

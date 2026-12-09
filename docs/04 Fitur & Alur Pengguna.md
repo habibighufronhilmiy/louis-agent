@@ -22,8 +22,8 @@ draft ──approve──► assigned ──nudge disetujui──► nudged
                                    done ◄──bukti dari pemilik
 ```
 
-`overdue` ada di tipe tetapi tidak ditulis kode; UI menurunkannya dari tanggal
-(`isOverdue`). Ini utang teknis yang dicatat di `docs/17`.
+Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
+(`isOverdue`), sehingga status tetap menunjukkan tindakan terakhir yang sah.
 
 ## Alur PM: dari rapat ke tugas
 
