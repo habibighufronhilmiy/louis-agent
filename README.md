@@ -149,7 +149,7 @@ npm run shots     # ambil tangkapan layar ke docs/screenshots
 4. Buka **Persetujuan**, tekan **Jalankan penjadwal** (centang *abaikan jam kerja*
    bila sedang di luar 09.00–17.00). Muncul usulan pengingat/eskalasi.
 5. Baca, edit bila perlu, lalu **Setujui & kirim**. Tanpa `RESEND_API_KEY`,
-   pengiriman dicatat di audit dan inbox aplikasi.
+   pengiriman dicatat di audit dan halaman Persetujuan.
 6. Buka **Tugas**, tekan **Buka tautan anggota** pada tugas terbuka, lalu tandai
    selesai dengan bukti. Tugas ditutup dan muncul di audit.
 

@@ -134,6 +134,14 @@ terbuka (status di `OPEN_STATUSES`), `/tasks` menampilkan tombol teks **Buka
 tautan anggota** dengan `aria-label` berisi judul tugas. Test:
 `tests/tasks/member-link.test.ts`.
 
+**A-18 Banner gerbang 2 menunjuk halaman yang tidak ada.**
+Gejala: banner mode demo menulis "tercatat di audit dan inbox", padahal `/inbox`
+mengembalikan 404 sehingga pengguna mencari halaman yang tidak ada. Penyebab:
+frasa disalin dari rancangan awal sebelum route final. Perbaikan: pesan di
+`src/features/approvals/notice.ts` menunjuk **halaman Persetujuan** (tempat daftar
+*Keputusan terakhir*), README langkah 5 disesuaikan. Test:
+`tests/approvals/notice.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**
