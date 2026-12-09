@@ -39,22 +39,22 @@
 
 ## Risiko terbuka
 
-- Penyimpanan JSON tidak aman untuk lebih dari satu instance.
+- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance (produksi
+  sudah memakai Supabase, tetapi masih menulis seluruh snapshot).
 - Belum ada autentikasi dan otorisasi per peran.
-- Ekstraksi dengan model belum diuji karena kunci API belum ada.
-- Status `overdue` ada di tipe tetapi tidak pernah ditulis oleh kode; UI
-  menurunkannya dari tanggal. Perlu disatukan sebelum final.
+- Evaluasi model baru diuji pada transkrip sintetis (`docs/16`); kasus nama
+  ambigu masih perlu diperbaiki dan belum diuji pada transkrip nyata.
 - Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
 
 ## Langkah berikutnya
 
 1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
    dataset uji dan perbaiki kasus nama ambigu.
-2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app; sisa: uji
-   interaksi UI (setujui pengingat) langsung dari URL publik.
-3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
-4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
-5. Latihan tanya jawab memakai `docs/15`.
+2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app dengan env
+   Supabase terpasang; sisa: uji interaksi UI (setujui pengingat) langsung dari
+   URL publik.
+3. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
+4. Latihan tanya jawab memakai `docs/15`.
 
 ## Catatan sesi
 

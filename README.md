@@ -197,8 +197,8 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Batasan yang diakui
 
-- Jalur Supabase belum diuji terhadap proyek nyata (JSON sudah teruji).
-- Penyimpanan Supabase menulis seluruh snapshot, belum atomik per perubahan.
+- Penyimpanan Supabase (sudah teruji pada proyek nyata dan live di produksi)
+  masih menulis seluruh snapshot, belum atomik per perubahan.
 - Belum ada autentikasi; identitas pengambil keputusan masih tetap.
 - Transkripsi audio belum ada — input berupa teks.
 - Tanpa `RESEND_API_KEY`, email tidak benar-benar terkirim.
