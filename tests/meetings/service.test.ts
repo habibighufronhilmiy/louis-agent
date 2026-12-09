@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSeed } from '@/lib/seed';
 import { currentUser } from '@/lib/session';
 import type { Db, Task } from '@/lib/types';
@@ -164,7 +164,7 @@ describe('meetings service', () => {
     expect(assignedDraft.ownerName).toBe('Sinta Maharani');
     expect(assignedDraft.dueDate).toBe('2026-12-18');
 
-    expect(unassignedLowDraft.status).toBe('approved');
+    expect(unassignedLowDraft.status).toBe('unassigned');
     expect(unassignedLowDraft.ownerId).toBeNull();
     expect(unassignedLowDraft.ownerName).toBe('Belum ditentukan');
     expect(unassignedLowDraft.dueDate).toBeNull();
