@@ -6,7 +6,7 @@ dan `chase.ts`, dan masing-masing punya test di `tests/agent/`.
 ## R-01 Hanya tugas aktif yang ditagih
 
 Status yang boleh ditagih: `assigned`, `nudged`, `overdue`.
-Tidak ditagih: `draft`, `approved` (tanpa pemilik), `escalated`, `done`,
+Tidak ditagih: `draft`, `unassigned` (tanpa pemilik), `escalated`, `done`,
 `dropped`.
 Uji: `policy.test.ts` — "menghormati status yang sudah selesai, dibuang, atau
 masih draft".

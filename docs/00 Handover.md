@@ -91,3 +91,7 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: status tugas tanpa pemilik diganti dari `approved` menjadi
+  `unassigned`; migrasi `0003` memperbarui data lama dan constraint
+  `tasks_status_check`. Test gerbang 1 di `tests/meetings/service.test.ts`.
+  Lint, typecheck, test, dan build hijau.

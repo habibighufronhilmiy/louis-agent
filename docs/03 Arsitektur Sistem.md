@@ -54,7 +54,7 @@ flowchart TB
 5. Usulan yang lolos dicocokkan ke direktori orang, diperiksa tanggalnya, dan
    dibandingkan dengan tugas terbuka untuk mendeteksi pengulangan.
 6. Hasil disimpan sebagai tugas berstatus `draft`; trace disimpan di rapat.
-7. PM menyetujui; status berubah menjadi `assigned` (atau `approved` bila tanpa
+7. PM menyetujui; status berubah menjadi `assigned` (atau `unassigned` bila tanpa
    pemilik).
 
 ## Alur permintaan: penagihan

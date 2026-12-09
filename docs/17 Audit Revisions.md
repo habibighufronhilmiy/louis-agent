@@ -79,6 +79,13 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-15 Status `approved` membingungkan untuk tugas tanpa pemilik.**
+Gejala: tugas tanpa pemilik disimpan dengan status `approved`, padahal artinya
+"disetujui tetapi belum ditugaskan". Perbaikan: status diganti menjadi
+`unassigned` di `TaskStatus`, label, gerbang 1, dan constraint
+`tasks_status_check` lewat migrasi `0003`; data lama diperbarui. Test:
+`tests/meetings/service.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**
@@ -86,10 +93,6 @@ Tipe menyediakan `overdue`, tetapi kode tidak pernah menetapkannya; UI memakai
 `isOverdue()` untuk tampilan. Dampak: tidak salah secara perilaku, tetapi bisa
 membingungkan saat juri membaca tipe. Rencana: hapus dari tipe, atau tulis saat
 `runChase` berjalan. Pilih salah satu sebelum final.
-
-**B-02 `approved` dipakai untuk tugas tanpa pemilik.**
-Semantiknya "disetujui tapi belum ditugaskan". Nama status kurang tepat. Rencana:
-ganti menjadi `unassigned` saat migrasi ke Postgres.
 
 **B-03 Penghitung pengingat memakai `events`.**
 Jumlah pengingat 7 hari terakhir dihitung dari kejadian bertipe `nudged`. Ini

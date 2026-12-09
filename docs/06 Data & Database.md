@@ -66,7 +66,7 @@ Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
 | `escalatedAt` | ISO \| null | |
 | `createdAt`, `updatedAt` | ISO | |
 
-Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
+Status: `draft`, `unassigned`, `assigned`, `nudged`, `overdue`, `escalated`,
 `blocked`, `done`, `dropped`.
 
 ### events

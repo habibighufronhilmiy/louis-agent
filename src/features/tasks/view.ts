@@ -21,7 +21,7 @@ export type DueTone = 'danger' | 'today' | 'neutral';
 
 const STATUS_WORD: Record<Task['status'], string> = {
   draft: 'usulan',
-  approved: 'disetujui',
+  unassigned: 'belum ditugaskan',
   assigned: 'berjalan',
   nudged: 'diingatkan',
   overdue: 'lewat tenggat',
