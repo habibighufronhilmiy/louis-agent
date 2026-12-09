@@ -95,7 +95,9 @@ Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
 eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
 memakai `dueEndOfDay` (17.00), sedangkan `decide` memakai selisih tanggal
 kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
-`dueEndOfDay` dihapus. Test: `tests/agent/chase.test.ts` dan
+`dueEndOfDay` dihapus. Perbaikan lanjutan: tanggal due dan tanggal hari ini
+dihitung di `Asia/Jakarta`, bukan komponen lokal server; test memakai instant
+dini hari WIB. Test: `tests/agent/chase.test.ts` dan
 `tests/agent/policy.test.ts`.
 
 
@@ -107,6 +109,20 @@ menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
 `overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
 Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
 status tugas yang sudah ada.
+
+**A-15 Status `approved` membingungkan untuk tugas tanpa pemilik.**
+Gejala: tugas tanpa pemilik disimpan dengan status `approved`, padahal artinya
+"disetujui tetapi belum ditugaskan". Perbaikan: status diganti menjadi
+`unassigned` di `TaskStatus`, label, gerbang 1, dan constraint
+`tasks_status_check` lewat migrasi `0003`; data lama diperbarui. Data JSON lokal
+direset lewat `npm run seed` karena tidak ikut migrasi SQL. Test:
+`tests/meetings/unassigned.test.ts`.
+
+**A-16 Jam kerja mengikuti jam server, bukan WIB.**
+Gejala: `withinWorkHours` memakai `Date.getHours()`, sehingga di Vercel (UTC)
+pemeriksaan 09.00–17.00 berarti 16.00–24.00 WIB. Perbaikan: jam dihitung di
+`Asia/Jakarta` dengan `Intl.DateTimeFormat`; test memakai instan UTC. Test:
+`tests/agent/policy.test.ts` dan `tests/agent/chase.test.ts`.
 
 ## Temuan yang belum ditutup
 

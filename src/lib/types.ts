@@ -7,7 +7,7 @@ export type Person = {
 
 export type TaskStatus =
   | 'draft'
-  | 'approved'
+  | 'unassigned'
   | 'assigned'
   | 'nudged'
   | 'escalated'
@@ -92,7 +92,7 @@ export type Db = {
 };
 
 export const OPEN_STATUSES: TaskStatus[] = [
-  'approved',
+  'unassigned',
   'assigned',
   'nudged',
   'escalated',

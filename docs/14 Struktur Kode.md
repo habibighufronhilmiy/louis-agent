@@ -55,7 +55,7 @@ louis-agent/
 │  ├─ seed.mjs                       # hapus data demo JSON
 │  ├─ screenshots.mjs                # tangkapan layar dokumentasi
 │  └─ smoke.mjs                      # cek route utama
-├─ supabase/migrations/           # 0001_init.sql, 0002_remove_overdue_status.sql
+├─ supabase/migrations/           # 0001, 0002 overdue, 0003 unassigned
 ├─ data/eval/                        # 10 transkrip sintetis + label
 ├─ docs/                             # 00–21
 └─ .github/workflows/ci.yml

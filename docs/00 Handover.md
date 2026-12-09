@@ -72,8 +72,8 @@
   lokasi baru, hasil tetap hijau.
 - 2026-12-07: auth cron diperbaiki untuk Vercel (`Authorization: Bearer`), route
   gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
-  `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
-  (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
+  `0 9 * * *` UTC (16.00 WIB); pemeriksaan jam kerja kini memakai `Asia/Jakarta`,
+  bukan jam server.
 - 2026-12-08: gerbang 1 tidak lagi bisa menyetujui massal usulan keyakinan rendah
   (A-09) dan semua tombol gerbang kini punya keadaan memuat (A-10). Lint,
   typecheck, dan build hijau.
@@ -107,6 +107,14 @@
   email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
   dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
   dan build hijau.
+- 2026-12-08: jam kerja penjadwal dihitung di `Asia/Jakarta` lewat
+  `Intl.DateTimeFormat`, bukan `Date.getHours()` server. Perhitungan hari
+  terlambat (`lateDaysFor`) juga memakai tanggal `Asia/Jakarta`, bukan komponen
+  tanggal server. Test memakai instan UTC, termasuk dini hari WIB, agar hasilnya
+  sama di mesin lokal dan CI. Lint, typecheck, test, dan build hijau.
+- 2026-12-08: status tugas tanpa pemilik diganti dari `approved` menjadi
+  `unassigned`; migrasi `0003` memperbarui data lama dan constraint
+  `tasks_status_check`. Test gerbang 1 di `tests/meetings/unassigned.test.ts`.
 - 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
   mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
   lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,
@@ -114,4 +122,5 @@
 - 2026-12-08: uji beban ringan 50 tugas / 200 kejadian dijalankan lewat
   `tests/load/store.test.ts` (file store): save+read 8 ms, chase 2 ms, total
   12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
+  Lint, typecheck, test, dan build hijau.
   Lint, typecheck, test, dan build hijau.
