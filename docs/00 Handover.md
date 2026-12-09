@@ -65,8 +65,8 @@
   lokasi baru, hasil tetap hijau.
 - 2026-12-07: auth cron diperbaiki untuk Vercel (`Authorization: Bearer`), route
   gagal tertutup di produksi tanpa `CRON_SECRET`, dan `vercel.json` menjadwalkan
-  `0 9 * * *` UTC. Masih menunggu perhitungan jam kerja pindah ke `Asia/Jakarta`
-  (`policy.ts`); sebelum itu jadwal dipilih agar lolos pemeriksaan jam kerja.
+  `0 9 * * *` UTC (16.00 WIB); pemeriksaan jam kerja kini memakai `Asia/Jakarta`,
+  bukan jam server.
 - 2026-12-08: gerbang 1 tidak lagi bisa menyetujui massal usulan keyakinan rendah
   (A-09) dan semua tombol gerbang kini punya keadaan memuat (A-10). Lint,
   typecheck, dan build hijau.
@@ -94,3 +94,7 @@
   tanggal. Perhitungan hari terlambat untuk email eskalasi kini memakai kalender
   yang sama dengan `decide`; `dueEndOfDay` dihapus. Test regresi di
   `tests/agent/chase.test.ts`. Lint, typecheck, test, dan build hijau.
+- 2026-12-08: jam kerja penjadwal dihitung di `Asia/Jakarta` lewat
+  `Intl.DateTimeFormat`, bukan `Date.getHours()` server. Test memakai instan UTC
+  agar hasilnya sama di mesin lokal dan CI. Lint, typecheck, test, dan build
+  hijau.

@@ -71,9 +71,10 @@ describe('decide', () => {
 
 describe('policy helpers', () => {
   it('hanya mengirim di dalam jam kerja', () => {
-    expect(withinWorkHours(new Date(2026, 11, 7, 8, 59), POLICY)).toBe(false);
-    expect(withinWorkHours(new Date(2026, 11, 7, 9, 0), POLICY)).toBe(true);
-    expect(withinWorkHours(new Date(2026, 11, 7, 17, 0), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date('2026-12-07T01:59:00Z'), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date('2026-12-07T02:00:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T09:59:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T10:00:00Z'), POLICY)).toBe(false);
   });
 
   it('menghitung hari terlambat dari tanggal kalender', () => {

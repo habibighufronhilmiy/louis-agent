@@ -19,8 +19,8 @@ Uji: "tidak mengusulkan apa pun saat batas pengingat mingguan tercapai".
 
 ## R-03 Hanya di dalam jam kerja
 
-Default 09.00–17.00 waktu server. Di luar itu, penjadwal berhenti dan
-mengembalikan `skipped: "di luar jam kerja"`.
+Default 09.00–17.00 WIB (`Asia/Jakarta`), bukan jam server. Di luar itu,
+penjadwal berhenti dan mengembalikan `skipped: "di luar jam kerja"`.
 Pengecualian: mode demo di `/approvals` (checkbox "abaikan jam kerja").
 Uji: "diam di luar jam kerja".
 

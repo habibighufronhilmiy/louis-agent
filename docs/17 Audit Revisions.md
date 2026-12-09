@@ -94,6 +94,12 @@ menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
 `tasks_status_check` lewat migrasi `0002`; keterlambatan tetap ditampilkan lewat
 `isOverdue`. Test: typecheck dan test status tugas yang sudah ada.
 
+**A-16 Jam kerja mengikuti jam server, bukan WIB.**
+Gejala: `withinWorkHours` memakai `Date.getHours()`, sehingga di Vercel (UTC)
+pemeriksaan 09.00–17.00 berarti 16.00–24.00 WIB. Perbaikan: jam dihitung di
+`Asia/Jakarta` dengan `Intl.DateTimeFormat`; test memakai instan UTC. Test:
+`tests/agent/policy.test.ts` dan `tests/agent/chase.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**

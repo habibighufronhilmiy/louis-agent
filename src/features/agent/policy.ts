@@ -18,8 +18,20 @@ export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
 const CHASEABLE: TaskStatus[] = ['assigned', 'nudged'];
 
+const JAKARTA = 'Asia/Jakarta';
+
+function hourInJakarta(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: JAKARTA,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now)
+  );
+}
+
 export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
-  const hour = now.getHours();
+  const hour = hourInJakarta(now);
   return hour >= policy.workStartHour && hour < policy.workEndHour;
 }
 
