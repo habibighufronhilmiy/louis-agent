@@ -79,6 +79,16 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-12 Tautan halaman anggota hilang dari `/tasks`.**
+Gejala: setelah redesign, `/tasks` hanya merender baris teks sehingga juri tidak
+punya jalan membuka `/t/<token>` dari UI, padahal README langkah 6 menyuruh
+menyalin tautan tugas. Penyebab: `src/app/tasks/page.tsx` berhenti memanggil
+`signTaskToken`; tidak ada test yang menjaga tautan itu. Perbaikan:
+`src/features/tasks/member-link.ts` menandatangani tautan hanya untuk tugas
+terbuka (status di `OPEN_STATUSES`), `/tasks` menampilkan tombol teks **Buka
+tautan anggota** dengan `aria-label` berisi judul tugas. Test:
+`tests/tasks/member-link.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**
