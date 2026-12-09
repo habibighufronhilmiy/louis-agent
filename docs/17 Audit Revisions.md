@@ -91,15 +91,18 @@ kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
 Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI
 menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
 `TaskStatus`, `OPEN_STATUSES`, `CHASEABLE`, label status, dan constraint
-`tasks_status_check` lewat migrasi `0002`; keterlambatan tetap ditampilkan lewat
-`isOverdue`. Test: typecheck dan test status tugas yang sudah ada.
+`tasks_status_check` lewat migrasi `0002`; sebelum constraint diganti, baris
+`overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
+Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
+status tugas yang sudah ada.
 
 **A-15 Status `approved` membingungkan untuk tugas tanpa pemilik.**
 Gejala: tugas tanpa pemilik disimpan dengan status `approved`, padahal artinya
 "disetujui tetapi belum ditugaskan". Perbaikan: status diganti menjadi
 `unassigned` di `TaskStatus`, label, gerbang 1, dan constraint
-`tasks_status_check` lewat migrasi `0003`; data lama diperbarui. Test:
-`tests/meetings/service.test.ts`.
+`tasks_status_check` lewat migrasi `0003`; data lama diperbarui. Data JSON lokal
+direset lewat `npm run seed` karena tidak ikut migrasi SQL. Test:
+`tests/meetings/unassigned.test.ts`.
 
 ## Temuan yang belum ditutup
 

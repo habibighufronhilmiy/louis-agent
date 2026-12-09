@@ -109,9 +109,13 @@ menurunkannya dari `dueDate`.
 ## Skema Supabase
 
 Berkas migrasi yang dijalankan berurutan: `supabase/migrations/0001_init.sql`,
-`0002_remove_overdue_status.sql`, lalu
-`0003_rename_approved_to_unassigned.sql`. Salinan di bawah untuk rujukan cepat;
-berkas SQL adalah sumber kebenaran.
+`supabase/migrations/0002_remove_overdue_status.sql`, lalu
+`0003_rename_approved_to_unassigned.sql`. Migrasi `0002` memindahkan baris
+`overdue` yang tersisa ke `assigned`, atau `approved` bila belum punya pemilik,
+sebelum mengganti constraint. Migrasi `0003` mengganti `approved` menjadi
+`unassigned`. Berkas JSON lokal tidak ikut migrasi SQL; setelah rename, jalankan
+`npm run seed` agar `.data/db.json` ditanam ulang tanpa status `approved`.
+Salinan di bawah untuk rujukan cepat; berkas SQL adalah sumber kebenaran.
 
 ```sql
 create table people (
