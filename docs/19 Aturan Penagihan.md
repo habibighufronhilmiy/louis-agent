@@ -5,9 +5,9 @@ dan `chase.ts`, dan masing-masing punya test di `tests/agent/`.
 
 ## R-01 Hanya tugas aktif yang ditagih
 
-Status yang boleh ditagih: `assigned`, `nudged`, `overdue`.
-Tidak ditagih: `draft`, `approved` (tanpa pemilik), `escalated`, `done`,
-`dropped`.
+Status yang boleh ditagih: `assigned`, `nudged`.
+Tidak ditagih: `draft`, `unassigned` (tanpa pemilik), `escalated`, `done`,
+`dropped`. Keterlambatan diturunkan dari tanggal, bukan status tersimpan.
 Uji: `policy.test.ts` — "menghormati status yang sudah selesai, dibuang, atau
 masih draft".
 
@@ -19,8 +19,8 @@ Uji: "tidak mengusulkan apa pun saat batas pengingat mingguan tercapai".
 
 ## R-03 Hanya di dalam jam kerja
 
-Default 09.00–17.00 waktu server. Di luar itu, penjadwal berhenti dan
-mengembalikan `skipped: "di luar jam kerja"`.
+Default 09.00–17.00 WIB (`Asia/Jakarta`), bukan jam server. Di luar itu,
+penjadwal berhenti dan mengembalikan `skipped: "di luar jam kerja"`.
 Pengecualian: mode demo di `/approvals` (checkbox "abaikan jam kerja").
 Uji: "diam di luar jam kerja".
 
@@ -38,6 +38,7 @@ Uji: "mengingatkan saat tenggat baru lewat dan belum pernah diingatkan".
 ## R-06 Eskalasi setelah lewat dua hari dan sudah diingatkan
 
 Syarat keduanya wajib: `lateDays >= 2` **dan** `reminderCount >= 1`.
+`lateDays` dihitung dari tanggal kalender `Asia/Jakarta`.
 Tujuan: memberi kesempatan satu pengingat sebelum menaikkan ke atasan.
 Uji: "mengusulkan eskalasi setelah lewat dua hari dan sudah diingatkan".
 
@@ -81,8 +82,9 @@ penyimpanan.
 ## R-13 Perpanjangan tiga hari
 
 Permintaan perpanjangan menggeser `dueDate` tiga hari dari tenggat saat ini, dan
-mencatat kejadian `extension_requested`. Tidak mengubah `reminderCount`, supaya
-batas mingguan tetap berlaku.
+mencatat kejadian `extension_requested`. Tanpa tenggat, basisnya tanggal
+Asia/Jakarta hari ini (`today()`), bukan UTC dan bukan tanggal lokal server.
+Tidak mengubah `reminderCount`, supaya batas mingguan tetap berlaku.
 
 ## R-14 Tidak ada tugas dari kalimat tanya
 
