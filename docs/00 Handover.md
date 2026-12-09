@@ -55,6 +55,10 @@
 3. Pasang env Supabase di Vercel sebelum final (jalur lokal sudah diuji).
 4. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
 5. Latihan tanya jawab memakai `docs/15`.
+6. Opsional Bryant, dikerjakan nanti: uji 50/200 ke Supabase disposable;
+   store parity test file vs Supabase; B-03 optimasi hitung pengingat
+   (`last_nudge_at` + index); rate limit ekstraksi dan retensi transkrip 90
+   hari (pasca-lomba).
 
 ## Catatan sesi
 
