@@ -124,6 +124,16 @@ pemeriksaan 09.00–17.00 berarti 16.00–24.00 WIB. Perbaikan: jam dihitung di
 `Asia/Jakarta` dengan `Intl.DateTimeFormat`; test memakai instan UTC. Test:
 `tests/agent/policy.test.ts` dan `tests/agent/chase.test.ts`.
 
+**A-17 Tautan halaman anggota hilang dari `/tasks`.**
+Gejala: setelah redesign, `/tasks` hanya merender baris teks sehingga juri tidak
+punya jalan membuka `/t/<token>` dari UI, padahal README langkah 6 menyuruh
+menyalin tautan tugas. Penyebab: `src/app/tasks/page.tsx` berhenti memanggil
+`signTaskToken`; tidak ada test yang menjaga tautan itu. Perbaikan:
+`src/features/tasks/member-link.ts` menandatangani tautan hanya untuk tugas
+terbuka (status di `OPEN_STATUSES`), `/tasks` menampilkan tombol teks **Buka
+tautan anggota** dengan `aria-label` berisi judul tugas. Test:
+`tests/tasks/member-link.test.ts`.
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**
