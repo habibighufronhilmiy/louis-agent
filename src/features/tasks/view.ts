@@ -24,7 +24,6 @@ const STATUS_WORD: Record<Task['status'], string> = {
   unassigned: 'belum ditugaskan',
   assigned: 'berjalan',
   nudged: 'diingatkan',
-  overdue: 'lewat tenggat',
   escalated: 'dieskalasi',
   blocked: 'terhambat',
   done: 'selesai',
