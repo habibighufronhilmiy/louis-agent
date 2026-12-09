@@ -63,12 +63,14 @@ membuat token tidak valid. Tautan hanya bisa mengubah satu tugas, dan penutupan
 wajib disertai bukti.
 
 **Apa yang belum selesai?**
-Autentikasi, penyimpanan produksi (masih JSON), transkripsi audio, dan evaluasi
-model pada transkrip nyata. Semuanya tercatat di `docs/13` dan `docs/17`.
+Autentikasi dan otorisasi per peran, penulisan Supabase yang atomik per
+perubahan, transkripsi audio, serta evaluasi model pada transkrip nyata (di luar
+dataset sintetis di `docs/16`). Semuanya tercatat di `docs/13` dan `docs/17`.
 
 **Apa rencana setelah lomba?**
-Pindah ke Postgres, login PM, lalu transkripsi audio otomatis dari rekaman rapat.
-Setelah itu baru integrasi kalender untuk memeriksa hari libur.
+Login PM dan otorisasi per rapat, penyimpanan Postgres yang atomik, lalu
+transkripsi audio otomatis dari rekaman rapat. Setelah itu baru integrasi
+kalender untuk memeriksa hari libur.
 
 **Bagian mana yang paling sulit kalian kerjakan?**
 Menentukan batas antara yang boleh diputuskan model dan yang harus kode. Awalnya
@@ -92,8 +94,8 @@ sekarang memindahkan semua keputusan itu ke fungsi murni.
 - Halaman lambat: pindah ke tab yang sudah dibuka sebelumnya.
 - Semua gagal: putar video demo, lalu jawab pertanyaan dengan dokumen ini.
 
-## Tiga angka yang harus dihafal
+## Tiga hal yang harus dihafal
 
-- 32 test, 6 berkas uji.
+- Semua unit test otomatis, typecheck, dan build hijau di CI (lihat hasil `npm test` terbaru).
 - Empat tool yang dipanggil agen.
 - Dua gerbang manusia, nol pesan terkirim otomatis.
