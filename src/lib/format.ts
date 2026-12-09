@@ -2,10 +2,9 @@ import type { TaskStatus } from './types';
 
 export const STATUS_LABEL: Record<TaskStatus, string> = {
   draft: 'Draft',
-  approved: 'Disetujui',
+  unassigned: 'Belum ditugaskan',
   assigned: 'Berjalan',
   nudged: 'Diingatkan',
-  overdue: 'Lewat tenggat',
   escalated: 'Dieskalasi',
   blocked: 'Terhambat',
   done: 'Selesai',

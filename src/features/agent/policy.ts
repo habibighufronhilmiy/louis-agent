@@ -16,21 +16,55 @@ export const POLICY: Policy = {
 
 export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
-const CHASEABLE: TaskStatus[] = ['assigned', 'nudged', 'overdue'];
+const CHASEABLE: TaskStatus[] = ['assigned', 'nudged'];
+
+const JAKARTA = 'Asia/Jakarta';
+
+function hourInJakarta(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: JAKARTA,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now)
+  );
+}
 
 export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
-  const hour = now.getHours();
+  const hour = hourInJakarta(now);
   return hour >= policy.workStartHour && hour < policy.workEndHour;
 }
 
-export function dueEndOfDay(dueDate: string): Date {
-  return new Date(`${dueDate}T17:00:00`);
+const JAKARTA_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: JAKARTA,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+function dateOnlyInJakarta(date: Date): string {
+  const parts = JAKARTA_DATE.formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
+}
+
+function dateOnlyToUtc(dateOnly: string): number {
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
 }
 
 function addDays(date: Date, days: number): Date {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
   return d;
+}
+
+export function lateDaysFor(dueDate: string, now: Date): number {
+  return Math.round(
+    (dateOnlyToUtc(dateOnlyInJakarta(now)) - dateOnlyToUtc(dueDate)) / 86_400_000
+  );
 }
 
 /**
@@ -59,9 +93,7 @@ export function decide(
     return null;
   }
 
-  const dueDay = new Date(`${task.dueDate}T00:00:00`);
-  const today = new Date(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate());
-  const lateDays = Math.round((today.getTime() - dueDay.getTime()) / 86_400_000);
+  const lateDays = lateDaysFor(task.dueDate, ctx.now);
 
   if (lateDays >= policy.escalateAfterDays && task.reminderCount >= 1) {
     return {

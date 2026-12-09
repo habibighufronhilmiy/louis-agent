@@ -1,0 +1,6 @@
+Dinda: Kita cek tindak lanjut hasil uji kemarin dulu.
+Sinta: Audit aksesibilitas halaman utama sudah selesai kemarin sore dan laporannya sudah masuk folder bersama.
+Dinda: Bagus. Dari laporan itu, Bagas tolong perbaiki kontras tombol utama paling lambat Rabu.
+Bagas: Siap, kontras tombol utama saya perbaiki sebelum Rabu.
+Dinda: Setelah itu, Rani tolong susun catatan rilis versi baru paling lambat Kamis.
+Rani: Oke, catatan rilis saya susun paling lambat Kamis.
