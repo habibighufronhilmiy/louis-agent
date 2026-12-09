@@ -10,7 +10,6 @@ export type TaskStatus =
   | 'approved'
   | 'assigned'
   | 'nudged'
-  | 'overdue'
   | 'escalated'
   | 'blocked'
   | 'done'
@@ -91,7 +90,6 @@ export const OPEN_STATUSES: TaskStatus[] = [
   'approved',
   'assigned',
   'nudged',
-  'overdue',
   'escalated',
   'blocked',
 ];

@@ -74,6 +74,17 @@ describe('runChase', () => {
     expect(db.approvals[0].to).toBe('dinda@test');
   });
 
+  it('menghitung hari terlambat dari kalender, bukan pukul 17.00', () => {
+    const db = makeDb({
+      reminderCount: 1,
+      status: 'nudged',
+      lastNudgeAt: '2026-12-07T10:00:00.000Z',
+    });
+    runChase(db, { now: new Date(2026, 11, 9, 10, 0) });
+    expect(db.approvals[0].kind).toBe('escalate');
+    expect(db.approvals[0].body).toContain('2 hari');
+  });
+
   it('melewati tugas tanpa email pemilik', () => {
     const db = makeDb();
     db.people[0].email = '';

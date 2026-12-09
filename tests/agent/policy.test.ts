@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decide, dueEndOfDay, POLICY, withinWorkHours } from '@/features/agent/policy';
+import { decide, lateDaysFor, POLICY, withinWorkHours } from '@/features/agent/policy';
 import type { Task } from '@/lib/types';
 
 function task(overrides: Partial<Task> = {}): Task {
@@ -76,9 +76,8 @@ describe('policy helpers', () => {
     expect(withinWorkHours(new Date(2026, 11, 7, 17, 0), POLICY)).toBe(false);
   });
 
-  it('menganggap tenggat berakhir pukul 17.00 hari itu', () => {
-    const due = dueEndOfDay('2026-12-07');
-    expect(due.getHours()).toBe(17);
-    expect(due.getDate()).toBe(7);
+  it('menghitung hari terlambat dari tanggal kalender', () => {
+    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 1, 0))).toBe(2);
+    expect(lateDaysFor('2026-12-07', new Date(2026, 11, 9, 23, 0))).toBe(2);
   });
 });

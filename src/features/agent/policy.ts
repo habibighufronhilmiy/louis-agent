@@ -16,21 +16,23 @@ export const POLICY: Policy = {
 
 export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
-const CHASEABLE: TaskStatus[] = ['assigned', 'nudged', 'overdue'];
+const CHASEABLE: TaskStatus[] = ['assigned', 'nudged'];
 
 export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
   const hour = now.getHours();
   return hour >= policy.workStartHour && hour < policy.workEndHour;
 }
 
-export function dueEndOfDay(dueDate: string): Date {
-  return new Date(`${dueDate}T17:00:00`);
-}
-
 function addDays(date: Date, days: number): Date {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
   return d;
+}
+
+export function lateDaysFor(dueDate: string, now: Date): number {
+  const dueDay = new Date(`${dueDate}T00:00:00`);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today.getTime() - dueDay.getTime()) / 86_400_000);
 }
 
 /**
@@ -59,9 +61,7 @@ export function decide(
     return null;
   }
 
-  const dueDay = new Date(`${task.dueDate}T00:00:00`);
-  const today = new Date(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate());
-  const lateDays = Math.round((today.getTime() - dueDay.getTime()) / 86_400_000);
+  const lateDays = lateDaysFor(task.dueDate, ctx.now);
 
   if (lateDays >= policy.escalateAfterDays && task.reminderCount >= 1) {
     return {

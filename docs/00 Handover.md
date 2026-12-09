@@ -42,8 +42,6 @@
 - Penyimpanan JSON tidak aman untuk lebih dari satu instance.
 - Belum ada autentikasi dan otorisasi per peran.
 - Ekstraksi dengan model belum diuji karena kunci API belum ada.
-- Status `overdue` ada di tipe tetapi tidak pernah ditulis oleh kode; UI
-  menurunkannya dari tanggal. Perlu disatukan sebelum final.
 - Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
 
 ## Langkah berikutnya
@@ -91,3 +89,8 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-08: status `overdue` dihapus dari tipe dan constraint
+  `tasks_status_check` lewat migrasi `0002`; keterlambatan tetap diturunkan dari
+  tanggal. Perhitungan hari terlambat untuk email eskalasi kini memakai kalender
+  yang sama dengan `decide`; `dueEndOfDay` dihapus. Test regresi di
+  `tests/agent/chase.test.ts`. Lint, typecheck, test, dan build hijau.

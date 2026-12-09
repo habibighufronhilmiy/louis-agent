@@ -95,8 +95,8 @@ catatan `shortcut:` ada di kode.
 - Vercel, region Singapura.
 - Variabel lingkungan: lihat `.env.example`. `NEXT_PUBLIC_SITE_URL` wajib
   menunjuk domain publik agar tautan tugas di email tidak mengarah ke localhost.
-- Supabase: jalankan `supabase/migrations/0001_init.sql` sekali di SQL Editor.
-  Seed demo ditanam otomatis saat tabel `people` masih kosong.
+- Supabase: jalankan semua berkas `supabase/migrations/*.sql` berurutan di SQL
+  Editor. Seed demo ditanam otomatis saat tabel `people` masih kosong.
 - Cron harian dijadwalkan `vercel.json` (`0 9 * * *` UTC = 16.00 WIB) dan
   memanggil route penjadwal dengan `CRON_SECRET`; produksi menolak bila secret
   kosong.
