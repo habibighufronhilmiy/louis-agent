@@ -15,7 +15,9 @@ Tanpa angka, klaim "agen bisa membaca rapat" hanya opini.
 
 ## Dataset uji
 
-Rencana: 10 transkrip sintetis, masing-masing 8–15 kalimat, mencakup:
+Saat ini tersedia 15 transkrip sintetis (10 kasus awal yang sudah dievaluasi
+pada 8 Des 2026 + 5 kasus tambahan untuk menguji penolakan, alih pemilik,
+tenggat akhir pekan, laporan selesai, dan transkrip padat):
 
 1. Rapat dengan komitmen jelas dan nama disebut.
 2. Rapat dengan komitmen tanpa pemilik.
@@ -27,6 +29,15 @@ Rencana: 10 transkrip sintetis, masing-masing 8–15 kalimat, mencakup:
 8. Rapat berbahasa campur Indonesia–Inggris.
 9. Rapat dengan kalimat bertanya yang mirip komitmen.
 10. Rapat yang menyebut tugas berulang dari rapat sebelumnya.
+11. Rapat dengan usulan yang ditolak/ditunda (uji false positive).
+12. Rapat dengan pengalihan pemilik di tengah percakapan.
+13. Rapat dengan tenggat akhir pekan dan tanggal eksplisit.
+14. Rapat yang mencampur laporan tugas selesai dengan komitmen baru.
+15. Rapat yang lebih panjang dengan obrolan ringan serta komitmen di awal,
+    tengah, dan akhir.
+
+Kasus 11–15 belum dijalankan terhadap model; jalankan ulang `npm run eval`
+dengan `GEMINI_API_KEY` sebelum memperbarui tabel hasil di bawah.
 
 Setiap transkrip diberi label manual: daftar tugas yang seharusnya muncul,
 pemilik, dan tanggal.
