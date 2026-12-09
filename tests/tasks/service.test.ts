@@ -12,11 +12,6 @@ vi.mock('@/lib/token', () => ({
   verifyTaskToken: () => 't1',
 }));
 
-vi.mock('@/lib/date', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/date')>();
-  return { ...actual, today: () => '2026-12-08' };
-});
-
 function makeTask(overrides: Partial<Task> = {}): Task {
   return {
     id: 't1',
@@ -46,7 +41,7 @@ function makeDb(task: Task): Db {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date('2026-12-08T00:30:00+07:00'));
+  vi.setSystemTime(new Date('2026-12-07T17:30:00Z'));
   state.db = makeDb(makeTask());
 });
 
@@ -55,7 +50,7 @@ afterEach(() => {
 });
 
 describe('submitTaskStatus', () => {
-  it('extends from the local calendar date when dueDate is null', async () => {
+  it('extends from the Jakarta calendar date when dueDate is null', async () => {
     const result = await submitTaskStatus('token', 'extension', '');
 
     expect(result).toEqual({ ok: true });
