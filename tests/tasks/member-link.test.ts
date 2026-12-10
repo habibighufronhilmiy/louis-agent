@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { memberLink } from '@/features/tasks/member-link';
 import { verifyTaskToken } from '@/lib/token';
 import type { Task } from '@/lib/types';
@@ -30,7 +30,7 @@ describe('tautan halaman anggota di /tasks', () => {
   it('token mengembalikan id tugas yang benar', () => {
     const link = memberLink(makeTask({ id: 't_xyz789' })) ?? '';
     expect(link.startsWith('/t/')).toBe(true);
-    expect(verifyTaskToken(link.slice('/t/'.length))).toBe('t_xyz789');
+    expect(verifyTaskToken(link.slice('/t/'.length))).toEqual({ taskId: 't_xyz789', role: 'member' });
   });
 
   it.each(['unassigned', 'assigned', 'nudged', 'escalated', 'blocked'] as const)(

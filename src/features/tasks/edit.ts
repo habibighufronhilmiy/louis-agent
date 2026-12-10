@@ -63,7 +63,7 @@ export async function editTask(taskId: string, input: TaskEditInput): Promise<Ed
       task.dueDate = nextDue;
     }
 
-    if (task.status === 'approved' && task.ownerId) {
+    if (task.status === 'unassigned' && task.ownerId) {
       task.status = 'assigned';
       notes.push('status berjalan karena sudah ada pemilik');
     }

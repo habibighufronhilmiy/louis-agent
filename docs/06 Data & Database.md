@@ -78,7 +78,7 @@ menurunkannya dari `dueDate`.
 | --- | --- | --- |
 | `id` | string | `e_` |
 | `taskId` | string | |
-| `type` | `created`, `approved`, `nudge_proposed`, `nudged`, `escalation_proposed`, `escalated`, `blocked`, `extension_requested`, `closed`, `dropped` | |
+| `type` | `created`, `approved`, `edited`, `nudge_proposed`, `nudged`, `escalation_proposed`, `escalated`, `send_failed`, `blocked`, `extension_proposed`, `extension_requested`, `extension_approved`, `closed`, `dropped` | |
 | `actor` | string | `louis` untuk aksi agen |
 | `note` | string | Alasan singkat |
 | `at` | ISO | |
@@ -114,9 +114,10 @@ menurunkannya dari `dueDate`.
    `extension`, dan tenggat baru hanya ditulis setelah `decideApproval`
    menyetujuinya.
 
-Migrasi Supabase: `supabase/migrations/0001_init.sql` lalu
-`0002_extension_approvals.sql` (menambah `extension` pada `kind` dan kolom
-`proposed_due_date`).
+Migrasi Supabase: `0001_init.sql`, `0002_remove_overdue_status.sql`,
+`0003_rename_approved_to_unassigned.sql`, lalu `0004_extension_approvals.sql`
+(menambah `extension` pada `kind`, kolom `proposed_due_date`, dan tipe kejadian
+baru).
 
 ## Skema Supabase
 

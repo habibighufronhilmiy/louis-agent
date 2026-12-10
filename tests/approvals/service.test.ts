@@ -14,6 +14,7 @@ const mockEnv = {
 };
 
 vi.mock('@/lib/db', () => ({
+  getDb: async () => memoryDb,
   mutate: async <T,>(fn: (db: Db) => T | Promise<T>): Promise<T> => fn(memoryDb),
 }));
 
@@ -43,6 +44,7 @@ describe('decideApproval (gate 2)', () => {
       id: 'a_nudge_1',
       kind: 'nudge',
       taskId: task.id,
+      proposedDueDate: null,
       to: 'bagas@studio.test',
       subject: 'Pengingat awal',
       body: 'Isi awal',
@@ -91,6 +93,7 @@ describe('decideApproval (gate 2)', () => {
       id: 'a_blocked_nudge',
       kind: 'nudge',
       taskId: task.id,
+      proposedDueDate: null,
       to: 'bagas@studio.test',
       subject: 'Pengingat tugas terhambat',
       body: 'Mohon update kendala.',
@@ -134,7 +137,11 @@ describe('decideApproval (gate 2)', () => {
     const result = await decideApproval('a_01', 'approve');
 
     expect(result).toEqual({ outcome: 'failed', reason: 'resend 500' });
-    expect(memoryDb.approvals.find((a) => a.id === 'a_01')?.status).toBe('approved');
+    const approval = memoryDb.approvals.find((a) => a.id === 'a_01')!;
+    expect(approval.status).toBe('pending');
+    const task = memoryDb.tasks.find((t) => t.id === approval.taskId)!;
+    expect(task.status).not.toBe('escalated');
+    expect(memoryDb.events.at(-1)?.type).toBe('send_failed');
     expect(sendMailMock).toHaveBeenCalledTimes(1);
   });
 

@@ -67,21 +67,23 @@ export async function decideApproval(
   }
 
   const isExtension = found.kind === 'extension';
+  let mail: { delivered: boolean; reason: string } | null = null;
 
   if (!isExtension) {
-    const mail = await sendMail({ to: found.to, subject, body });
-    if (!mail.delivered && env.resendKey) {
+    const sent = await sendMail({ to: found.to, subject, body });
+    mail = sent;
+    if (!sent.delivered && env.resendKey) {
       await mutate((draft) => {
         draft.events.push({
           id: newId('e'),
           taskId: found.taskId,
           type: 'send_failed',
           actor: 'louis',
-          note: `Gagal kirim: ${mail.reason}. Usulan tetap menunggu dan tugas tidak berubah.`,
+          note: `Gagal kirim: ${sent.reason}. Usulan tetap menunggu dan tugas tidak berubah.`,
           at: nowIso(),
         });
       });
-      return { outcome: 'failed', reason: mail.reason };
+      return { outcome: 'failed', reason: sent.reason };
     }
   }
 
@@ -136,9 +138,9 @@ export async function decideApproval(
   });
 
   if (isExtension) return { outcome: 'updated', reason: 'Tenggat diperbarui' };
-  return env.resendKey
-    ? { outcome: 'sent', reason: 'Email terkirim' }
-    : { outcome: 'queued', reason: 'Email belum dikonfigurasi' };
+  return mail?.delivered
+    ? { outcome: 'sent', reason: mail.reason }
+    : { outcome: 'queued', reason: mail?.reason ?? 'Email belum dikonfigurasi' };
 }
 
 function label(kind: 'nudge' | 'escalate' | 'extension'): string {
