@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import { Nav } from '@/components/nav';
+import { BottomNav } from '@/components/bottom-nav';
 import './globals.css';
 
 const sans = IBM_Plex_Sans({
@@ -46,14 +47,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Rapat baru
             </Link>
           </div>
-          <div className="border-t border-white/10 px-6 py-2 sm:hidden">
-            <Nav />
-          </div>
         </header>
-        <main className="mx-auto max-w-5xl px-6 py-10">{children}</main>
-        <footer className="mx-auto max-w-5xl px-6 pb-12 text-xs text-muted">
+        <main className="mx-auto max-w-5xl px-6 pb-24 pt-10 sm:pb-10">{children}</main>
+        <footer className="mx-auto hidden max-w-5xl px-6 pb-12 text-xs text-muted sm:block">
           Data demo sintetis. Louis tidak pernah mengirim pesan tanpa persetujuan manusia.
         </footer>
+        <BottomNav />
       </body>
     </html>
   );
