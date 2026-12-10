@@ -78,17 +78,32 @@ bila tugas sudah tidak aktif.
 Uji: `tests/lib` dan alur manual; tambahkan test khusus service saat migrasi
 penyimpanan.
 
-## R-13 Perpanjangan tiga hari
+## R-13 Perpanjangan harus disetujui
 
-Permintaan perpanjangan menggeser `dueDate` tiga hari dari tenggat saat ini, dan
-mencatat kejadian `extension_requested`. Tidak mengubah `reminderCount`, supaya
-batas mingguan tetap berlaku.
+Pemilik mengajukan usulan `extension` berisi `proposedDueDate` (+3 hari). Tenggat
+**tidak berubah** sampai PM menyetujuinya di gerbang 2. Setelah disetujui,
+`dueDate` ditulis dan status kembali `assigned`. Permintaan ganda yang masih
+pending ditolak. `reminderCount` tidak direset, supaya batas mingguan tetap
+berlaku.
 
 ## R-14 Tidak ada tugas dari kalimat tanya
 
 Ekstraksi fallback membuang kalimat yang mengandung "?". Model diinstruksikan
 hanya mengambil komitmen.
-Uji: `fallback.test.ts` — "mengambil komitmen, bukan pertanyaan".
+Uji: `fallback.test.ts` - "mengambil komitmen, bukan pertanyaan".
+
+## R-15 Jam kerja adalah WIB
+
+`withinWorkHours` memakai `Asia/Jakarta`, bukan jam server. Vercel berjalan di
+UTC, jadi tanpa ini penjadwal akan melewatkan pagi hari kerja.
+Uji: `policy.test.ts` - "membaca jam Jakarta" dan "hanya mengirim di dalam jam
+kerja WIB".
+
+## R-16 Tautan pemilik dan tautan atasan berbeda
+
+Pengingat memuat tautan `m` (pemilik, bisa mengubah status). Eskalasi memuat
+tautan `v` (atasan, hanya membaca). Menutup tugas tetap hanya milik pemilik.
+Uji: `token.test.ts` dan `chase.test.ts`.
 
 ## Ringkasan konstanta
 

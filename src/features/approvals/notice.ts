@@ -13,19 +13,29 @@ export type ApprovalResultParams = {
   reason?: string;
   rejected?: string;
   stale?: string;
+  updated?: string;
+  invalid?: string;
   done?: string;
 };
 
 /**
- * Satu banner mewakili satu hasil. Kegagalan kirim diperiksa lebih dulu,
- * karena pengguna harus tahu email tidak keluar walau statusnya sudah berubah.
+ * Satu banner mewakili satu hasil. Kegagalan kirim dan input kosong diperiksa
+ * lebih dulu, karena pengguna harus tahu tidak ada yang keluar.
  */
 export function approvalNotice(params: ApprovalResultParams): Notice | null {
+  if (params.invalid !== undefined) {
+    const reason = params.reason?.trim() || 'isian tidak lengkap';
+    return {
+      tone: 'error',
+      message: `Tidak ada yang dikirim: ${reason}. Usulan masih menunggu.`,
+    };
+  }
+
   if (params.failed !== undefined) {
     const reason = params.reason?.trim() || 'tanpa keterangan';
     return {
       tone: 'error',
-      message: `Keputusan tersimpan, tetapi email gagal terkirim (${reason}). Status tugas sudah berubah dan kejadiannya tercatat di audit.`,
+      message: `Keputusan tidak dijalankan karena email gagal (${reason}). Status tugas tidak berubah dan usulan tetap menunggu.`,
     };
   }
 
@@ -37,10 +47,11 @@ export function approvalNotice(params: ApprovalResultParams): Notice | null {
   }
 
   if (params.rejected !== undefined) {
-    return {
-      tone: 'ok',
-      message: 'Usulan ditolak. Tidak ada email yang dikirim.',
-    };
+    return { tone: 'ok', message: 'Usulan ditolak. Tidak ada email yang dikirim.' };
+  }
+
+  if (params.updated !== undefined) {
+    return { tone: 'ok', message: 'Perpanjangan disetujui. Tenggat tugas diperbarui.' };
   }
 
   if (params.queued !== undefined) {

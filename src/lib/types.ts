@@ -54,12 +54,16 @@ export type TaskEvent = {
   type:
     | 'created'
     | 'approved'
+    | 'edited'
     | 'nudged'
     | 'nudge_proposed'
     | 'escalation_proposed'
     | 'escalated'
+    | 'send_failed'
     | 'blocked'
+    | 'extension_proposed'
     | 'extension_requested'
+    | 'extension_approved'
     | 'closed'
     | 'dropped';
   actor: string;
@@ -67,10 +71,14 @@ export type TaskEvent = {
   at: string;
 };
 
+export type ApprovalKind = 'nudge' | 'escalate' | 'extension';
+
 export type Approval = {
   id: string;
-  kind: 'nudge' | 'escalate';
+  kind: ApprovalKind;
   taskId: string;
+  /** Tenggat yang diminta untuk perpanjangan. Null untuk nudge/eskalasi. */
+  proposedDueDate: string | null;
   to: string;
   subject: string;
   body: string;

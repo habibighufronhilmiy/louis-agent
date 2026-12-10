@@ -79,6 +79,36 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
+**A-12 Pengingat tidak membawa tautan tugas.**
+Gejala: `runChase` menyusun badan email sendiri, sedangkan `nudgeEmail` yang
+berisi tautan tidak pernah dipanggil. Anggota tidak bisa menandai selesai dari
+email.
+Perbaikan: `chase.ts` memakai `nudgeEmail`; test memastikan badan pesan memuat
+`/t/m.`.
+
+**A-13 Atasan memakai tautan milik pemilik.**
+Gejala: email eskalasi memuat tautan yang sama dengan pengingat, jadi atasan
+bisa menutup tugas atas nama pemilik.
+Perbaikan: token membawa peran (`m` untuk pemilik, `v` untuk atasan). Tautan `v`
+hanya menampilkan halaman baca dan ditolak oleh server action.
+
+**A-14 Status tugas maju sebelum email terkirim.**
+Gejala: `decideApproval` mengubah status menjadi `nudged` lebih dulu, lalu
+mengirim email. Kalau gagal, tugas tetap terlihat sudah ditagih.
+Perbaikan: kirim dulu, ubah status setelahnya. Kegagalan hanya mencatat
+`send_failed`; status dan usulan tidak berubah sehingga bisa dicoba lagi.
+
+**A-15 Jam kerja memakai jam server, bukan WIB.**
+Gejala: di Vercel (UTC), penjadwal pada 10.00 WIB dianggap di luar jam kerja.
+Perbaikan: `withinWorkHours` dan perhitungan tenggat memakai `Asia/Jakarta`
+lewat `Intl`; test dibangun dari instan UTC agar tidak bergantung zona mesin.
+
+**A-16 Perpanjangan langsung mengubah tenggat.**
+Gejala: tombol "Butuh 3 hari lagi" menulis `dueDate` tanpa persetujuan, jadi
+pemilik bisa memperpanjang tanpa batas.
+Perbaikan: perpanjangan menjadi usulan `extension` dengan `proposedDueDate`;
+tenggat baru ditulis setelah PM menyetujui.
+
 ## Temuan yang belum ditutup
 
 **B-01 Status `overdue` tidak pernah ditulis.**

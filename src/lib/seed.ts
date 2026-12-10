@@ -240,6 +240,7 @@ Dinda: Oke, kita coba dua minggu. Sinta, tolong pantau hasilnya dan laporkan di 
         id: 'a_01',
         kind: 'escalate',
         taskId: 't_01',
+        proposedDueDate: null,
         to: 'dinda@studio.test',
         subject: 'Eskalasi: Kirim revisi copy landing page',
         body:

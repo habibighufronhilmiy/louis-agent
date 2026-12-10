@@ -18,13 +18,38 @@ export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
 const CHASEABLE: TaskStatus[] = ['assigned', 'nudged', 'overdue'];
 
-export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
-  const hour = now.getHours();
-  return hour >= policy.workStartHour && hour < policy.workEndHour;
+const WIB = 'Asia/Jakarta';
+const hourFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: WIB,
+  hour: '2-digit',
+  hour12: false,
+});
+const dateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: WIB,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Jam kerja adalah jam Jakarta, bukan jam server. Vercel berjalan di UTC. */
+export function wibHour(now: Date): number {
+  return Number(hourFormatter.format(now));
 }
 
-export function dueEndOfDay(dueDate: string): Date {
-  return new Date(`${dueDate}T17:00:00`);
+/** Tanggal kalender WIB, `YYYY-MM-DD`. */
+export function wibDate(now: Date): string {
+  return dateFormatter.format(now);
+}
+
+export function daysBetweenDates(from: string, to: string): number {
+  const [fy, fm, fd] = from.split('-').map(Number);
+  const [ty, tm, td] = to.split('-').map(Number);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+}
+
+export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
+  const hour = wibHour(now);
+  return hour >= policy.workStartHour && hour < policy.workEndHour;
 }
 
 function addDays(date: Date, days: number): Date {
@@ -59,9 +84,7 @@ export function decide(
     return null;
   }
 
-  const dueDay = new Date(`${task.dueDate}T00:00:00`);
-  const today = new Date(ctx.now.getFullYear(), ctx.now.getMonth(), ctx.now.getDate());
-  const lateDays = Math.round((today.getTime() - dueDay.getTime()) / 86_400_000);
+  const lateDays = daysBetweenDates(task.dueDate, wibDate(ctx.now));
 
   if (lateDays >= policy.escalateAfterDays && task.reminderCount >= 1) {
     return {

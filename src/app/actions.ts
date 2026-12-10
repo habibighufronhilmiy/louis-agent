@@ -12,6 +12,8 @@ import {
   type DraftEdit,
 } from '@/features/meetings/service';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
+import { editTask } from '@/features/tasks/edit';
+import { createPerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
 
@@ -21,7 +23,7 @@ function text(formData: FormData, key: string, fallback = ''): string {
 }
 
 function revalidateAll(): void {
-  for (const path of ['/', '/tasks', '/approvals', '/audit']) revalidatePath(path);
+  for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
 }
 
 export async function createMeetingAction(formData: FormData): Promise<void> {
@@ -71,15 +73,19 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 }
 
 export async function decideApprovalAction(formData: FormData): Promise<void> {
+  const hasSubject = formData.has('subject');
+  const hasBody = formData.has('body');
   const result = await decideApproval(
     text(formData, 'approvalId'),
     text(formData, 'decision') === 'reject' ? 'reject' : 'approve',
-    { subject: text(formData, 'subject'), body: text(formData, 'body') }
+    {
+      subject: hasSubject ? text(formData, 'subject') : undefined,
+      body: hasBody ? text(formData, 'body') : undefined,
+    }
   );
   revalidateAll();
 
-  const detail =
-    result.outcome === 'failed' ? `&reason=${encodeURIComponent(result.reason)}` : '';
+  const detail = `&reason=${encodeURIComponent(result.reason)}`;
   redirect(`/approvals?${result.outcome}=1${detail}`);
 }
 
@@ -100,4 +106,34 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
     redirect(`/t/${token}?err=${encodeURIComponent(result.error)}`);
   }
   redirect(`/t/${token}?ok=1`);
+}
+
+export async function updateTaskAction(formData: FormData): Promise<void> {
+  const taskId = text(formData, 'taskId');
+  const result = await editTask(taskId, {
+    title: text(formData, 'title'),
+    ownerId: text(formData, 'ownerId'),
+    dueDate: text(formData, 'dueDate'),
+    cancel: text(formData, 'intent') === 'cancel',
+  });
+  revalidateAll();
+  revalidatePath(`/tasks/${taskId}`);
+  if (!result.ok) {
+    redirect(`/tasks/${taskId}?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect(`/tasks/${taskId}?saved=1`);
+}
+
+export async function createPersonAction(formData: FormData): Promise<void> {
+  const result = await createPerson({
+    name: text(formData, 'name'),
+    email: text(formData, 'email'),
+    managerId: text(formData, 'managerId'),
+  });
+  revalidateAll();
+  revalidatePath('/people');
+  if (!result.ok) {
+    redirect(`/people?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect('/people?saved=1');
 }

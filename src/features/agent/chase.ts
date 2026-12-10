@@ -1,7 +1,14 @@
 import { newId, nowIso } from '@/lib/ids';
 import type { Approval, Db, Task } from '@/lib/types';
-import { escalationEmail } from './messages';
-import { decide, dueEndOfDay, withinWorkHours, POLICY, type Policy } from './policy';
+import { escalationEmail, nudgeEmail } from './messages';
+import {
+  decide as decideFor,
+  daysBetweenDates,
+  withinWorkHours,
+  wibDate,
+  POLICY,
+  type Policy,
+} from './policy';
 
 export type ChaseSummary = {
   proposed: number;
@@ -11,7 +18,7 @@ export type ChaseSummary = {
 
 function lateDays(task: Task, now: Date): number {
   if (!task.dueDate) return 0;
-  return Math.max(0, Math.floor((now.getTime() - dueEndOfDay(task.dueDate).getTime()) / 86_400_000));
+  return Math.max(0, daysBetweenDates(task.dueDate, wibDate(now)));
 }
 
 function alreadyPending(db: Db, taskId: string, kind: Approval['kind']): boolean {
@@ -46,21 +53,20 @@ export function runChase(
         now.getTime() - new Date(e.at).getTime() <= 7 * 86_400_000
     ).length;
 
-    const decision = decide(task, { now, nudgesLastWeek, policy });
+    const decision = decideFor(task, { now, nudgesLastWeek, policy });
     if (!decision) continue;
     if (alreadyPending(db, task.id, decision.kind)) continue;
 
     const person = db.people.find((p) => p.id === task.ownerId);
     let to = person?.email ?? '';
-    let subject = `Pengingat: ${task.title}`;
-    let body = `Tugas "${task.title}" menunggu tindak lanjut dari ${task.ownerName}.`;
+    let mail: { subject: string; body: string };
 
     if (decision.kind === 'escalate') {
       const manager = db.people.find((p) => p.id === person?.managerId);
       to = manager?.email ?? person?.email ?? '';
-      const mail = escalationEmail(task, lateDays(task, now));
-      subject = mail.subject;
-      body = mail.body;
+      mail = escalationEmail(task, lateDays(task, now));
+    } else {
+      mail = nudgeEmail(task);
     }
 
     if (!to) {
@@ -72,9 +78,10 @@ export function runChase(
       id: newId('a'),
       kind: decision.kind,
       taskId: task.id,
+      proposedDueDate: null,
       to,
-      subject,
-      body,
+      subject: mail.subject,
+      body: mail.body,
       status: 'pending',
       createdAt: nowIso(),
       decidedAt: null,

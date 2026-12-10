@@ -11,6 +11,8 @@ Ada dua adapter dengan bentuk data yang sama:
 
 Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
 `events`, `approvals`. Kode fitur tidak tahu backend mana yang aktif.
+`LOUIS_STORE=file` memaksa JSON walau kredensial Supabase ada, supaya pengujian
+lokal tidak menyentuh database produksi.
 
 ```
 {
@@ -85,8 +87,9 @@ Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
 | Field | Tipe | Catatan |
 | --- | --- | --- |
 | `id` | string | `a_` |
-| `kind` | `nudge` \| `escalate` | |
+| `kind` | `nudge` \| `escalate` \| `extension` | |
 | `taskId` | string | |
+| `proposedDueDate` | `YYYY-MM-DD` \| null | Hanya untuk `extension` |
 | `to` | string | Email tujuan |
 | `subject`, `body` | string | Bisa diedit sebelum dikirim |
 | `status` | `pending` \| `approved` \| `rejected` | |
@@ -100,10 +103,19 @@ Status: `draft`, `approved`, `assigned`, `nudged`, `overdue`, `escalated`,
    `nudged`.
 3. Tugas hanya bisa ditutup bila statusnya termasuk `OPEN_STATUSES` dan bukti
    minimal 3 karakter.
-4. Token tugas terikat ke satu `taskId` lewat HMAC; tidak bisa dipalsukan tanpa
-   `TOKEN_SECRET`.
+4. Token tugas terikat ke satu `taskId` lewat HMAC dan membawa peran: `m`
+   (pemilik, boleh mengubah status) atau `v` (atasan, hanya membaca). Token
+   tidak bisa dipalsukan tanpa `TOKEN_SECRET`, dan peran tidak bisa ditukar.
 5. Transisi status hanya terjadi di tiga tempat: `approveDrafts`, `runChase`
-   (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia).
+   (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia), ditambah
+   `editTask` untuk perubahan manual oleh PM.
+6. Perpanjangan tenggat tidak langsung berlaku: pemilik mengajukan usulan
+   `extension`, dan tenggat baru hanya ditulis setelah `decideApproval`
+   menyetujuinya.
+
+Migrasi Supabase: `supabase/migrations/0001_init.sql` lalu
+`0002_extension_approvals.sql` (menambah `extension` pada `kind` dan kolom
+`proposed_due_date`).
 
 ## Skema Supabase
 

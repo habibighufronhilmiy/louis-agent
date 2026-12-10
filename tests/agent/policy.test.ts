@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decide, dueEndOfDay, POLICY, withinWorkHours } from '@/features/agent/policy';
+import {
+  daysBetweenDates,
+  decide,
+  POLICY,
+  wibDate,
+  wibHour,
+  withinWorkHours,
+} from '@/features/agent/policy';
 import type { Task } from '@/lib/types';
 
 function task(overrides: Partial<Task> = {}): Task {
@@ -25,60 +32,72 @@ function task(overrides: Partial<Task> = {}): Task {
   };
 }
 
+// 05:00 UTC = 12:00 WIB, jadi tanggal dan jam kerja stabil di mesin mana pun.
+const noon = (date: string) => new Date(`${date}T05:00:00Z`);
+
+describe('jam dan tanggal WIB', () => {
+  it('membaca jam Jakarta, bukan jam server', () => {
+    expect(wibHour(new Date('2026-12-07T02:00:00Z'))).toBe(9);
+    expect(wibHour(new Date('2026-12-07T10:00:00Z'))).toBe(17);
+    expect(wibDate(new Date('2026-12-07T16:00:00Z'))).toBe('2026-12-07');
+    expect(wibDate(new Date('2026-12-07T17:30:00Z'))).toBe('2026-12-08');
+  });
+
+  it('menghitung selisih hari kalender', () => {
+    expect(daysBetweenDates('2026-12-07', '2026-12-10')).toBe(3);
+    expect(daysBetweenDates('2026-12-07', '2026-12-06')).toBe(-1);
+    expect(daysBetweenDates('2026-12-31', '2027-01-01')).toBe(1);
+  });
+
+  it('hanya mengirim di dalam jam kerja WIB', () => {
+    expect(withinWorkHours(new Date('2026-12-07T01:59:00Z'), POLICY)).toBe(false);
+    expect(withinWorkHours(new Date('2026-12-07T02:00:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T09:59:00Z'), POLICY)).toBe(true);
+    expect(withinWorkHours(new Date('2026-12-07T10:00:00Z'), POLICY)).toBe(false);
+  });
+});
+
 describe('decide', () => {
   it('mengingatkan sekali saat tenggat besok', () => {
-    const now = new Date(2026, 11, 6, 10, 0);
-    expect(decide(task(), { now, nudgesLastWeek: 0 })?.kind).toBe('nudge');
+    expect(decide(task(), { now: noon('2026-12-06'), nudgesLastWeek: 0 })?.kind).toBe('nudge');
   });
 
   it('mengingatkan saat tenggat baru lewat dan belum pernah diingatkan', () => {
-    const now = new Date(2026, 11, 8, 10, 0);
-    expect(decide(task(), { now, nudgesLastWeek: 0 })?.kind).toBe('nudge');
+    expect(decide(task(), { now: noon('2026-12-08'), nudgesLastWeek: 0 })?.kind).toBe('nudge');
   });
 
   it('mengusulkan eskalasi setelah lewat dua hari dan sudah diingatkan', () => {
-    const now = new Date(2026, 11, 10, 10, 0);
-    const decision = decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 1 });
+    const decision = decide(task({ reminderCount: 1 }), {
+      now: noon('2026-12-10'),
+      nudgesLastWeek: 1,
+    });
     expect(decision?.kind).toBe('escalate');
   });
 
   it('tidak mengusulkan apa pun saat batas pengingat mingguan tercapai', () => {
-    const now = new Date(2026, 11, 10, 10, 0);
-    expect(decide(task({ reminderCount: 1 }), { now, nudgesLastWeek: 2 })).toBeNull();
+    expect(
+      decide(task({ reminderCount: 1 }), { now: noon('2026-12-10'), nudgesLastWeek: 2 })
+    ).toBeNull();
   });
 
   it('menghormati status yang sudah selesai, dibuang, atau masih draft', () => {
-    const now = new Date(2026, 11, 20, 10, 0);
+    const now = noon('2026-12-20');
     for (const status of ['done', 'dropped', 'draft', 'escalated'] as const) {
       expect(decide(task({ status }), { now, nudgesLastWeek: 0 })).toBeNull();
     }
   });
 
   it('menaikkan tugas yang dilaporkan terhambat ke manusia, bukan menagih lagi', () => {
-    const now = new Date(2026, 11, 6, 10, 0);
-    expect(decide(task({ status: 'blocked' }), { now, nudgesLastWeek: 0 })?.kind).toBe('escalate');
+    expect(
+      decide(task({ status: 'blocked' }), { now: noon('2026-12-06'), nudgesLastWeek: 0 })?.kind
+    ).toBe('escalate');
   });
 
   it('mengingatkan tugas tanpa tenggat setelah tiga hari', () => {
-    const now = new Date(2026, 11, 10, 10, 0);
     const decision = decide(task({ dueDate: null, createdAt: '2026-12-01T10:00:00.000Z' }), {
-      now,
+      now: noon('2026-12-10'),
       nudgesLastWeek: 0,
     });
     expect(decision?.kind).toBe('nudge');
-  });
-});
-
-describe('policy helpers', () => {
-  it('hanya mengirim di dalam jam kerja', () => {
-    expect(withinWorkHours(new Date(2026, 11, 7, 8, 59), POLICY)).toBe(false);
-    expect(withinWorkHours(new Date(2026, 11, 7, 9, 0), POLICY)).toBe(true);
-    expect(withinWorkHours(new Date(2026, 11, 7, 17, 0), POLICY)).toBe(false);
-  });
-
-  it('menganggap tenggat berakhir pukul 17.00 hari itu', () => {
-    const due = dueEndOfDay('2026-12-07');
-    expect(due.getHours()).toBe(17);
-    expect(due.getDate()).toBe(7);
   });
 });

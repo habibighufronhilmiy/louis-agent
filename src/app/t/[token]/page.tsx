@@ -17,12 +17,12 @@ export default async function MemberTaskPage({
 }) {
   const { token } = await params;
   const { ok, err } = await searchParams;
-  const taskId = verifyTaskToken(token.length > 120 ? token : decodeURIComponent(token));
+  const verified = verifyTaskToken(token.length > 160 ? token : decodeURIComponent(token));
 
   const db = await getDb();
-  const task = taskId ? db.tasks.find((t) => t.id === taskId) : undefined;
+  const task = verified ? db.tasks.find((t) => t.id === verified.taskId) : undefined;
 
-  if (!task) {
+  if (!task || !verified) {
     return (
       <div className="mx-auto max-w-md py-8">
         <p className="font-mono text-[12px] text-muted">Louis, satu tugas</p>
@@ -34,6 +34,7 @@ export default async function MemberTaskPage({
     );
   }
 
+  const readOnly = verified.role === 'view';
   const due = dueInfo(task);
   const events = db.events
     .filter((event) => event.taskId === task.id)
@@ -41,7 +42,9 @@ export default async function MemberTaskPage({
 
   return (
     <div className="mx-auto max-w-md">
-      <p className="font-mono text-[12px] text-muted">Louis, satu tugas</p>
+      <p className="font-mono text-[12px] text-muted">
+        {readOnly ? 'Louis, tampilan atasan' : 'Louis, satu tugas'}
+      </p>
 
       <h1 className="mt-2 text-[26px] font-semibold leading-[1.2] tracking-[-0.01em]">
         {task.title}
@@ -55,65 +58,76 @@ export default async function MemberTaskPage({
         ) : null}
       </div>
 
+      <p className="mt-2 text-[13px] text-muted">Pemilik: {task.ownerName}</p>
+
       {task.quote ? (
         <blockquote className="mt-5 rounded-md border border-line bg-surface px-4 py-3 font-mono text-[13px] leading-[1.7] text-muted">
           {task.quote}
         </blockquote>
       ) : null}
 
-      {ok ? (
-        <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
-          Tersimpan. Pengelola rapat melihat perubahan ini.
+      {readOnly ? (
+        <p className="mt-5 border-l-2 border-line bg-surface px-4 py-3 text-sm text-muted">
+          Tautan ini hanya untuk melihat. Hanya pemilik tugas yang bisa menandai selesai, terhambat,
+          atau meminta perpanjangan.
         </p>
-      ) : null}
-      {err ? (
-        <p
-          role="alert"
-          className="mt-5 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
-        >
-          {err}
-        </p>
-      ) : null}
+      ) : (
+        <>
+          {ok ? (
+            <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+              Tersimpan. Pengelola rapat melihat perubahan ini.
+            </p>
+          ) : null}
+          {err ? (
+            <p
+              role="alert"
+              className="mt-5 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
+            >
+              {err}
+            </p>
+          ) : null}
 
-      <form action={submitTaskStatusAction} className="mt-6 space-y-3">
-        <input type="hidden" name="token" value={token} />
-        <label className="block">
-          <span className="mb-1.5 block text-[13px] text-muted">Bukti atau catatan</span>
-          <textarea
-            name="evidence"
-            rows={3}
-            placeholder="Tautan hasil kerja, atau alasan bila terhambat"
-            className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed transition-colors hover:border-ink/25"
-          />
-        </label>
-        <div className="grid gap-2">
-          <SubmitButton
-            name="action"
-            value="done"
-            label="Selesai"
-            pendingLabel="Menyimpan..."
-            className={`${btnPrimary} h-11 w-full`}
-          />
-          <SubmitButton
-            name="action"
-            value="blocked"
-            label="Terhambat"
-            pendingLabel="Menyimpan..."
-            className={`${btnSecondary} h-11 w-full`}
-          />
-          <SubmitButton
-            name="action"
-            value="extension"
-            label="Butuh 3 hari lagi"
-            pendingLabel="Menyimpan..."
-            className={`${btnSecondary} h-11 w-full`}
-          />
-        </div>
-        <p className="text-[13px] leading-relaxed text-muted">
-          Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Louis tidak pernah menutup
-          tugas atas namanya sendiri.
-        </p>
-      </form>
+          <form action={submitTaskStatusAction} className="mt-6 space-y-3">
+            <input type="hidden" name="token" value={token} />
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] text-muted">Bukti atau catatan</span>
+              <textarea
+                name="evidence"
+                rows={3}
+                placeholder="Tautan hasil kerja, atau alasan bila terhambat"
+                className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed transition-colors hover:border-ink/25"
+              />
+            </label>
+            <div className="grid gap-2">
+              <SubmitButton
+                name="action"
+                value="done"
+                label="Selesai"
+                pendingLabel="Menyimpan..."
+                className={`${btnPrimary} h-11 w-full`}
+              />
+              <SubmitButton
+                name="action"
+                value="blocked"
+                label="Terhambat"
+                pendingLabel="Menyimpan..."
+                className={`${btnSecondary} h-11 w-full`}
+              />
+              <SubmitButton
+                name="action"
+                value="extension"
+                label="Minta 3 hari lagi"
+                pendingLabel="Mengirim permintaan..."
+                className={`${btnSecondary} h-11 w-full`}
+              />
+            </div>
+            <p className="text-[13px] leading-relaxed text-muted">
+              Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Permintaan perpanjangan
+              menunggu persetujuan, tidak langsung mengubah tenggat.
+            </p>
+          </form>
+        </>
+      )}
 
       <Section className="mt-8">
         <SectionHead title="Riwayat" />

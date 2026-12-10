@@ -91,3 +91,7 @@
 - 2026-12-08: desain antarmuka diganti (docs/08). Header hijau gelap + lime,
   alur empat tahap sebagai elemen khas, tanpa serif/krem, tanpa kartu per baris,
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
+- 2026-12-10: alur inti ditutup. Pengingat kini membawa tautan pemilik; eskalasi
+  membawa tautan baca untuk atasan; status tugas baru berubah setelah email
+  berhasil; jam kerja memakai WIB; perpanjangan menjadi usulan yang perlu
+  disetujui. Ditambah halaman Tim, edit tugas, dan pembatalan tugas.

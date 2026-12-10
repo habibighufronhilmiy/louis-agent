@@ -2,18 +2,37 @@ import { describe, expect, it } from 'vitest';
 import { resolveTokenSecret, signTaskToken, verifyTaskToken } from '@/lib/token';
 
 describe('token tugas', () => {
-  it('bolak-balik mengembalikan id yang sama', () => {
-    const token = signTaskToken('t_abc123');
-    expect(verifyTaskToken(token)).toBe('t_abc123');
+  it('tautan pemilik mengembalikan peran member', () => {
+    expect(verifyTaskToken(signTaskToken('t_abc123'))).toEqual({
+      taskId: 't_abc123',
+      role: 'member',
+    });
+  });
+
+  it('tautan atasan mengembalikan peran view', () => {
+    expect(verifyTaskToken(signTaskToken('t_abc123', 'view'))).toEqual({
+      taskId: 't_abc123',
+      role: 'view',
+    });
+  });
+
+  it('token member tidak bisa dipakai sebagai view dan sebaliknya', () => {
+    const member = signTaskToken('t1', 'member');
+    const view = signTaskToken('t1', 'view');
+    expect(member).not.toBe(view);
+    expect(verifyTaskToken(view)?.role).toBe('view');
+    const swapped = `m.${view.split('.').slice(1).join('.')}`;
+    expect(verifyTaskToken(swapped)).toBeNull();
   });
 
   it('menolak token yang diubah', () => {
     const token = signTaskToken('t_abc123');
-    expect(verifyTaskToken(`t_abc124${token.slice(token.indexOf('.'))}`)).toBeNull();
-    expect(verifyTaskToken('t_abc123.palsu')).toBeNull();
+    expect(verifyTaskToken(`${token.slice(0, -1)}x`)).toBeNull();
+    expect(verifyTaskToken('m.t_abc123.palsu')).toBeNull();
   });
 
-  it('menolak bentuk yang tidak dikenal', () => {
+  it('menolak bentuk lama dua bagian', () => {
+    expect(verifyTaskToken('t_abc123.abcdef')).toBeNull();
     expect(verifyTaskToken('tanpa-titik')).toBeNull();
     expect(verifyTaskToken('')).toBeNull();
   });
