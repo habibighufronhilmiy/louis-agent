@@ -16,46 +16,55 @@ export const POLICY: Policy = {
 
 export type Decision = { kind: 'nudge' | 'escalate'; reason: string };
 
-const CHASEABLE: TaskStatus[] = ['assigned', 'nudged', 'overdue'];
+const CHASEABLE: TaskStatus[] = ['assigned', 'nudged'];
 
-const WIB = 'Asia/Jakarta';
-const hourFormatter = new Intl.DateTimeFormat('en-GB', {
-  timeZone: WIB,
-  hour: '2-digit',
-  hour12: false,
-});
-const dateFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: WIB,
+const JAKARTA = 'Asia/Jakarta';
+
+function hourInJakarta(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: JAKARTA,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now)
+  );
+}
+
+export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
+  const hour = hourInJakarta(now);
+  return hour >= policy.workStartHour && hour < policy.workEndHour;
+}
+
+const JAKARTA_DATE = new Intl.DateTimeFormat('en-CA', {
+  timeZone: JAKARTA,
   year: 'numeric',
   month: '2-digit',
   day: '2-digit',
 });
 
-/** Jam kerja adalah jam Jakarta, bukan jam server. Vercel berjalan di UTC. */
-export function wibHour(now: Date): number {
-  return Number(hourFormatter.format(now));
+function dateOnlyInJakarta(date: Date): string {
+  const parts = JAKARTA_DATE.formatToParts(date);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  const month = parts.find((part) => part.type === 'month')?.value;
+  const day = parts.find((part) => part.type === 'day')?.value;
+  return `${year}-${month}-${day}`;
 }
 
-/** Tanggal kalender WIB, `YYYY-MM-DD`. */
-export function wibDate(now: Date): string {
-  return dateFormatter.format(now);
-}
-
-export function daysBetweenDates(from: string, to: string): number {
-  const [fy, fm, fd] = from.split('-').map(Number);
-  const [ty, tm, td] = to.split('-').map(Number);
-  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
-}
-
-export function withinWorkHours(now: Date, policy: Policy = POLICY): boolean {
-  const hour = wibHour(now);
-  return hour >= policy.workStartHour && hour < policy.workEndHour;
+function dateOnlyToUtc(dateOnly: string): number {
+  const [year, month, day] = dateOnly.split('-').map(Number);
+  return Date.UTC(year, month - 1, day);
 }
 
 function addDays(date: Date, days: number): Date {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
   return d;
+}
+
+export function lateDaysFor(dueDate: string, now: Date): number {
+  return Math.round(
+    (dateOnlyToUtc(dateOnlyInJakarta(now)) - dateOnlyToUtc(dueDate)) / 86_400_000
+  );
 }
 
 /**
@@ -84,7 +93,7 @@ export function decide(
     return null;
   }
 
-  const lateDays = daysBetweenDates(task.dueDate, wibDate(ctx.now));
+  const lateDays = lateDaysFor(task.dueDate, ctx.now);
 
   if (lateDays >= policy.escalateAfterDays && task.reminderCount >= 1) {
     return {

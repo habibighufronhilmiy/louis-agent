@@ -3,8 +3,10 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runExtraction } from '@/features/agent/extract';
 import { isGrounded } from '@/lib/ai/grounding';
+import { toDateOnly } from '@/lib/date';
 import { defaultSeed } from '@/lib/seed';
 import type { Meeting } from '@/lib/types';
+import { isDueDateMatch } from './eval-due';
 
 type Label = {
   title_contains: string;
@@ -33,15 +35,18 @@ function readTranscript(file: string): string {
 const suite = hasKey ? describe : describe.skip;
 
 suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
-  it('mengukur presisi, recall, pemilik, dan kutipan', async () => {
+  it('mengukur presisi, recall, pemilik, tanggal, dan kutipan', async () => {
     const people = defaultSeed().people;
     const cases = readLabels();
     const today = new Date();
+    const todayIso = toDateOnly(today);
 
     let expectedTotal = 0;
     let actualTotal = 0;
     let matched = 0;
     let ownerMatched = 0;
+    let dueExpected = 0;
+    let dueMatched = 0;
     let grounded = 0;
     const perCase: Array<Record<string, unknown>> = [];
 
@@ -50,7 +55,7 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
       const meeting: Meeting = {
         id: `eval_${item.file}`,
         title: item.file,
-        date: today.toISOString().slice(0, 10),
+        date: todayIso,
         transcript,
         status: 'drafted',
         trace: [],
@@ -59,6 +64,8 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
 
       const result = await runExtraction({ meeting, people, openTasks: [], today });
       const used = new Set<number>();
+      let caseDueExpected = 0;
+      let caseDueMatched = 0;
 
       for (const expected of item.expected_tasks) {
         expectedTotal += 1;
@@ -78,6 +85,15 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
               ? draft.ownerId === null
               : draft.ownerName.toLowerCase() === expected.owner.toLowerCase();
           if (ownerOk) ownerMatched += 1;
+
+          if (expected.due !== null) {
+            dueExpected += 1;
+            caseDueExpected += 1;
+            if (isDueDateMatch(expected.due, draft.dueDate, today)) {
+              dueMatched += 1;
+              caseDueMatched += 1;
+            }
+          }
         }
       }
 
@@ -89,6 +105,8 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
         expected: item.expected_tasks.length,
         actual: result.drafts.length,
         matched: used.size,
+        due_expected: caseDueExpected,
+        due_matched: caseDueMatched,
         source: result.source,
         rejected: result.rejected,
       });
@@ -97,18 +115,23 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
     const precision = matched / Math.max(1, actualTotal);
     const recall = matched / Math.max(1, expectedTotal);
     const ownerAccuracy = ownerMatched / Math.max(1, matched);
+    const dueAccuracy = dueExpected === 0 ? 1 : dueMatched / dueExpected;
     const groundedRate = grounded / Math.max(1, actualTotal);
 
     const summary = {
       tanggal: today.toISOString(),
+      tanggal_acuan: todayIso,
       model: process.env.GEMINI_MODEL_PRIMARY ?? 'gemini-3.5-flash-lite (default)',
       kasus: cases.length,
       presisi: Number(precision.toFixed(3)),
       recall: Number(recall.toFixed(3)),
       akurasi_pemilik: Number(ownerAccuracy.toFixed(3)),
+      akurasi_tanggal: Number(dueAccuracy.toFixed(3)),
       kutipan_sah: Number(groundedRate.toFixed(3)),
       tugas_diharapkan: expectedTotal,
       tugas_diusulkan: actualTotal,
+      tenggat_diharapkan: dueExpected,
+      tenggat_cocok: dueMatched,
       per_kasus: perCase,
     };
 
@@ -117,7 +140,7 @@ suite('evaluasi ekstraksi (butuh GEMINI_API_KEY)', () => {
     const outDir = path.join(root, 'data/eval/results');
     mkdirSync(outDir, { recursive: true });
     writeFileSync(
-      path.join(outDir, `hasil-${today.toISOString().slice(0, 10)}.json`),
+      path.join(outDir, `hasil-${todayIso}.json`),
       `${JSON.stringify(summary, null, 2)}\n`,
       'utf8'
     );

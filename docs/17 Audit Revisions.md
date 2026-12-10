@@ -79,43 +79,70 @@ Perbaikan: `decideApproval` mengembalikan `outcome` (`sent`/`queued`/`failed`/
 kini menampilkan kutipan, pemilik, tenggat, dan keyakinan rendah di samping
 tombol setuju (`docs/08` prinsip 2). Test: `tests/approvals/notice.test.ts`.
 
-**A-12 Pengingat tidak membawa tautan tugas.**
-Gejala: `runChase` menyusun badan email sendiri, sedangkan `nudgeEmail` yang
-berisi tautan tidak pernah dipanggil. Anggota tidak bisa menandai selesai dari
-email.
-Perbaikan: `chase.ts` memakai `nudgeEmail`; test memastikan badan pesan memuat
-`/t/m.`.
+**A-12 Perpanjangan tanpa tenggat memakai tanggal yang salah.**
+Gejala: tugas tanpa `dueDate` yang diminta perpanjangan antara pukul 00.00–06.59
+WIB mendapat tenggat yang mundur sehari. Penyebab pertama: basis tanggal diambil
+dari `toISOString().slice(0,10)` di `src/features/tasks/service.ts`. Perbaikan
+pertama: basis memakai `today()` dari `src/lib/date.ts`. Namun `today()` masih
+memakai komponen tanggal lokal server; di Vercel yang berjalan UTC, pukul
+00.00–06.59 WIB masih terbaca sebagai tanggal kemarin. Perbaikan lanjutan:
+`today()` memakai `toDateOnlyInJakarta()` sehingga selalu tanggal Asia/Jakarta.
+Test: `tests/tasks/service.test.ts` memakai instant UTC tanpa mem-mock
+`today()`, dan `tests/lib/date.test.ts` menguji batas 17.00 UTC.
 
-**A-13 Atasan memakai tautan milik pemilik.**
-Gejala: email eskalasi memuat tautan yang sama dengan pengingat, jadi atasan
-bisa menutup tugas atas nama pemilik.
-Perbaikan: token membawa peran (`m` untuk pemilik, `v` untuk atasan). Tautan `v`
-hanya menampilkan halaman baca dan ditolak oleh server action.
+**A-13 Email eskalasi menghitung hari dari pukul 17.00, bukan kalender.**
+Gejala: pada hari terlambat ke-2 sebelum pukul 17.00, `decide` sudah mengusulkan
+eskalasi tetapi email menulis "1 hari". Penyebab: `lateDays` di `chase.ts`
+memakai `dueEndOfDay` (17.00), sedangkan `decide` memakai selisih tanggal
+kalender. Perbaikan: `lateDaysFor` di `policy.ts` dipakai kedua jalur;
+`dueEndOfDay` dihapus. Perbaikan lanjutan: tanggal due dan tanggal hari ini
+dihitung di `Asia/Jakarta`, bukan komponen lokal server; test memakai instant
+dini hari WIB. Test: `tests/agent/chase.test.ts` dan
+`tests/agent/policy.test.ts`.
 
-**A-14 Status tugas maju sebelum email terkirim.**
-Gejala: `decideApproval` mengubah status menjadi `nudged` lebih dulu, lalu
-mengirim email. Kalau gagal, tugas tetap terlihat sudah ditagih.
-Perbaikan: kirim dulu, ubah status setelahnya. Kegagalan hanya mencatat
-`send_failed`; status dan usulan tidak berubah sehingga bisa dicoba lagi.
 
-**A-15 Jam kerja memakai jam server, bukan WIB.**
-Gejala: di Vercel (UTC), penjadwal pada 10.00 WIB dianggap di luar jam kerja.
-Perbaikan: `withinWorkHours` dan perhitungan tenggat memakai `Asia/Jakarta`
-lewat `Intl`; test dibangun dari instan UTC agar tidak bergantung zona mesin.
+**A-14 Status `overdue` dihapus dari tipe.**
+Gejala: tipe menyediakan `overdue`, tetapi tidak ada kode yang menulisnya; UI
+menurunkan keterlambatan dari tanggal. Perbaikan: `overdue` dihapus dari
+`TaskStatus`, `OPEN_STATUSES`, `CHASEABLE`, label status, dan constraint
+`tasks_status_check` lewat migrasi `0002`; sebelum constraint diganti, baris
+`overdue` lama dipindahkan ke `assigned` (atau `approved` bila tanpa pemilik).
+Keterlambatan tetap ditampilkan lewat `isOverdue`. Test: typecheck dan test
+status tugas yang sudah ada.
 
-**A-16 Perpanjangan langsung mengubah tenggat.**
-Gejala: tombol "Butuh 3 hari lagi" menulis `dueDate` tanpa persetujuan, jadi
-pemilik bisa memperpanjang tanpa batas.
-Perbaikan: perpanjangan menjadi usulan `extension` dengan `proposedDueDate`;
-tenggat baru ditulis setelah PM menyetujui.
+**A-15 Status `approved` membingungkan untuk tugas tanpa pemilik.**
+Gejala: tugas tanpa pemilik disimpan dengan status `approved`, padahal artinya
+"disetujui tetapi belum ditugaskan". Perbaikan: status diganti menjadi
+`unassigned` di `TaskStatus`, label, gerbang 1, dan constraint
+`tasks_status_check` lewat migrasi `0003`; data lama diperbarui. Data JSON lokal
+direset lewat `npm run seed` karena tidak ikut migrasi SQL. Test:
+`tests/meetings/unassigned.test.ts`.
+
+**A-16 Jam kerja mengikuti jam server, bukan WIB.**
+Gejala: `withinWorkHours` memakai `Date.getHours()`, sehingga di Vercel (UTC)
+pemeriksaan 09.00–17.00 berarti 16.00–24.00 WIB. Perbaikan: jam dihitung di
+`Asia/Jakarta` dengan `Intl.DateTimeFormat`; test memakai instan UTC. Test:
+`tests/agent/policy.test.ts` dan `tests/agent/chase.test.ts`.
+
+**A-17 Tautan halaman anggota hilang dari `/tasks`.**
+Gejala: setelah redesign, `/tasks` hanya merender baris teks sehingga juri tidak
+punya jalan membuka `/t/<token>` dari UI, padahal README langkah 6 menyuruh
+menyalin tautan tugas. Penyebab: `src/app/tasks/page.tsx` berhenti memanggil
+`signTaskToken`; tidak ada test yang menjaga tautan itu. Perbaikan:
+`src/features/tasks/member-link.ts` menandatangani tautan hanya untuk tugas
+terbuka (status di `OPEN_STATUSES`), `/tasks` menampilkan tombol teks **Buka
+tautan anggota** dengan `aria-label` berisi judul tugas. Test:
+`tests/tasks/member-link.test.ts`.
+
+**A-18 Banner gerbang 2 menunjuk halaman yang tidak ada.**
+Gejala: banner mode demo menulis "tercatat di audit dan inbox", padahal `/inbox`
+mengembalikan 404 sehingga pengguna mencari halaman yang tidak ada. Penyebab:
+frasa disalin dari rancangan awal sebelum route final. Perbaikan: pesan di
+`src/features/approvals/notice.ts` menunjuk **halaman Persetujuan** (tempat daftar
+*Keputusan terakhir*), README langkah 5 disesuaikan. Test:
+`tests/approvals/notice.test.ts`.
 
 ## Temuan yang belum ditutup
-
-**B-01 Status `overdue` tidak pernah ditulis.**
-Tipe menyediakan `overdue`, tetapi kode tidak pernah menetapkannya; UI memakai
-`isOverdue()` untuk tampilan. Dampak: tidak salah secara perilaku, tetapi bisa
-membingungkan saat juri membaca tipe. Rencana: hapus dari tipe, atau tulis saat
-`runChase` berjalan. Pilih salah satu sebelum final.
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**
 Semantiknya "disetujui tapi belum ditugaskan". Nama status kurang tepat. Rencana:
@@ -133,10 +160,6 @@ tertinggi sebelum deploy publik.
 **B-05 Belum ada autentikasi.**
 `src/lib/session.ts` berisi satu pengguna tetap. Semua orang yang membuka aplikasi
 bisa menyetujui pengingat. Wajib diselesaikan sebelum dipakai di luar demo.
-
-**B-06 `dueEndOfDay` hanya dipakai test.**
-Fungsi ini tersisa dari versi perhitungan sebelumnya. Rencana: hapus atau pakai
-kembali saat memindahkan perhitungan tenggat ke kode. Jangan biarkan menganggur.
 
 ## Aturan audit berikutnya
 

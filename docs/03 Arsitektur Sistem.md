@@ -54,7 +54,7 @@ flowchart TB
 5. Usulan yang lolos dicocokkan ke direktori orang, diperiksa tanggalnya, dan
    dibandingkan dengan tugas terbuka untuk mendeteksi pengulangan.
 6. Hasil disimpan sebagai tugas berstatus `draft`; trace disimpan di rapat.
-7. PM menyetujui; status berubah menjadi `assigned` (atau `approved` bila tanpa
+7. PM menyetujui; status berubah menjadi `assigned` (atau `unassigned` bila tanpa
    pemilik).
 
 ## Alur permintaan: penagihan
@@ -95,8 +95,8 @@ catatan `shortcut:` ada di kode.
 - Vercel, region Singapura.
 - Variabel lingkungan: lihat `.env.example`. `NEXT_PUBLIC_SITE_URL` wajib
   menunjuk domain publik agar tautan tugas di email tidak mengarah ke localhost.
-- Supabase: jalankan `supabase/migrations/0001_init.sql` sekali di SQL Editor.
-  Seed demo ditanam otomatis saat tabel `people` masih kosong.
+- Supabase: jalankan semua berkas `supabase/migrations/*.sql` berurutan di SQL
+  Editor. Seed demo ditanam otomatis saat tabel `people` masih kosong.
 - Cron harian dijadwalkan `vercel.json` (`0 9 * * *` UTC = 16.00 WIB) dan
   memanggil route penjadwal dengan `CRON_SECRET`; produksi menolak bila secret
   kosong.

@@ -1,0 +1,6 @@
+Dinda: Sebelum tutup rapat, ada tambahan dari klien soal halaman Tentang Kami.
+Bagas: Apakah perlu saya desain ulang halaman Tentang Kami minggu ini?
+Dinda: Jangan dulu, itu kita tunda ke bulan depan supaya fokus peluncuran katalog tidak pecah.
+Rani: Setuju, halaman Tentang Kami belum mendesak.
+Dinda: Jadi yang wajib minggu ini hanya Sinta kirim ringkasan hasil uji pengguna paling lambat Kamis.
+Sinta: Baik, ringkasan hasil uji pengguna saya kirim Kamis.

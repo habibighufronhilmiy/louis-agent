@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, cx } from '@/components/ui';
+import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 
@@ -62,6 +63,7 @@ export default async function TasksPage({
           <ul>
             {rows.map((task) => {
               const due = dueInfo(task, now);
+              const link = memberLink(task);
               return (
                 <li key={task.id} className="flex items-start gap-3 border-t border-line/70 py-3.5">
                   <Initials name={task.ownerName} />
@@ -83,6 +85,15 @@ export default async function TasksPage({
                       <p className="mt-1 break-words font-mono text-[12px] text-muted">
                         Bukti: {task.evidence}
                       </p>
+                    ) : null}
+                    {link ? (
+                      <Link
+                        href={link}
+                        aria-label={`Buka tautan anggota untuk ${task.title}`}
+                        className="mt-1 inline-flex min-h-11 items-center text-[13px] font-medium text-brand hover:underline"
+                      >
+                        Buka tautan anggota
+                      </Link>
                     ) : null}
                   </div>
                   <div className="shrink-0 text-right">

@@ -5,9 +5,9 @@ dan `chase.ts`, dan masing-masing punya test di `tests/agent/`.
 
 ## R-01 Hanya tugas aktif yang ditagih
 
-Status yang boleh ditagih: `assigned`, `nudged`, `overdue`.
-Tidak ditagih: `draft`, `approved` (tanpa pemilik), `escalated`, `done`,
-`dropped`.
+Status yang boleh ditagih: `assigned`, `nudged`.
+Tidak ditagih: `draft`, `unassigned` (tanpa pemilik), `escalated`, `done`,
+`dropped`. Keterlambatan diturunkan dari tanggal, bukan status tersimpan.
 Uji: `policy.test.ts` — "menghormati status yang sudah selesai, dibuang, atau
 masih draft".
 
@@ -19,8 +19,8 @@ Uji: "tidak mengusulkan apa pun saat batas pengingat mingguan tercapai".
 
 ## R-03 Hanya di dalam jam kerja
 
-Default 09.00–17.00 waktu server. Di luar itu, penjadwal berhenti dan
-mengembalikan `skipped: "di luar jam kerja"`.
+Default 09.00–17.00 WIB (`Asia/Jakarta`), bukan jam server. Di luar itu,
+penjadwal berhenti dan mengembalikan `skipped: "di luar jam kerja"`.
 Pengecualian: mode demo di `/approvals` (checkbox "abaikan jam kerja").
 Uji: "diam di luar jam kerja".
 
@@ -38,6 +38,7 @@ Uji: "mengingatkan saat tenggat baru lewat dan belum pernah diingatkan".
 ## R-06 Eskalasi setelah lewat dua hari dan sudah diingatkan
 
 Syarat keduanya wajib: `lateDays >= 2` **dan** `reminderCount >= 1`.
+`lateDays` dihitung dari tanggal kalender `Asia/Jakarta`.
 Tujuan: memberi kesempatan satu pengingat sebelum menaikkan ke atasan.
 Uji: "mengusulkan eskalasi setelah lewat dua hari dan sudah diingatkan".
 
@@ -78,32 +79,18 @@ bila tugas sudah tidak aktif.
 Uji: `tests/lib` dan alur manual; tambahkan test khusus service saat migrasi
 penyimpanan.
 
-## R-13 Perpanjangan harus disetujui
+## R-13 Perpanjangan tiga hari
 
-Pemilik mengajukan usulan `extension` berisi `proposedDueDate` (+3 hari). Tenggat
-**tidak berubah** sampai PM menyetujuinya di gerbang 2. Setelah disetujui,
-`dueDate` ditulis dan status kembali `assigned`. Permintaan ganda yang masih
-pending ditolak. `reminderCount` tidak direset, supaya batas mingguan tetap
-berlaku.
+Permintaan perpanjangan menggeser `dueDate` tiga hari dari tenggat saat ini, dan
+mencatat kejadian `extension_requested`. Tanpa tenggat, basisnya tanggal
+Asia/Jakarta hari ini (`today()`), bukan UTC dan bukan tanggal lokal server.
+Tidak mengubah `reminderCount`, supaya batas mingguan tetap berlaku.
 
 ## R-14 Tidak ada tugas dari kalimat tanya
 
 Ekstraksi fallback membuang kalimat yang mengandung "?". Model diinstruksikan
 hanya mengambil komitmen.
-Uji: `fallback.test.ts` - "mengambil komitmen, bukan pertanyaan".
-
-## R-15 Jam kerja adalah WIB
-
-`withinWorkHours` memakai `Asia/Jakarta`, bukan jam server. Vercel berjalan di
-UTC, jadi tanpa ini penjadwal akan melewatkan pagi hari kerja.
-Uji: `policy.test.ts` - "membaca jam Jakarta" dan "hanya mengirim di dalam jam
-kerja WIB".
-
-## R-16 Tautan pemilik dan tautan atasan berbeda
-
-Pengingat memuat tautan `m` (pemilik, bisa mengubah status). Eskalasi memuat
-tautan `v` (atasan, hanya membaca). Menutup tugas tetap hanya milik pemilik.
-Uji: `token.test.ts` dan `chase.test.ts`.
+Uji: `fallback.test.ts` — "mengambil komitmen, bukan pertanyaan".
 
 ## Ringkasan konstanta
 

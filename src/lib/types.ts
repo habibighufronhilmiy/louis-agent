@@ -7,10 +7,9 @@ export type Person = {
 
 export type TaskStatus =
   | 'draft'
-  | 'approved'
+  | 'unassigned'
   | 'assigned'
   | 'nudged'
-  | 'overdue'
   | 'escalated'
   | 'blocked'
   | 'done'
@@ -48,37 +47,34 @@ export type Meeting = {
   createdAt: string;
 };
 
+export const EVENT_TYPES = [
+  'created',
+  'approved',
+  'nudged',
+  'nudge_proposed',
+  'escalation_proposed',
+  'escalated',
+  'blocked',
+  'extension_requested',
+  'closed',
+  'dropped',
+] as const;
+
+export type TaskEventType = (typeof EVENT_TYPES)[number];
+
 export type TaskEvent = {
   id: string;
   taskId: string;
-  type:
-    | 'created'
-    | 'approved'
-    | 'edited'
-    | 'nudged'
-    | 'nudge_proposed'
-    | 'escalation_proposed'
-    | 'escalated'
-    | 'send_failed'
-    | 'blocked'
-    | 'extension_proposed'
-    | 'extension_requested'
-    | 'extension_approved'
-    | 'closed'
-    | 'dropped';
+  type: TaskEventType;
   actor: string;
   note: string;
   at: string;
 };
 
-export type ApprovalKind = 'nudge' | 'escalate' | 'extension';
-
 export type Approval = {
   id: string;
-  kind: ApprovalKind;
+  kind: 'nudge' | 'escalate';
   taskId: string;
-  /** Tenggat yang diminta untuk perpanjangan. Null untuk nudge/eskalasi. */
-  proposedDueDate: string | null;
   to: string;
   subject: string;
   body: string;
@@ -96,10 +92,9 @@ export type Db = {
 };
 
 export const OPEN_STATUSES: TaskStatus[] = [
-  'approved',
+  'unassigned',
   'assigned',
   'nudged',
-  'overdue',
   'escalated',
   'blocked',
 ];

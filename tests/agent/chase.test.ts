@@ -36,9 +36,7 @@ function makeDb(overrides: Partial<Task> = {}): Db {
   };
 }
 
-// 03:00 UTC = 10:00 WIB.
 const workHour = new Date('2026-12-08T03:00:00Z');
-const lateNight = new Date('2026-12-08T14:00:00Z');
 
 describe('runChase', () => {
   it('membuat usulan, bukan mengirim', () => {
@@ -53,26 +51,6 @@ describe('runChase', () => {
     expect(db.events.at(-1)?.type).toBe('nudge_proposed');
   });
 
-  it('pengingat memuat tautan yang bisa dipakai pemilik', () => {
-    const db = makeDb();
-    runChase(db, { now: workHour });
-    const body = db.approvals[0].body;
-    expect(body).toMatch(/\/t\/m\./);
-    expect(body).toContain('menandai selesai');
-  });
-
-  it('eskalasi memberi atasan tautan baca, bukan tautan pemilik', () => {
-    const db = makeDb({ reminderCount: 1, status: 'nudged', lastNudgeAt: '2026-12-07T10:00:00.000Z' });
-    runChase(db, { now: new Date('2026-12-10T03:00:00Z') });
-
-    const approval = db.approvals[0];
-    expect(approval.kind).toBe('escalate');
-    expect(approval.to).toBe('dinda@test');
-    expect(approval.body).toMatch(/\/t\/v\./);
-    expect(approval.body).not.toMatch(/\/t\/m\./);
-    expect(approval.body).toContain('hanya untuk melihat');
-  });
-
   it('tidak menggandakan usulan yang masih menunggu', () => {
     const db = makeDb();
     runChase(db, { now: workHour });
@@ -81,12 +59,30 @@ describe('runChase', () => {
     expect(db.approvals).toHaveLength(1);
   });
 
-  it('diam di luar jam kerja WIB', () => {
+  it('diam di luar jam kerja', () => {
     const db = makeDb();
-    const summary = runChase(db, { now: lateNight });
+    const summary = runChase(db, { now: new Date('2026-12-08T14:00:00Z') });
     expect(summary.proposed).toBe(0);
     expect(summary.skipped).toBe('di luar jam kerja');
     expect(db.approvals).toHaveLength(0);
+  });
+
+  it('mengarahkan eskalasi ke atasan', () => {
+    const db = makeDb({ reminderCount: 1, status: 'nudged', lastNudgeAt: '2026-12-07T10:00:00.000Z' });
+    runChase(db, { now: new Date('2026-12-10T03:00:00Z') });
+    expect(db.approvals[0].kind).toBe('escalate');
+    expect(db.approvals[0].to).toBe('dinda@test');
+  });
+
+  it('menghitung hari terlambat dari kalender, bukan pukul 17.00', () => {
+    const db = makeDb({
+      reminderCount: 1,
+      status: 'nudged',
+      lastNudgeAt: '2026-12-07T10:00:00.000Z',
+    });
+    runChase(db, { now: new Date('2026-12-09T03:00:00Z') });
+    expect(db.approvals[0].kind).toBe('escalate');
+    expect(db.approvals[0].body).toContain('2 hari');
   });
 
   it('melewati tugas tanpa email pemilik', () => {

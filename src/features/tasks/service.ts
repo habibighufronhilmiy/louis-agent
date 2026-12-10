@@ -1,7 +1,6 @@
 import { addDays, today } from '@/lib/date';
 import { mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
-import { currentUser } from '@/lib/session';
 import { verifyTaskToken } from '@/lib/token';
 import { OPEN_STATUSES } from '@/lib/types';
 
@@ -10,19 +9,16 @@ export type TaskAction = 'done' | 'blocked' | 'extension';
 export type SubmitResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Hanya pemilik tugas yang bisa mengubah status, dan tautannya harus bertanda
- * `member`. Tautan `view` milik atasan sengaja ditolak di sini.
+ * Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti.
+ * Louis tidak pernah menutup tugas atas namanya sendiri.
  */
 export async function submitTaskStatus(
   token: string,
   action: TaskAction,
   evidence: string
 ): Promise<SubmitResult> {
-  const verified = verifyTaskToken(token);
-  if (!verified || verified.role !== 'member') {
-    return { ok: false, error: 'Tautan ini tidak bisa dipakai untuk mengubah tugas' };
-  }
-  const taskId = verified.taskId;
+  const taskId = verifyTaskToken(token);
+  if (!taskId) return { ok: false, error: 'Tautan tidak valid' };
 
   const note = evidence.trim();
   if (action === 'done' && note.length < 3) {
@@ -63,44 +59,14 @@ export async function submitTaskStatus(
     }
 
     if (action === 'extension') {
-      const already = db.approvals.some(
-        (a) => a.taskId === taskId && a.kind === 'extension' && a.status === 'pending'
-      );
-      if (already) {
-        return {
-          ok: false as const,
-          error: 'Permintaan perpanjangan sudah menunggu persetujuan',
-        };
-      }
-
-      const proposed = addDays(task.dueDate ?? today(), 3);
-      db.approvals.push({
-        id: newId('a'),
-        kind: 'extension',
-        taskId,
-        proposedDueDate: proposed,
-        to: currentUser.email,
-        subject: `Perpanjangan: ${task.title}`,
-        body: [
-          `Halo ${currentUser.name.split(' ')[0]},`,
-          '',
-          `${task.ownerName} meminta perpanjangan untuk "${task.title}".`,
-          `Tenggat sekarang: ${task.dueDate ?? 'belum ditetapkan'}.`,
-          `Diusulkan menjadi: ${proposed}.`,
-          '',
-          'Setujui atau tolak di halaman persetujuan.',
-        ].join('\n'),
-        status: 'pending',
-        createdAt: nowIso(),
-        decidedAt: null,
-      });
-
+      const base = task.dueDate ?? today();
+      task.dueDate = addDays(base, 3);
       db.events.push({
         id: newId('e'),
         taskId,
         type: 'extension_requested',
         actor: task.ownerName,
-        note: `Meminta perpanjangan sampai ${proposed} (menunggu persetujuan)`,
+        note: `Minta perpanjangan sampai ${task.dueDate}`,
         at: nowIso(),
       });
     }

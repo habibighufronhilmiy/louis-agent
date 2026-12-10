@@ -58,7 +58,7 @@ export function approvalNotice(params: ApprovalResultParams): Notice | null {
     return {
       tone: 'warn',
       message:
-        'Keputusan tersimpan. Email belum dikonfigurasi, jadi pengingat hanya tercatat di audit dan inbox.',
+        'Keputusan tersimpan. Email belum dikonfigurasi, jadi pengingat hanya tercatat di audit dan halaman Persetujuan.',
     };
   }
 

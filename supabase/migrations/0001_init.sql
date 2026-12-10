@@ -46,8 +46,31 @@ create table if not exists events (
   type text not null,
   actor text not null,
   note text not null default '',
-  at timestamptz not null default now()
+  at timestamptz not null default now(),
+  constraint events_type_check check (
+    type in (
+      'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
+      'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+    )
+  )
 );
+
+-- For databases created before this constraint existed. Inspect events first
+-- if it fails because a row uses an unknown type.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'events'::regclass and conname = 'events_type_check'
+  ) then
+    alter table events add constraint events_type_check check (
+      type in (
+        'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
+        'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+      )
+    );
+  end if;
+end $$;
 
 create table if not exists approvals (
   id text primary key,
