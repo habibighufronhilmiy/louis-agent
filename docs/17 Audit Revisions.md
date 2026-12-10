@@ -142,6 +142,30 @@ frasa disalin dari rancangan awal sebelum route final. Perbaikan: pesan di
 *Keputusan terakhir*), README langkah 5 disesuaikan. Test:
 `tests/approvals/notice.test.ts`.
 
+**A-19 Pengingat tidak membawa tautan tugas.**
+Gejala: `runChase` menyusun badan email sendiri, sehingga `nudgeEmail` yang
+berisi tautan tidak pernah dipakai dan anggota tidak bisa menandai selesai dari
+email.
+Perbaikan: `chase.ts` memakai `nudgeEmail`; test memastikan badan pesan memuat
+`/t/m.`.
+
+**A-20 Atasan menerima tautan milik pemilik.**
+Gejala: email eskalasi memakai tautan yang sama dengan pengingat, jadi atasan
+bisa menutup tugas atas nama pemilik.
+Perbaikan: token membawa peran (`m`/`v`). Tautan `v` hanya membaca; server
+menolak peran `v` untuk mengubah status.
+
+**A-21 Status tugas maju sebelum email terkirim.**
+Gejala: `decideApproval` menulis status `nudged` lebih dulu, lalu mengirim
+email. Kalau pengiriman gagal, tugas tetap tercatat sudah ditagih.
+Perbaikan: kirim dulu, baru ubah status. Kegagalan hanya mencatat `send_failed`;
+status dan usulan tidak berubah sehingga bisa dicoba lagi.
+
+**A-22 Perpanjangan langsung mengubah tenggat.**
+Gejala: tombol "Butuh 3 hari lagi" menulis `dueDate` tanpa persetujuan.
+Perbaikan: perpanjangan menjadi usulan `extension` dengan `proposedDueDate`;
+tenggat baru ditulis setelah PM menyetujui.
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**

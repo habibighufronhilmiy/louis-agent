@@ -8,6 +8,7 @@ const NAV = [
   { href: '/', label: 'Dasbor' },
   { href: '/tasks', label: 'Tugas' },
   { href: '/approvals', label: 'Persetujuan' },
+  { href: '/people', label: 'Tim' },
   { href: '/audit', label: 'Audit' },
 ];
 

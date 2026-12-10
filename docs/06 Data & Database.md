@@ -11,6 +11,8 @@ Ada dua adapter dengan bentuk data yang sama:
 
 Keduanya mengembalikan objek dengan lima koleksi: `people`, `meetings`, `tasks`,
 `events`, `approvals`. Kode fitur tidak tahu backend mana yang aktif.
+`LOUIS_STORE=file` memaksa JSON walau kredensial Supabase ada, supaya pengujian
+lokal tidak menyentuh database produksi.
 
 ```
 {
@@ -76,7 +78,7 @@ menurunkannya dari `dueDate`.
 | --- | --- | --- |
 | `id` | string | `e_` |
 | `taskId` | string | |
-| `type` | `created`, `approved`, `nudge_proposed`, `nudged`, `escalation_proposed`, `escalated`, `blocked`, `extension_requested`, `closed`, `dropped` | |
+| `type` | `created`, `approved`, `edited`, `nudge_proposed`, `nudged`, `escalation_proposed`, `escalated`, `send_failed`, `blocked`, `extension_proposed`, `extension_requested`, `extension_approved`, `closed`, `dropped` | |
 | `actor` | string | `louis` untuk aksi agen |
 | `note` | string | Alasan singkat |
 | `at` | ISO | |
@@ -86,8 +88,9 @@ menurunkannya dari `dueDate`.
 | Field | Tipe | Catatan |
 | --- | --- | --- |
 | `id` | string | `a_` |
-| `kind` | `nudge` \| `escalate` | |
+| `kind` | `nudge` \| `escalate` \| `extension` | |
 | `taskId` | string | |
+| `proposedDueDate` | `YYYY-MM-DD` \| null | Hanya untuk `extension` |
 | `to` | string | Email tujuan |
 | `subject`, `body` | string | Bisa diedit sebelum dikirim |
 | `status` | `pending` \| `approved` \| `rejected` | |
@@ -101,10 +104,20 @@ menurunkannya dari `dueDate`.
    `nudged`.
 3. Tugas hanya bisa ditutup bila statusnya termasuk `OPEN_STATUSES` dan bukti
    minimal 3 karakter.
-4. Token tugas terikat ke satu `taskId` lewat HMAC; tidak bisa dipalsukan tanpa
-   `TOKEN_SECRET`.
+4. Token tugas terikat ke satu `taskId` lewat HMAC dan membawa peran: `m`
+   (pemilik, boleh mengubah status) atau `v` (atasan, hanya membaca). Token
+   tidak bisa dipalsukan tanpa `TOKEN_SECRET`, dan peran tidak bisa ditukar.
 5. Transisi status hanya terjadi di tiga tempat: `approveDrafts`, `runChase`
-   (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia).
+   (usulan), dan `decideApproval`/`submitTaskStatus` (aksi manusia), ditambah
+   `editTask` untuk perubahan manual oleh PM.
+6. Perpanjangan tenggat tidak langsung berlaku: pemilik mengajukan usulan
+   `extension`, dan tenggat baru hanya ditulis setelah `decideApproval`
+   menyetujuinya.
+
+Migrasi Supabase: `0001_init.sql`, `0002_remove_overdue_status.sql`,
+`0003_rename_approved_to_unassigned.sql`, lalu `0004_extension_approvals.sql`
+(menambah `extension` pada `kind`, kolom `proposed_due_date`, dan tipe kejadian
+baru).
 
 ## Skema Supabase
 

@@ -1,4 +1,4 @@
-﻿import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { runChase } from '@/features/agent/chase';
 import { addDays } from '@/lib/date';
 import { defaultSeed } from '@/lib/seed';
@@ -22,7 +22,7 @@ describe('submitTaskStatus (member token flow)', () => {
     const beforeEvents = memoryDb.events.length;
     const result = await submitTaskStatus('t_02.invalid-signature', 'done', 'https://doc.test/proof');
 
-    expect(result).toEqual({ ok: false, error: 'Tautan tidak valid' });
+    expect(result).toEqual({ ok: false, error: 'Tautan ini tidak bisa dipakai untuk mengubah tugas' });
     expect(memoryDb.events).toHaveLength(beforeEvents);
   });
 
@@ -106,12 +106,16 @@ describe('submitTaskStatus (member token flow)', () => {
     const result = await submitTaskStatus(token, 'extension', '');
 
     expect(result).toEqual({ ok: true });
-    expect(task.dueDate).toBe(addDays(originalDue, 3));
+    expect(task.dueDate).toBe(originalDue);
+
+    const approval = memoryDb.approvals.find((a) => a.taskId === 't_06' && a.kind === 'extension')!;
+    expect(approval.status).toBe('pending');
+    expect(approval.proposedDueDate).toBe(addDays(originalDue, 3));
 
     const lastEvent = memoryDb.events.at(-1)!;
     expect(lastEvent.taskId).toBe('t_06');
     expect(lastEvent.type).toBe('extension_requested');
     expect(lastEvent.actor).toBe(task.ownerName);
-    expect(lastEvent.note).toContain(task.dueDate!);
+    expect(lastEvent.note).toContain(addDays(originalDue, 3));
   });
 });

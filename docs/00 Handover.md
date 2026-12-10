@@ -102,25 +102,8 @@
   inisial satu warna. Screenshot dan poster harus diambil ulang setelah rilis.
 - 2026-12-08: status `overdue` dihapus dari tipe dan constraint
   `tasks_status_check` lewat migrasi `0002`; baris `overdue` lama dipindahkan ke
-  `assigned` (atau `approved` bila tanpa pemilik) sebelum constraint diganti.
-  Keterlambatan tetap diturunkan dari tanggal. Perhitungan hari terlambat untuk
-  email eskalasi kini memakai kalender yang sama dengan `decide`; `dueEndOfDay`
-  dihapus. Test regresi di `tests/agent/chase.test.ts`. Lint, typecheck, test,
-  dan build hijau.
-- 2026-12-08: jam kerja penjadwal dihitung di `Asia/Jakarta` lewat
-  `Intl.DateTimeFormat`, bukan `Date.getHours()` server. Perhitungan hari
-  terlambat (`lateDaysFor`) juga memakai tanggal `Asia/Jakarta`, bukan komponen
-  tanggal server. Test memakai instan UTC, termasuk dini hari WIB, agar hasilnya
-  sama di mesin lokal dan CI. Lint, typecheck, test, dan build hijau.
-- 2026-12-08: status tugas tanpa pemilik diganti dari `approved` menjadi
-  `unassigned`; migrasi `0003` memperbarui data lama dan constraint
-  `tasks_status_check`. Test gerbang 1 di `tests/meetings/unassigned.test.ts`.
-- 2026-12-08: `events.type` sekarang dibatasi `events_type_check` yang
-  mencerminkan `EVENT_TYPES`; migrasi juga menambahkan constraint ke database
-  lama secara idempoten. Test skema di `tests/db/schema.test.ts`. Lint,
-  typecheck, test, dan build hijau.
-- 2026-12-08: uji beban ringan 50 tugas / 200 kejadian dijalankan lewat
-  `tests/load/store.test.ts` (file store): save+read 8 ms, chase 2 ms, total
-  12 ms di mesin lokal. Jalur Supabase tetap memakai smoke test volume demo.
-  Lint, typecheck, test, dan build hijau.
-  Lint, typecheck, test, dan build hijau.
+  `assigned`. Lint, typecheck, test, dan build hijau.
+- 2026-12-10: alur inti ditutup. Pengingat kini membawa tautan pemilik; eskalasi
+  membawa tautan baca untuk atasan; status tugas baru berubah setelah email
+  berhasil; jam kerja memakai WIB; perpanjangan menjadi usulan yang perlu
+  disetujui. Ditambah halaman Tim, edit tugas, dan pembatalan tugas.

@@ -104,7 +104,14 @@ export default async function DashboardPage() {
                 >
                   <Initials name={task.ownerName} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">{task.title}</p>
+                    <p className="truncate text-[15px] font-medium">
+                      <a
+                        href={`/tasks/${task.id}`}
+                        className="transition-colors hover:text-brand"
+                      >
+                        {task.title}
+                      </a>
+                    </p>
                     <p className="mt-0.5 text-[13px] text-muted">
                       {task.ownerName}, {statusWord(task)}
                     </p>

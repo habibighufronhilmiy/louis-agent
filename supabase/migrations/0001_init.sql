@@ -49,8 +49,10 @@ create table if not exists events (
   at timestamptz not null default now(),
   constraint events_type_check check (
     type in (
-      'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
-      'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+      'created', 'approved', 'edited', 'nudged', 'nudge_proposed',
+      'escalation_proposed', 'escalated', 'send_failed', 'blocked',
+      'extension_proposed', 'extension_requested', 'extension_approved',
+      'closed', 'dropped'
     )
   )
 );
@@ -65,8 +67,10 @@ begin
   ) then
     alter table events add constraint events_type_check check (
       type in (
-        'created', 'approved', 'nudged', 'nudge_proposed', 'escalation_proposed',
-        'escalated', 'blocked', 'extension_requested', 'closed', 'dropped'
+        'created', 'approved', 'edited', 'nudged', 'nudge_proposed',
+        'escalation_proposed', 'escalated', 'send_failed', 'blocked',
+        'extension_proposed', 'extension_requested', 'extension_approved',
+        'closed', 'dropped'
       )
     );
   end if;

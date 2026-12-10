@@ -6,16 +6,20 @@ import type { Db } from './types';
 /**
  * Satu-satunya pintu penyimpanan. Fitur tidak boleh tahu backend apa yang
  * dipakai: Supabase bila env tersedia, berkas JSON bila tidak.
+ *
+ * `LOUIS_STORE=file` memaksa JSON walau kredensial Supabase ada, supaya
+ * pengujian lokal tidak menyentuh database produksi.
  */
-const store: Store =
-  process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
-    ? createSupabaseStore()
-    : createFileStore();
+const useSupabase =
+  process.env.LOUIS_STORE !== 'file' &&
+  Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
+const store: Store = useSupabase ? createSupabaseStore() : createFileStore();
 
 let queue: Promise<unknown> = Promise.resolve();
 
 export function usingSupabase(): boolean {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return useSupabase;
 }
 
 export async function getDb(): Promise<Db> {
