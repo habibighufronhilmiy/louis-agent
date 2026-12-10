@@ -22,7 +22,9 @@ membulat per baris.
 
 - Lebar maksimum konten 1024 px (`max-w-5xl`), padding horizontal 24 px.
 - Header: wordmark "Louis" + tagline pendek, empat tautan navigasi, satu tombol
-  utama "Rapat baru". Di bawah 640 px, navigasi pindah ke baris kedua.
+  utama "Rapat baru". Di bawah 640 px, navigasi pindah ke bar bawah dengan lima
+  ikon (Dasbor, Tugas, Setujui, Tim, Audit); halaman anggota `/t/*` tidak
+  menampilkan bar itu karena bukan area pengelola.
 - Halaman dibagi menjadi: judul berisi kabar, satu baris alur, lalu bagian yang
   dipisah garis rambut.
 - Bagian tidak dibungkus kartu. Pemisah antarbagian adalah garis 1 px.

@@ -50,11 +50,15 @@ export default async function PeoplePage({
             {db.people.map((person) => (
               <li
                 key={person.id}
-                className="flex flex-wrap items-baseline gap-x-3 border-t border-line/70 py-3"
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-line/70 py-3"
               >
-                <span className="min-w-0 flex-1 text-[15px] font-medium">{person.name}</span>
-                <span className="font-mono text-[12px] text-muted">{person.email}</span>
-                <span className="w-40 text-right text-[13px] text-muted">
+                <span className="w-full min-w-0 text-[15px] font-medium sm:w-auto sm:flex-1">
+                  {person.name}
+                </span>
+                <span className="w-full font-mono text-[12px] text-muted sm:w-auto">
+                  {person.email}
+                </span>
+                <span className="w-full text-[13px] text-muted sm:w-40 sm:text-right">
                   {person.managerId
                     ? `atasan: ${byId.get(person.managerId)?.name ?? '-'}`
                     : 'tanpa atasan'}
