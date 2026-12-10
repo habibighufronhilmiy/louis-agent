@@ -97,7 +97,9 @@ sukses umum:
 | --- | --- |
 | Email terkirim | Garis kiri brand: keputusan tersimpan dan email terkirim |
 | Email belum dikonfigurasi | Garis kiri abu: tersimpan, tetapi hanya tercatat di audit |
-| Pengiriman gagal | Kotak `flagsoft` bergaris `danger`: sebutkan alasannya, jangan klaim terkirim |
+| Pengiriman gagal | Kotak `flagsoft` bergaris `danger`: status tidak berubah, usulan tetap menunggu |
+| Isian dikosongkan | Kotak `flagsoft` bergaris `danger`: sebutkan kolomnya, tidak ada yang dikirim |
+| Perpanjangan disetujui | Garis kiri brand: tenggat diperbarui |
 | Usulan sudah diproses | Garis kiri abu: tidak ada yang dikirim ulang |
 | Ditolak | Garis kiri brand: tidak ada email yang dikirim |
 

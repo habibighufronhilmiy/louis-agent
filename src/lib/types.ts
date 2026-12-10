@@ -50,12 +50,16 @@ export type Meeting = {
 export const EVENT_TYPES = [
   'created',
   'approved',
+  'edited',
   'nudged',
   'nudge_proposed',
   'escalation_proposed',
   'escalated',
+  'send_failed',
   'blocked',
+  'extension_proposed',
   'extension_requested',
+  'extension_approved',
   'closed',
   'dropped',
 ] as const;
@@ -73,8 +77,10 @@ export type TaskEvent = {
 
 export type Approval = {
   id: string;
-  kind: 'nudge' | 'escalate';
+  kind: 'nudge' | 'escalate' | 'extension';
   taskId: string;
+  /** Tenggat yang diminta untuk perpanjangan. Null untuk nudge/eskalasi. */
+  proposedDueDate: string | null;
   to: string;
   subject: string;
   body: string;

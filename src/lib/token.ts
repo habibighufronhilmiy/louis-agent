@@ -3,6 +3,13 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 const DEV_SECRET = 'dev-only-secret';
 const PLACEHOLDER_SECRETS = new Set([DEV_SECRET, 'ganti-di-produksi']);
 
+export type TokenRole = 'member' | 'view';
+
+export type TaskToken = { taskId: string; role: TokenRole };
+
+const ROLE_CODE: Record<TokenRole, string> = { member: 'm', view: 'v' };
+const CODE_ROLE: Record<string, TokenRole> = { m: 'member', v: 'view' };
+
 /**
  * Tautan bertoken hanya aman dengan secret sungguhan di produksi. Tolak nilai
  * kosong atau placeholder di awal, jangan diam-diam menandatangani dengan
@@ -21,21 +28,30 @@ export function resolveTokenSecret(
 
 const secret = () => resolveTokenSecret(process.env.TOKEN_SECRET, process.env.NODE_ENV);
 
-function sign(taskId: string): string {
-  return createHmac('sha256', secret()).update(taskId).digest('base64url').slice(0, 32);
+function sign(payload: string): string {
+  return createHmac('sha256', secret()).update(payload).digest('base64url').slice(0, 32);
 }
 
-/** Tautan bertoken menggantikan parsing balasan email. Satu tugas, satu token. */
-export function signTaskToken(taskId: string): string {
-  return `${taskId}.${sign(taskId)}`;
+/**
+ * Satu tugas punya dua tautan: `member` untuk pemilik (bisa mengubah status)
+ * dan `view` untuk atasan (hanya membaca). Tidak ada tautan yang bisa dipakai
+ * menutup tugas atas nama orang lain.
+ */
+export function signTaskToken(taskId: string, role: TokenRole = 'member'): string {
+  const code = ROLE_CODE[role];
+  const payload = `${code}.${taskId}`;
+  return `${payload}.${sign(payload)}`;
 }
 
-export function verifyTaskToken(token: string): string | null {
-  const dot = token.lastIndexOf('.');
-  if (dot <= 0) return null;
-  const taskId = token.slice(0, dot);
-  const given = Buffer.from(token.slice(dot + 1));
-  const expected = Buffer.from(sign(taskId));
+export function verifyTaskToken(token: string): TaskToken | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [code, taskId, signature] = parts;
+  const role = CODE_ROLE[code];
+  if (!role) return null;
+
+  const given = Buffer.from(signature);
+  const expected = Buffer.from(sign(`${code}.${taskId}`));
   if (given.length !== expected.length) return null;
-  return timingSafeEqual(given, expected) ? taskId : null;
+  return timingSafeEqual(given, expected) ? { taskId, role } : null;
 }

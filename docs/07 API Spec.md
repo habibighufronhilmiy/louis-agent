@@ -70,14 +70,35 @@ Efek: memanggil `runChase`, membuat usulan `pending`, mencatat kejadian.
 
 ### `submitTaskStatusAction(formData)`
 
-Masukan: `token`, `action` (`done`/`blocked`/`extension`), `evidence`.
+Masukan: `token` (harus bertanda peran `m`), `action`
+(`done`/`blocked`/`extension`), `evidence`.
 
-Efek: memverifikasi token, lalu:
+Efek:
 - `done` — status `done`, `evidence` wajib ≥ 3 karakter.
 - `blocked` — status `blocked`, memicu usul eskalasi pada penjadwalan berikutnya.
-- `extension` — tenggat +3 hari, kejadian dicatat.
+- `extension` — membuat baris `approvals` bertipe `extension` berisi
+  `proposedDueDate` (+3 hari). **Tenggat belum berubah** sampai usulan itu
+  disetujui. Permintaan ganda yang masih pending ditolak.
 
-Kegagalan: `redirect('/t/<token>?err=<pesan>')`.
+Kegagalan: `redirect('/t/<token>?err=<pesan>')`. Tautan peran `v` (atasan)
+ditolak.
+
+### `updateTaskAction(formData)`
+
+Masukan: `taskId`, `title`, `ownerId`, `dueDate`, `intent` (`cancel` untuk
+membatalkan).
+
+Efek: `editTask` mengubah judul, pemilik, tenggat, atau membatalkan tugas.
+Tugas yang masih `approved` (tanpa pemilik) menjadi `assigned` begitu pemilik
+diisi. Tugas yang sudah dieskalasi kembali ke `assigned` bila pemilik atau
+tenggat berubah.
+
+### `createPersonAction(formData)`
+
+Masukan: `name`, `email`, `managerId`.
+
+Efek: menambah anggota. Email divalidasi dan tidak boleh ganda; atasan harus
+orang yang sudah terdaftar.
 
 ## Route
 
@@ -139,7 +160,9 @@ sekarang.
 | `?done=1` di `/approvals` | Keputusan tersimpan (format lama, tetap didukung) |
 | `?sent=1` di `/approvals` | Keputusan tersimpan dan email terkirim |
 | `?queued=1` di `/approvals` | Keputusan tersimpan, email belum dikonfigurasi |
-| `?failed=1&reason=<pesan>` di `/approvals` | Keputusan tersimpan tetapi pengiriman gagal |
+| `?failed=1&reason=<pesan>` di `/approvals` | Pengiriman gagal: status tugas **tidak** berubah, usulan tetap menunggu |
+| `?updated=1` di `/approvals` | Perpanjangan disetujui, tenggat diperbarui |
+| `?invalid=1&reason=<pesan>` di `/approvals` | Subjek atau isi pesan dikosongkan, tidak ada yang dikirim |
 | `?rejected=1` di `/approvals` | Usulan ditolak |
 | `?stale=1` di `/approvals` | Usulan sudah diproses sebelumnya |
 | `?chase=N` di `/approvals` | Penjadwal dijalankan, N usulan baru |

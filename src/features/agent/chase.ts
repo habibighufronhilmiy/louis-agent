@@ -1,6 +1,6 @@
 import { newId, nowIso } from '@/lib/ids';
 import type { Approval, Db, Task } from '@/lib/types';
-import { escalationEmail } from './messages';
+import { escalationEmail, nudgeEmail } from './messages';
 import { decide, lateDaysFor, withinWorkHours, POLICY, type Policy } from './policy';
 
 export type ChaseSummary = {
@@ -52,13 +52,17 @@ export function runChase(
 
     const person = db.people.find((p) => p.id === task.ownerId);
     let to = person?.email ?? '';
-    let subject = `Pengingat: ${task.title}`;
-    let body = `Tugas "${task.title}" menunggu tindak lanjut dari ${task.ownerName}.`;
+    let subject = '';
+    let body = '';
 
     if (decision.kind === 'escalate') {
       const manager = db.people.find((p) => p.id === person?.managerId);
       to = manager?.email ?? person?.email ?? '';
       const mail = escalationEmail(task, lateDays(task, now));
+      subject = mail.subject;
+      body = mail.body;
+    } else {
+      const mail = nudgeEmail(task);
       subject = mail.subject;
       body = mail.body;
     }
@@ -72,6 +76,7 @@ export function runChase(
       id: newId('a'),
       kind: decision.kind,
       taskId: task.id,
+      proposedDueDate: null,
       to,
       subject,
       body,

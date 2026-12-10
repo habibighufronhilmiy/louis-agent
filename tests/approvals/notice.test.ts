@@ -46,4 +46,17 @@ describe('banner hasil gerbang 2', () => {
     const notice = approvalNotice({ done: '1' });
     expect(notice?.message).toBe('Keputusan tersimpan.');
   });
+
+  it('perpanjangan diumumkan sebagai tenggat yang diperbarui', () => {
+    const notice = approvalNotice({ updated: '1' });
+    expect(notice?.tone).toBe('ok');
+    expect(notice?.message).toContain('Tenggat tugas diperbarui');
+  });
+
+  it('isian kosong tidak diklaim terkirim', () => {
+    const notice = approvalNotice({ invalid: '1', reason: 'Subjek tidak boleh kosong' });
+    expect(notice?.tone).toBe('error');
+    expect(notice?.message).toContain('Subjek tidak boleh kosong');
+    expect(notice?.message).toContain('Tidak ada yang dikirim');
+  });
 });
