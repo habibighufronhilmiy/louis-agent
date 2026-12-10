@@ -86,7 +86,7 @@ export default async function DashboardPage() {
           title="Perlu perhatian"
           hint="urut dari tenggat terdekat"
           action={
-            <Link href="/tasks" className="text-[13px] font-medium text-brand hover:underline">
+            <Link href="/tasks" className="hidden text-[13px] font-medium text-brand hover:underline sm:inline">
               Semua tugas
             </Link>
           }
@@ -104,7 +104,7 @@ export default async function DashboardPage() {
                 >
                   <Initials name={task.ownerName} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">
+                    <p className="line-clamp-2 text-[15px] font-medium sm:truncate">
                       <a
                         href={`/tasks/${task.id}`}
                         className="transition-colors hover:text-brand"
