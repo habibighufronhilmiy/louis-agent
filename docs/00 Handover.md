@@ -107,3 +107,7 @@
   membawa tautan baca untuk atasan; status tugas baru berubah setelah email
   berhasil; jam kerja memakai WIB; perpanjangan menjadi usulan yang perlu
   disetujui. Ditambah halaman Tim, edit tugas, dan pembatalan tugas.
+- 2026-12-10: migrasi `0002`-`0004` dijalankan di Supabase, lalu dirilis ke
+  produksi. Alur perpanjangan diuji nyata di produksi: usulan dibuat, disetujui,
+  tenggat `t_03` berubah ke `2026-12-11`, kejadian `extension_approved` tercatat,
+  dan tautan atasan terbukti hanya baca. Screenshot diambil ulang dari produksi.
