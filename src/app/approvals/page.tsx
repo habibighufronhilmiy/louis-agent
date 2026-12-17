@@ -56,6 +56,15 @@ export default async function ApprovalsPage({
         Persetujuan
       </PageTitle>
 
+      {params.err ? (
+        <p
+          role="alert"
+          className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
+        >
+          {params.err}
+        </p>
+      ) : null}
+
       {notice ? (
         <p
           role="status"
