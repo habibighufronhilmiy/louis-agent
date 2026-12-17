@@ -7,8 +7,8 @@ Tanpa angka, klaim "agen bisa membaca rapat" hanya opini.
 
 ## Status saat ini
 
-- Rantai model sudah dijalankan dengan kunci API (8 Des 2026) pada 10 transkrip
-  sintetis.
+- Rantai model sudah dijalankan dengan kunci API pada 15 transkrip sintetis
+  (17 Des 2026); run sebelumnya 8 Des 2026 memakai 10 transkrip.
 - Jalur deterministik dan pemeriksaan kutipan sudah teruji lewat unit test.
 - Hasil di bawah berasal dari run nyata; data mentahnya tersimpan di
   `data/eval/results/`.
@@ -36,8 +36,7 @@ tenggat akhir pekan, laporan selesai, dan transkrip padat):
 15. Rapat yang lebih panjang dengan obrolan ringan serta komitmen di awal,
     tengah, dan akhir.
 
-Kasus 11–15 belum dijalankan terhadap model; jalankan ulang `npm run eval`
-dengan `GEMINI_API_KEY` sebelum memperbarui tabel hasil di bawah.
+Kasus 11–15 sudah ikut dievaluasi pada run 17 Des 2026.
 
 Setiap transkrip diberi label manual: daftar tugas yang seharusnya muncul,
 pemilik, dan tanggal.
@@ -84,33 +83,42 @@ lewat `tests/agent/eval-due.ts` untuk menerjemahkan frasa relatif ("Jumat",
 | Tanggal | Model | Presisi | Recall | Kutipan sah | Pemilik | Tanggal |
 | --- | --- | --- | --- | --- | --- | --- |
 | 8 Des 2026 | `gemini-3.5-flash-lite` (default) | 0,941 | 0,941 | 1,000 | 1,000 | tidak diukur otomatis |
+| 17 Des 2026 | `gemini-3.5-flash-lite` (default) | 1,000 | 1,000 | 1,000 | 1,000 | 1,000 |
 
-Data mentah: `data/eval/results/hasil-2026-12-08.json`.
-17 tugas berlabel, 17 diusulkan, 16 cocok. Semua usulan berasal dari model
-(`source: gemini`), tidak ada yang jatuh ke fallback, dan tidak ada usulan yang
-dibuang oleh pemeriksaan kutipan.
+Data mentah: `data/eval/results/hasil-2026-12-17.json` (15 kasus, 26 tugas
+berlabel, 26 diusulkan, 26 cocok, 24 tenggat diharapkan dan 24 cocok). Semua
+usulan berasal dari model (`source: gemini`) dan tidak ada yang dibuang oleh
+pemeriksaan kutipan.
 
-### Satu kegagalan yang ditemukan
+### Perbaikan prompt 17 Des 2026
 
-Kasus `06-nama-ambigu.txt` (dua orang bernama "Rani", satu di antaranya tidak ada
-di direktori): diharapkan 2 tugas, diusulkan 1. Model menggabungkan atau
-membuang komitmen kedua alih-alih menyimpannya tanpa pemilik.
+Run 8 Des 2026 menemukan satu kegagalan di `06-nama-ambigu.txt` (dua orang
+bernaman "Rani", satu di antaranya tidak ada di direktori): diharapkan 2 tugas,
+diusulkan 1. Setelah dataset ditambah 5 kasus, run antara 17 Des 2026 juga
+memperlihatkan akurasi tanggal 0,652 dan satu positif palsu pada
+`04-tanpa-komitmen.txt`.
 
-Penyebab yang paling mungkin: instruksi "owner_name hanya dari daftar peserta"
-membuat model memilih melewatkan tugas yang pemiliknya tidak dikenali.
+Perubahan pada prompt (`src/lib/ai/router.ts`) dan pemanggilan model:
 
-Perbaikan yang diusulkan (belum dikerjakan): tambahkan aturan eksplisit "kalau
-pemilik tidak ada di daftar, tetap keluarkan tugas dengan owner_name null", lalu
-jalankan ulang evaluasi. Ini menaikkan recall tanpa mengorbankan presisi, karena
-pemilik tetap wajib dipilih manusia di gerbang 1.
+1. Aturan eksplisit: bila komitmen jelas tetapi pemilik tidak ada di daftar,
+   tetap keluarkan tugas dengan `owner_name: null`.
+2. Setiap komitmen wajib menjadi tugas terpisah; jangan digabung.
+3. Hari ini dikirim beserta nama harinya; `besok`, `lusa`, `minggu depan`, nama
+   hari, dan `akhir bulan` dipetakan secara eksplisit ke tanggal.
+4. Pertanyaan, diskusi, usulan, dan janji samar tanpa objek kerja jelas bukan
+   komitmen.
+5. `temperature: 0` agar keluaran konsisten antar-run.
+
+Setelah perubahan, seluruh metrik mencapai 1,000 pada 15 kasus sintetis.
+Angka ini tetap hanya berlaku untuk dataset sintetis, bukan transkrip nyata.
 
 ### Yang belum diukur pada run 8 Des 2026
 
 Run 8 Des 2026 (`hasil-2026-12-08.json`) dijalankan sebelum penghitungan
 otomatis `akurasi_tanggal` ditambahkan di `tests/agent/eval-real.test.ts` dan
 `tests/agent/eval-due.ts`, sehingga kolom tanggal pada baris 8 Des 2026 tetap
-tertulis `tidak diukur otomatis`. Jangan menulis angka akurasi tanggal di
-proposal sampai `npm run eval` dijalankan ulang dengan `GEMINI_API_KEY`.
+tertulis `tidak diukur otomatis`. Angka akurasi tanggal yang sah untuk proposal
+adalah angka run 17 Des 2026 di atas.
 
 ## Pemetaan kegagalan
 

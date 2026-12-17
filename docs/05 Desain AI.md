@@ -45,7 +45,9 @@ Prompt lengkap ada di `src/lib/ai/router.ts`. Aturannya:
 2. `quote` harus potongan persis dari transkrip, tanpa mengubah kata.
 3. `due_date` hanya diisi bila transkrip menyebut waktu; hari ini diberikan
    eksplisit supaya model tidak menebak tahun.
-4. `owner_name` hanya boleh dari daftar peserta yang dikirim.
+4. `owner_name` hanya boleh dari daftar peserta yang dikirim. Bila komitmennya
+   jelas tetapi pemiliknya tidak ada di daftar, tugas tetap dikeluarkan dengan
+   `owner_name: null` agar manusia memilih pemilik di gerbang 1.
 5. Jangan mengarang tugas; kalau tidak ada komitmen, kembalikan array kosong.
 6. Maksimal 12 tugas.
 7. Jawab hanya JSON, tanpa penjelasan.

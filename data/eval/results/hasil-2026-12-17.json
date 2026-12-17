@@ -1,0 +1,167 @@
+{
+  "tanggal": "2026-12-17T11:26:46.282Z",
+  "tanggal_acuan": "2026-12-17",
+  "model": "gemini-3.5-flash-lite (default)",
+  "kasus": 15,
+  "presisi": 1,
+  "recall": 1,
+  "akurasi_pemilik": 1,
+  "akurasi_tanggal": 1,
+  "kutipan_sah": 1,
+  "tugas_diharapkan": 26,
+  "tugas_diusulkan": 26,
+  "tenggat_diharapkan": 24,
+  "tenggat_cocok": 24,
+  "per_kasus": [
+    {
+      "file": "01-komitmen-jelas.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "02-tanpa-pemilik.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "03-tenggat-relatif.txt",
+      "expected": 3,
+      "actual": 3,
+      "matched": 3,
+      "due_expected": 3,
+      "due_matched": 3,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "04-tanpa-komitmen.txt",
+      "expected": 0,
+      "actual": 0,
+      "matched": 0,
+      "due_expected": 0,
+      "due_matched": 0,
+      "source": "fallback",
+      "rejected": 0
+    },
+    {
+      "file": "05-komitmen-ganda.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "06-nama-ambigu.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "07-tenggat-lampau.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "08-campur-bahasa.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "09-pertanyaan-mirip-komitmen.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "10-berulang.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "11-penolakan-komitmen.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "12-alih-pemilik.txt",
+      "expected": 1,
+      "actual": 1,
+      "matched": 1,
+      "due_expected": 1,
+      "due_matched": 1,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "13-tenggat-akhir-pekan.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "14-tugas-bersyarat.txt",
+      "expected": 2,
+      "actual": 2,
+      "matched": 2,
+      "due_expected": 2,
+      "due_matched": 2,
+      "source": "gemini",
+      "rejected": 0
+    },
+    {
+      "file": "15-transkrip-padat.txt",
+      "expected": 3,
+      "actual": 3,
+      "matched": 3,
+      "due_expected": 3,
+      "due_matched": 3,
+      "source": "gemini",
+      "rejected": 0
+    }
+  ]
+}
