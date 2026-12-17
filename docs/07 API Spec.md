@@ -45,7 +45,7 @@ saat itu; menyimpan sebagian dilarang supaya suntingan tidak hilang.
 
 Masukan: `approvalId`, `decision` (`approve`/`reject`), `subject`, `body`.
 
-Efek: status persetujuan diperbarui. Bila disetujui: email dikirim (bila Resend
+Efek: status persetujuan diperbarui. Bila disetujui: email dikirim (bila Brevo
 aktif), tugas berubah menjadi `nudged` (dengan `reminderCount + 1`) atau
 `escalated`, kejadian audit dicatat.
 
