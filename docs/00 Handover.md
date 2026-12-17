@@ -111,3 +111,7 @@
   produksi. Alur perpanjangan diuji nyata di produksi: usulan dibuat, disetujui,
   tenggat `t_03` berubah ke `2026-12-11`, kejadian `extension_approved` tercatat,
   dan tautan atasan terbukti hanya baca. Screenshot diambil ulang dari produksi.
+- 2026-12-17: fondasi Supabase Auth ditambahkan (`0005_people_role.sql`,
+  `@supabase/ssr`, `src/proxy.ts`, `/auth/callback`, `requirePm()` di aksi
+  tulis, `scripts/setup-auth.mjs`); mode demo terbuka tetap aktif bila
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong.

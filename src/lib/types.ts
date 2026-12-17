@@ -1,8 +1,12 @@
+export type PersonRole = 'pm' | 'member';
+
 export type Person = {
   id: string;
   name: string;
   email: string;
   managerId: string | null;
+  role: PersonRole;
+  active: boolean;
 };
 
 export type TaskStatus =

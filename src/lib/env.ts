@@ -6,4 +6,6 @@ export const env = {
   resendFrom: process.env.RESEND_FROM || 'Louis <louis@example.com>',
   cronSecret: process.env.CRON_SECRET || '',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  supabasePublicUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
 };
