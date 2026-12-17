@@ -16,6 +16,7 @@ import { editTask } from '@/features/tasks/edit';
 import { createPerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
+import { requirePm } from '@/lib/session';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -27,6 +28,7 @@ function revalidateAll(): void {
 }
 
 export async function createMeetingAction(formData: FormData): Promise<void> {
+  await requirePm();
   const title = text(formData, 'title').trim();
   const transcript = text(formData, 'transcript').trim();
   if (!title || transcript.length < 40) {
@@ -42,6 +44,7 @@ export async function createMeetingAction(formData: FormData): Promise<void> {
 }
 
 export async function extractMeetingAction(formData: FormData): Promise<void> {
+  await requirePm();
   const meetingId = text(formData, 'meetingId');
   await extractMeeting(meetingId);
   revalidateAll();
@@ -50,6 +53,7 @@ export async function extractMeetingAction(formData: FormData): Promise<void> {
 }
 
 export async function approveDraftsAction(formData: FormData): Promise<void> {
+  await requirePm();
   const meetingId = text(formData, 'meetingId');
   const db = await getDb();
   const drafts = db.tasks.filter((t) => t.meetingId === meetingId && t.status === 'draft');
@@ -73,6 +77,7 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 }
 
 export async function decideApprovalAction(formData: FormData): Promise<void> {
+  await requirePm();
   const hasSubject = formData.has('subject');
   const hasBody = formData.has('body');
   const result = await decideApproval(
@@ -90,6 +95,7 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
 }
 
 export async function runChaseAction(formData: FormData): Promise<void> {
+  await requirePm();
   const force = formData.get('force') === 'on';
   const policy = force ? { ...POLICY, workStartHour: 0, workEndHour: 24 } : POLICY;
   const summary = await mutate((db) => runChase(db, { policy }));
@@ -109,6 +115,7 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
 }
 
 export async function updateTaskAction(formData: FormData): Promise<void> {
+  await requirePm();
   const taskId = text(formData, 'taskId');
   const result = await editTask(taskId, {
     title: text(formData, 'title'),
@@ -125,6 +132,7 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 }
 
 export async function createPersonAction(formData: FormData): Promise<void> {
+  await requirePm();
   const result = await createPerson({
     name: text(formData, 'name'),
     email: text(formData, 'email'),

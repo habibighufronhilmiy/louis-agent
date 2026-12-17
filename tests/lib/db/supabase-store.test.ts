@@ -36,7 +36,7 @@ function approvalRow(a: Approval): Record<string, unknown> {
 
 function makeDb(approvals: Approval[]): Db {
   return {
-    people: [{ id: 'p1', name: 'Rani', email: 'rani@test', managerId: null }],
+    people: [{ id: 'p1', name: 'Rani', email: 'rani@test', managerId: null, role: 'member', active: true }],
     meetings: [],
     tasks: [],
     events: [],
