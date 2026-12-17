@@ -12,9 +12,7 @@ import {
   btnSecondary,
   inputCls,
 } from '@/components/ui';
-import { activePeople } from '@/features/people/service';
 import { dueInfo, statusWord } from '@/features/tasks/view';
-import { canWrite, getViewer } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
 
@@ -29,12 +27,9 @@ export default async function TaskDetailPage({
 }) {
   const { id } = await params;
   const { saved, err } = await searchParams;
-  const viewer = await getViewer();
-  const writable = canWrite(viewer);
   const db = await getDb();
   const task = db.tasks.find((t) => t.id === id);
   if (!task) notFound();
-  const selectable = activePeople(db.people);
 
   const due = dueInfo(task);
   const events = db.events
@@ -67,10 +62,10 @@ export default async function TaskDetailPage({
         </p>
       ) : null}
 
-      {saved && writable ? (
+      {saved ? (
         <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">Perubahan tersimpan.</p>
       ) : null}
-      {err && writable ? (
+      {err ? (
         <p
           role="alert"
           className="mt-5 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
@@ -79,17 +74,6 @@ export default async function TaskDetailPage({
         </p>
       ) : null}
 
-      {!writable ? (
-        <p className="mt-5 border-l-2 border-line bg-surface px-4 py-3 text-sm text-muted">
-          Mengubah tugas hanya untuk PM.{' '}
-          <Link href={`/login?next=/tasks/${task.id}`} className="font-medium text-brand hover:underline">
-            Masuk sebagai PM
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      {writable ? (
       <Section className="mt-8">
         <SectionHead
           title="Ubah tugas"
@@ -118,7 +102,7 @@ export default async function TaskDetailPage({
                 className={`${inputCls} w-full`}
               >
                 <option value="">Belum ditentukan</option>
-                {selectable.map((person) => (
+                {db.people.map((person) => (
                   <option key={person.id} value={person.id}>
                     {person.name}
                   </option>
@@ -157,7 +141,6 @@ export default async function TaskDetailPage({
           </div>
         </form>
       </Section>
-      ) : null}
 
       <Section className="mt-10">
         <SectionHead title="Riwayat" />

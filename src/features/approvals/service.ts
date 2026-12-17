@@ -26,8 +26,7 @@ export type DecisionResult = { outcome: DecisionOutcome; reason: string };
 export async function decideApproval(
   approvalId: string,
   decision: 'approve' | 'reject',
-  edits?: { subject?: string; body?: string },
-  actor: string = currentUser.name
+  edits?: { subject?: string; body?: string }
 ): Promise<DecisionResult> {
   const snapshot = await getDb();
   const found = snapshot.approvals.find((a) => a.id === approvalId);
@@ -59,7 +58,7 @@ export async function decideApproval(
         id: newId('e'),
         taskId: approval.taskId,
         type: 'dropped',
-        actor,
+        actor: currentUser.name,
         note: `${label(approval.kind)} ditolak`,
         at: nowIso(),
       });
@@ -73,7 +72,7 @@ export async function decideApproval(
   if (!isExtension) {
     const sent = await sendMail({ to: found.to, subject, body });
     mail = sent;
-    if (!sent.delivered && env.brevoKey) {
+    if (!sent.delivered && env.resendKey) {
       await mutate((draft) => {
         draft.events.push({
           id: newId('e'),
@@ -106,7 +105,7 @@ export async function decideApproval(
         id: newId('e'),
         taskId: task.id,
         type: 'extension_approved',
-        actor,
+        actor: currentUser.name,
         note: `Perpanjangan disetujui sampai ${task.dueDate ?? 'tanpa tenggat'}`,
         at: nowIso(),
       });
@@ -118,7 +117,7 @@ export async function decideApproval(
         id: newId('e'),
         taskId: task.id,
         type: 'nudged',
-        actor,
+        actor: currentUser.name,
         note: `Pengingat disetujui untuk ${approval.to}`,
         at: nowIso(),
       });
@@ -129,7 +128,7 @@ export async function decideApproval(
         id: newId('e'),
         taskId: task.id,
         type: 'escalated',
-        actor,
+        actor: currentUser.name,
         note: `Eskalasi disetujui untuk ${approval.to}`,
         at: nowIso(),
       });

@@ -29,7 +29,7 @@ Status per 8 Desember 2026.
 - [x] Gate 1: ubah judul/pemilik/tenggat, buang, setujui
 - [x] Tugas tanpa pemilik tidak ditagih
 - [x] Gate 2: draft pesan bisa diedit, disetujui, atau ditolak
-- [x] Pengiriman email lewat Brevo bila tersedia
+- [x] Pengiriman email lewat Resend bila tersedia
 - [x] Audit per kejadian, termasuk aktor `louis`
 
 ## Fase 4 — penjadwal (selesai)
@@ -61,14 +61,12 @@ Status per 8 Desember 2026.
   jalur file store, save/read + `runChase`; adapter Supabase sudah diuji pada
   volume demo)
 
-## Fase 7 — identitas (sebagian)
+## Fase 7 — identitas (belum)
 
-- [x] Login Google + email/password lewat Supabase Auth (opsional lewat env)
-- [x] Peran: PM dan anggota (kolom `role` + `active` di `people`)
-- [x] Aksi tulis dijaga `requirePm`; kronologi audit memakai nama PM yang login
-- [x] Undang anggota lewat email (Brevo) dan halaman `/tasks/mine`
-- [ ] Otorisasi per rapat/workspace (saat ini satu workspace)
-- [ ] Hapus `src/lib/session.ts` untuk nama aktor (masih dipakai sebagai fallback mode demo)
+- [ ] Login PM (magic link atau OAuth)
+- [ ] Peran: PM, anggota, admin
+- [ ] Otorisasi per rapat
+- [ ] Hapus ketergantungan pada `src/lib/session.ts`
 
 ## Fase 8 — rilis dan materi (sebagian)
 

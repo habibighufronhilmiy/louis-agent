@@ -10,10 +10,8 @@ import {
   btnSecondary,
   cx,
 } from '@/components/ui';
-import Link from 'next/link';
 import { approvalNotice } from '@/features/approvals/notice';
 import { isLowConfidence } from '@/features/meetings/gate1';
-import { canWrite, getViewer } from '@/lib/auth';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
 import { fmtDate, fmtDateTime } from '@/lib/format';
@@ -34,12 +32,9 @@ export default async function ApprovalsPage({
     invalid?: string;
     done?: string;
     chase?: string;
-    err?: string;
   }>;
 }) {
   const params = await searchParams;
-  const viewer = await getViewer();
-  const writable = canWrite(viewer);
   const db = await getDb();
   const pending = db.approvals.filter((a) => a.status === 'pending');
   const decided = db.approvals
@@ -55,15 +50,6 @@ export default async function ApprovalsPage({
       <PageTitle meta="Louis menyusun usulan, kamu yang memutuskan. Tidak ada pesan keluar tanpa persetujuan.">
         Persetujuan
       </PageTitle>
-
-      {params.err ? (
-        <p
-          role="alert"
-          className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
-        >
-          {params.err}
-        </p>
-      ) : null}
 
       {notice ? (
         <p
@@ -87,26 +73,7 @@ export default async function ApprovalsPage({
         </p>
       ) : null}
 
-      {params.err ? (
-        <p
-          role="alert"
-          className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
-        >
-          {params.err}
-        </p>
-      ) : null}
-
-      {viewer.authEnabled && !writable ? (
-        <p className="mt-6 border-l-2 border-line bg-surface px-4 py-3 text-sm text-muted">
-          Menyetujui dan menjalankan penjadwal hanya untuk PM.{' '}
-          <Link href="/login?next=/approvals" className="font-medium text-brand hover:underline">
-            Masuk sebagai PM
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      {!env.brevoKey ? (
+      {!env.resendKey ? (
         <p className="mt-6 text-[13px] text-muted">
           Mode demo: email belum dikonfigurasi. Persetujuan tetap tercatat di audit dan inbox, jadi
           alur bisa dinilai tanpa kunci layanan email.
@@ -117,19 +84,17 @@ export default async function ApprovalsPage({
         <SectionHead
           title={`${pending.length} menunggu keputusan`}
           action={
-            writable ? (
-              <form action={runChaseAction} className="flex items-center gap-3">
-                <label className="flex items-center gap-1.5 text-[13px] text-muted">
-                  <input type="checkbox" name="force" value="on" className="size-3.5" />
-                  Abaikan jam kerja
-                </label>
-                <SubmitButton
-                  label="Jalankan penjadwal"
-                  pendingLabel="Memeriksa..."
-                  className={btnSecondary}
-                />
-              </form>
-            ) : undefined
+            <form action={runChaseAction} className="flex items-center gap-3">
+              <label className="flex items-center gap-1.5 text-[13px] text-muted">
+                <input type="checkbox" name="force" value="on" className="size-3.5" />
+                Abaikan jam kerja
+              </label>
+              <SubmitButton
+                label="Jalankan penjadwal"
+                pendingLabel="Memeriksa..."
+                className={btnSecondary}
+              />
+            </form>
           }
         />
 
@@ -177,8 +142,7 @@ export default async function ApprovalsPage({
                     </div>
                   ) : null}
 
-                  {writable ? (
-                    extension ? (
+                  {extension ? (
                     <form
                       action={decideApprovalAction}
                       className="max-w-[720px] rounded-md border border-line bg-surface"
@@ -251,21 +215,6 @@ export default async function ApprovalsPage({
                         />
                       </div>
                     </form>
-                    )
-                  ) : (
-                    <div className="max-w-[720px] rounded-md border border-line bg-surface px-4 py-3 text-[13px]">
-                      <p className="font-mono text-[12px] text-muted">
-                        {extension
-                          ? `Usulan tenggat ${approval.proposedDueDate ?? '-'}`
-                          : `Kepada ${approval.to}`}
-                      </p>
-                      <p className="mt-1 font-medium">{approval.subject}</p>
-                      {!extension ? (
-                        <p className="mt-2 whitespace-pre-wrap font-mono text-[12px] leading-[1.7] text-muted">
-                          {approval.body}
-                        </p>
-                      ) : null}
-                    </div>
                   )}
                 </li>
               );

@@ -10,7 +10,7 @@ const sendMailMock = vi.fn<
 >();
 
 const mockEnv = {
-  brevoKey: '',
+  resendKey: '',
 };
 
 vi.mock('@/lib/db', () => ({
@@ -31,12 +31,12 @@ const { decideApproval } = await import('@/features/approvals/service');
 describe('decideApproval (gate 2)', () => {
   beforeEach(() => {
     memoryDb = structuredClone(defaultSeed());
-    mockEnv.brevoKey = '';
+    mockEnv.resendKey = '';
     sendMailMock.mockReset();
-    sendMailMock.mockResolvedValue({ delivered: false, reason: 'BREVO_API_KEY kosong' });
+    sendMailMock.mockResolvedValue({ delivered: false, reason: 'RESEND_API_KEY kosong' });
   });
 
-  it('approves a nudge, applies truncated edits, updates task and audit, and returns queued without brevo key', async () => {
+  it('approves a nudge, applies truncated edits, updates task and audit, and returns queued without resend key', async () => {
     const task = memoryDb.tasks.find((t) => t.id === 't_02')!;
     const beforeCount = task.reminderCount;
 
@@ -60,7 +60,7 @@ describe('decideApproval (gate 2)', () => {
       body: longBody,
     });
 
-    expect(result).toEqual({ outcome: 'queued', reason: 'BREVO_API_KEY kosong' });
+    expect(result).toEqual({ outcome: 'queued', reason: 'RESEND_API_KEY kosong' });
 
     const approval = memoryDb.approvals.find((a) => a.id === 'a_nudge_1')!;
     expect(approval.status).toBe('approved');
@@ -110,7 +110,7 @@ describe('decideApproval (gate 2)', () => {
   });
 
   it('approves an escalation and returns sent when email delivery succeeds', async () => {
-    mockEnv.brevoKey = 'xkeysib_test_key';
+    mockEnv.resendKey = 're_test_key';
     sendMailMock.mockResolvedValue({ delivered: true, reason: 'terkirim' });
 
     const result = await decideApproval('a_01', 'approve');
@@ -130,13 +130,13 @@ describe('decideApproval (gate 2)', () => {
     expect(sendMailMock).toHaveBeenCalledTimes(1);
   });
 
-  it('reports failed when brevo key is configured and email delivery fails', async () => {
-    mockEnv.brevoKey = 'xkeysib_test_key';
-    sendMailMock.mockResolvedValue({ delivered: false, reason: 'brevo 500' });
+  it('reports failed when resend key is configured and email delivery fails', async () => {
+    mockEnv.resendKey = 're_test_key';
+    sendMailMock.mockResolvedValue({ delivered: false, reason: 'resend 500' });
 
     const result = await decideApproval('a_01', 'approve');
 
-    expect(result).toEqual({ outcome: 'failed', reason: 'brevo 500' });
+    expect(result).toEqual({ outcome: 'failed', reason: 'resend 500' });
     const approval = memoryDb.approvals.find((a) => a.id === 'a_01')!;
     expect(approval.status).toBe('pending');
     const task = memoryDb.tasks.find((t) => t.id === approval.taskId)!;

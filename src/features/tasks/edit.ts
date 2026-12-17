@@ -16,11 +16,7 @@ export type EditResult = { ok: true } | { ok: false; error: string };
  * Tugas yang sudah dieskalasi ikut bisa dijadwalkan ulang di sini, karena
  * penjadwal tidak akan menyentuhnya lagi.
  */
-export async function editTask(
-  taskId: string,
-  input: TaskEditInput,
-  actor: string = currentUser.name
-): Promise<EditResult> {
+export async function editTask(taskId: string, input: TaskEditInput): Promise<EditResult> {
   return mutate((db) => {
     const task = db.tasks.find((t) => t.id === taskId);
     if (!task) return { ok: false as const, error: 'Tugas tidak ditemukan' };
@@ -37,7 +33,7 @@ export async function editTask(
         id: newId('e'),
         taskId,
         type: 'dropped',
-        actor,
+        actor: currentUser.name,
         note: 'Dibatalkan oleh pengelola',
         at: nowIso(),
       });
@@ -83,7 +79,7 @@ export async function editTask(
       id: newId('e'),
       taskId,
       type: 'edited',
-      actor,
+      actor: currentUser.name,
       note: notes.length > 0 ? `Diedit: ${notes.join(', ')}` : 'Disimpan tanpa perubahan',
       at: nowIso(),
     });

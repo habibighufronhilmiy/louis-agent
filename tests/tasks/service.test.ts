@@ -99,18 +99,4 @@ describe('submitTaskStatus', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain('Bukti');
   });
-
-  it('menerima perpanjangan 1-7 hari dan menolak di luarnya', async () => {
-    state.db = makeDb(makeTask({ dueDate: '2026-12-10' }));
-    const five = await submitTaskStatus('token', 'extension', '', 5);
-    expect(five).toEqual({ ok: true });
-    expect(state.db?.approvals[0]?.proposedDueDate).toBe('2026-12-15');
-
-    state.db = makeDb(makeTask({ dueDate: '2026-12-10' }));
-    const zero = await submitTaskStatus('token', 'extension', '', 0);
-    const eight = await submitTaskStatus('token', 'extension', '', 8);
-    expect(zero.ok).toBe(false);
-    expect(eight.ok).toBe(false);
-    expect(state.db?.approvals).toHaveLength(0);
-  });
 });

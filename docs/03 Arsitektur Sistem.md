@@ -9,7 +9,7 @@
 - **Lapisan AI** — `src/lib/ai/*`: skema Zod, rantai model, aturan fallback,
   pemeriksaan kutipan.
 - **Penjadwal** — `/api/cron/remind` dipanggil cron harian; hanya membuat usulan.
-- **Email** — Brevo opsional lewat `src/lib/email.ts`.
+- **Email** — Resend opsional lewat `src/lib/email.ts`.
 - **Penyimpanan** — Supabase (Postgres) bila `SUPABASE_URL` dan
   `SUPABASE_SERVICE_ROLE_KEY` diisi; berkas JSON lokal sebagai fallback untuk
   pengembangan dan demo offline. Keduanya di balik satu modul `src/lib/db.ts`.
@@ -31,7 +31,7 @@ flowchart TB
     MAIL[email.ts]
   end
   GEM[Gemini Flash Lite / Flash]
-  RES[Brevo]
+  RES[Resend]
 
   PM --> SA --> EX
   EX --> GEM
@@ -66,7 +66,7 @@ flowchart TB
 3. Untuk setiap keputusan, dibuat baris `approvals` berstatus `pending` dan satu
    kejadian audit. Tidak ada email.
 4. PM membuka `/approvals`, mengedit bila perlu, menyetujui.
-5. `decideApproval` mengirim email (bila Brevo aktif), memperbarui status tugas,
+5. `decideApproval` mengirim email (bila Resend aktif), memperbarui status tugas,
    dan mencatat kejadian.
 
 ## Penyimpanan

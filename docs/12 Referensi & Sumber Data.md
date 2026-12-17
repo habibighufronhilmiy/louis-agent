@@ -8,7 +8,6 @@
 | `react`, `react-dom` | MIT | UI |
 | `zod` | MIT | Validasi keluaran model dan input |
 | `@supabase/supabase-js` | MIT | Penyimpanan produksi (Supabase) |
-| `@supabase/ssr` | MIT | Sesi Supabase Auth (Google dan email/password) lewat cookie |
 | `ai` (Vercel AI SDK) | Apache-2.0 | Memanggil model |
 | `@ai-sdk/google` | Apache-2.0 | Provider Gemini |
 | `tailwindcss`, `@tailwindcss/postcss` | MIT | Styling |
@@ -25,7 +24,7 @@ eksternal, tidak ada ikon pihak ketiga, tidak ada font berbayar.
 | Layanan | Status | Catatan |
 | --- | --- | --- |
 | Google Gemini API | Opsional | Free tier cukup untuk demo; `GEMINI_API_KEY` |
-| Brevo | Opsional | Tanpa kunci, email tidak dikirim, hanya dicatat; gratis 300 email/hari |
+| Resend | Opsional | Tanpa kunci, email tidak dikirim, hanya dicatat |
 | Vercel | Rencana | Deploy dan cron |
 | Supabase/Postgres | Rencana | Pengganti penyimpanan JSON |
 
