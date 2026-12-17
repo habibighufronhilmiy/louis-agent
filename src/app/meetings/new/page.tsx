@@ -43,9 +43,7 @@ export default async function NewMeetingPage({
           role="alert"
           className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
         >
-          {params.err === '1'
-            ? 'Judul wajib diisi dan transkrip minimal 40 karakter.'
-            : params.err}
+          Judul wajib diisi dan transkrip minimal 40 karakter.
         </p>
       ) : null}
 
