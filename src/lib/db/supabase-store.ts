@@ -18,7 +18,14 @@ type Table = (typeof TABLES)[number];
 type StoreError = Error & { code?: string; table?: Table };
 
 function personToRow(p: Person): Row {
-  return { id: p.id, name: p.name, email: p.email, manager_id: p.managerId };
+  return {
+    id: p.id,
+    name: p.name,
+    email: p.email,
+    manager_id: p.managerId,
+    role: p.role ?? 'member',
+    active: p.active ?? true,
+  };
 }
 
 function personFromRow(r: Row): Person {
@@ -27,6 +34,8 @@ function personFromRow(r: Row): Person {
     name: String(r.name),
     email: String(r.email),
     managerId: (r.manager_id as string | null) ?? null,
+    role: r.role === 'pm' ? 'pm' : 'member',
+    active: r.active !== false,
   };
 }
 

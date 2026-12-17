@@ -196,9 +196,12 @@ sebagai optimisasi, bukan bug.
 Diketahui sejak awal; jalur keluar sudah disiapkan di `docs/06`. Prioritas
 tertinggi sebelum deploy publik.
 
-**B-05 Belum ada autentikasi.**
+**B-05 Belum ada autentikasi.** (ditutup 17 Des 2026)
 `src/lib/session.ts` berisi satu pengguna tetap. Semua orang yang membuka aplikasi
 bisa menyetujui pengingat. Wajib diselesaikan sebelum dipakai di luar demo.
+Perbaikan: Supabase Auth (Google + email/password), peran `pm`/`member` di
+`people`, `requirePm()` di semua aksi tulis, form tulis disembunyikan untuk
+non-PM. Tanpa `NEXT_PUBLIC_SUPABASE_ANON_KEY`, aplikasi tetap mode demo terbuka.
 
 ## Aturan audit berikutnya
 

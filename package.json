@@ -19,10 +19,12 @@
     "seed": "node scripts/seed.mjs",
     "check:db": "node --env-file=.env.local scripts/check-supabase.mjs",
     "shots": "node scripts/screenshots.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "setup:auth": "node --env-file=.env.local scripts/setup-auth.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.133",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.1.1",
     "next": "16.5.1",

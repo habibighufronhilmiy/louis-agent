@@ -16,9 +16,19 @@ const ITEMS = [
   { href: '/audit', label: 'Audit', icon: 'M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z' },
 ];
 
-export function BottomNav() {
+const MINE_ITEM = {
+  href: '/tasks/mine',
+  label: 'Saya',
+  icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-3.5 3.2-6 8-6s8 2.5 8 6',
+};
+
+export function BottomNav({ showMine = false }: { showMine?: boolean }) {
   const pathname = usePathname();
   if (pathname.startsWith('/t/')) return null;
+
+  const items = showMine
+    ? ITEMS.map((item) => (item.href === '/approvals' ? MINE_ITEM : item))
+    : ITEMS;
 
   return (
     <nav
@@ -26,7 +36,7 @@ export function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
       <ul className="grid grid-cols-5">
-        {ITEMS.map((item) => {
+        {items.map((item) => {
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
           return (
             <li key={item.href}>
