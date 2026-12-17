@@ -7,9 +7,9 @@ describe('banner hasil gerbang 2', () => {
   });
 
   it('kegagalan kirim menang atas kabar baik', () => {
-    const notice = approvalNotice({ failed: '1', reason: 'resend 500', sent: '1' });
+    const notice = approvalNotice({ failed: '1', reason: 'brevo 500', sent: '1' });
     expect(notice?.tone).toBe('error');
-    expect(notice?.message).toContain('resend 500');
+    expect(notice?.message).toContain('brevo 500');
   });
 
   it('kegagalan kirim tanpa alasan tetap terbaca', () => {

@@ -24,7 +24,7 @@ flowchart TB
     MAIL[notify.email]
   end
   GEM[Gemini Flash Lite / Flash]
-  RES[Resend]
+  RES[Brevo]
 
   PM --> SA --> EX
   EX -->|tool call| GEM

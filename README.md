@@ -100,8 +100,8 @@ Lihat `.env.example`.
 | `SUPABASE_SERVICE_ROLE_KEY` | tidak | Kunci service role, hanya di server |
 | `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback |
 | `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
-| `RESEND_API_KEY` | tidak | Mengirim email sungguhan |
-| `RESEND_FROM` | tidak | Alamat pengirim |
+| `BREVO_API_KEY` | tidak | Mengirim email sungguhan lewat Brevo |
+| `BREVO_FROM` | tidak | Alamat pengirim yang terverifikasi di Brevo |
 | `NEXT_PUBLIC_SITE_URL` | produksi | Alamat publik untuk tautan tugas di email/inbox |
 | `TOKEN_SECRET` | produksi | Menandatangani tautan tugas; wajib nilai rahasia |
 | `CRON_SECRET` | tidak | Melindungi `/api/cron/remind` |
@@ -148,7 +148,7 @@ npm run shots     # ambil tangkapan layar ke docs/screenshots
    **Setujui & aktifkan**.
 4. Buka **Persetujuan**, tekan **Jalankan penjadwal** (centang *abaikan jam kerja*
    bila sedang di luar 09.00–17.00). Muncul usulan pengingat/eskalasi.
-5. Baca, edit bila perlu, lalu **Setujui & kirim**. Tanpa `RESEND_API_KEY`,
+5. Baca, edit bila perlu, lalu **Setujui & kirim**. Tanpa `BREVO_API_KEY`,
    pengiriman dicatat di audit dan halaman Persetujuan.
 6. Buka **Tugas**, tekan **Buka tautan anggota** pada tugas terbuka, lalu tandai
    selesai dengan bukti. Tugas ditutup dan muncul di audit.
@@ -201,7 +201,7 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
   masih menulis seluruh snapshot, belum atomik per perubahan.
 - Belum ada autentikasi; identitas pengambil keputusan masih tetap.
 - Transkripsi audio belum ada — input berupa teks.
-- Tanpa `RESEND_API_KEY`, email tidak benar-benar terkirim.
+- Tanpa `BREVO_API_KEY`, email tidak benar-benar terkirim.
 - Kalender hanya memeriksa akhir pekan, belum hari libur nasional.
 
 ## Lisensi & kredit

@@ -20,7 +20,7 @@ Mitigasi: uji pada 3 transkrip nyata sebelum 20 Desember, catat hasil di
 `docs/16`. Kalau presisi rendah, perketat prompt dan tambah contoh, bukan
 menurunkan pemeriksaan.
 
-**Email masuk spam atau Resend tidak aktif.**
+**Email masuk spam atau Brevo tidak aktif.**
 Dampak: demo terlihat gagal padahal logikanya benar.
 Mitigasi: inbox aplikasi adalah sumber kebenaran; email hanya notifikasi. Saat
 demo, tunjukkan perubahan status dan audit, bukan kotak masuk email.

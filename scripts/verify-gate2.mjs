@@ -48,13 +48,13 @@ const rejected = await decide(first, 'Tolak', 'rejected=1');
 if (!rejected.includes('Tidak ada email')) throw new Error('banner tidak jujur untuk penolakan');
 console.log('ok: penolakan dilaporkan tanpa klaim terkirim');
 
-// Setujui satu: tanpa Resend hasilnya "tercatat", bukan "terkirim".
+// Setujui satu: tanpa Brevo hasilnya "tercatat", bukan "terkirim".
 const left = page.locator('form:has(input[name="approvalId"])');
 if (await left.count()) {
   const approved = await decide(left.first(), 'Setujui & kirim', '(queued|sent|failed)=1');
   if (approved.includes('email terkirim') && !approved.includes('gagal')) {
-    // Hanya sah bila Resend benar-benar aktif. Jangan anggap sukses tanpa bukti.
-    console.log('catatan: email dilaporkan terkirim, berarti RESEND_API_KEY aktif');
+    // Hanya sah bila Brevo benar-benar aktif. Jangan anggap sukses tanpa bukti.
+    console.log('catatan: email dilaporkan terkirim, berarti BREVO_API_KEY aktif');
   }
   if (approved.includes('gagal terkirim')) {
     throw new Error('pengiriman gagal pada data demo; periksa env');
@@ -67,7 +67,7 @@ for (const [query, expectedTone] of [
   ['stale=1', 'sudah diproses'],
   ['queued=1', 'belum dikonfigurasi'],
   ['rejected=1', 'Tidak ada email'],
-  ['failed=1&reason=resend%20500', 'resend 500'],
+  ['failed=1&reason=brevo%20500', 'brevo 500'],
 ]) {
   await page.goto(`${base}/approvals?${query}`, { waitUntil: 'domcontentloaded' });
   const text = (await banner()).trim();

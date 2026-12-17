@@ -24,7 +24,7 @@ eksternal, tidak ada ikon pihak ketiga, tidak ada font berbayar.
 | Layanan | Status | Catatan |
 | --- | --- | --- |
 | Google Gemini API | Opsional | Free tier cukup untuk demo; `GEMINI_API_KEY` |
-| Resend | Opsional | Tanpa kunci, email tidak dikirim, hanya dicatat |
+| Brevo | Opsional | Tanpa kunci, email tidak dikirim, hanya dicatat; gratis 300 email/hari |
 | Vercel | Rencana | Deploy dan cron |
 | Supabase/Postgres | Rencana | Pengganti penyimpanan JSON |
 
