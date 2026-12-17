@@ -10,7 +10,15 @@
 | `/tasks` | PM | Filter semua/terbuka/lewat tenggat/selesai |
 | `/approvals` | PM | Gate 2, tombol jalankan penjadwal |
 | `/audit` | PM | Kronologi kejadian |
+| `/people` | PM | Daftar tim, tambah/ubah/nonaktifkan anggota, peran, undangan email |
+| `/tasks/[id]` | PM | Ubah judul, pemilik, tenggat, jadwalkan ulang, batalkan |
+| `/login`, `/register` | Semua | Masuk dengan Google atau email/password; daftar akun anggota |
+| `/tasks/mine` | Anggota login | Daftar tugas miliknya dan tautan `/t/*` |
 | `/t/[token]` | Anggota tim | Satu tugas, tiga aksi, bukti, riwayat |
+
+Akses: halaman baca terbuka untuk publik; aksi tulis, `/people`, `/approvals`
+(keputusan), dan form rapat hanya untuk PM saat Supabase Auth aktif. Tanpa
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`, aplikasi berjalan dalam mode demo terbuka.
 
 ## Status tugas
 

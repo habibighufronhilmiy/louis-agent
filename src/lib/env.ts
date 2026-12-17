@@ -6,4 +6,8 @@ export const env = {
   brevoFrom: process.env.BREVO_FROM || 'Louis <louis@example.com>',
   cronSecret: process.env.CRON_SECRET || '',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || '',
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+  demoPmEmail: (process.env.DEMO_PM_EMAIL || 'juri@louis.test').toLowerCase(),
+  demoPmPassword: process.env.DEMO_PM_PASSWORD || 'juri-louis-2027',
 };
