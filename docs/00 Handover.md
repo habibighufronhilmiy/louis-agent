@@ -29,7 +29,7 @@
   pengingat/eskalasi (gate 2).
 - Penyimpanan: Supabase (Postgres) untuk produksi, JSON untuk lokal.
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
-- Email: Brevo opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
+- Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
   inbox aplikasi.
 - Branch protection aktif di `main` dan `dev`: wajib PR, wajib check `verify`,
   tanpa force push, tanpa hapus branch. Admin masih bisa bypass (disengaja agar

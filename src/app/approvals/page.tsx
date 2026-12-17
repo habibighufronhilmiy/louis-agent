@@ -73,7 +73,7 @@ export default async function ApprovalsPage({
         </p>
       ) : null}
 
-      {!env.brevoKey ? (
+      {!env.resendKey ? (
         <p className="mt-6 text-[13px] text-muted">
           Mode demo: email belum dikonfigurasi. Persetujuan tetap tercatat di audit dan inbox, jadi
           alur bisa dinilai tanpa kunci layanan email.

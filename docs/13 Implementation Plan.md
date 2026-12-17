@@ -29,7 +29,7 @@ Status per 8 Desember 2026.
 - [x] Gate 1: ubah judul/pemilik/tenggat, buang, setujui
 - [x] Tugas tanpa pemilik tidak ditagih
 - [x] Gate 2: draft pesan bisa diedit, disetujui, atau ditolak
-- [x] Pengiriman email lewat Brevo bila tersedia
+- [x] Pengiriman email lewat Resend bila tersedia
 - [x] Audit per kejadian, termasuk aktor `louis`
 
 ## Fase 4 — penjadwal (selesai)

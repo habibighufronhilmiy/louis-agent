@@ -72,7 +72,7 @@ export async function decideApproval(
   if (!isExtension) {
     const sent = await sendMail({ to: found.to, subject, body });
     mail = sent;
-    if (!sent.delivered && env.brevoKey) {
+    if (!sent.delivered && env.resendKey) {
       await mutate((draft) => {
         draft.events.push({
           id: newId('e'),
