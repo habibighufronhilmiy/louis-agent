@@ -22,6 +22,21 @@ function text(formData: FormData, key: string, fallback = ''): string {
   return typeof value === 'string' ? value : fallback;
 }
 
+function errorMessage(error: unknown): string {
+  return error instanceof Error && error.message
+    ? error.message
+    : 'Terjadi kesalahan tak terduga. Coba lagi.';
+}
+
+/** Ubah kegagalan penyimpanan/model menjadi banner, bukan halaman galat. */
+async function attempt<T>(fn: () => Promise<T>, onError: (message: string) => never): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    return onError(errorMessage(error));
+  }
+}
+
 function revalidateAll(): void {
   for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
 }
@@ -32,18 +47,25 @@ export async function createMeetingAction(formData: FormData): Promise<void> {
   if (!title || transcript.length < 40) {
     redirect('/meetings/new?err=1');
   }
-  const id = await createMeeting({
-    title,
-    date: text(formData, 'date') || today(),
-    transcript,
-  });
+  const id = await attempt(
+    () =>
+      createMeeting({
+        title,
+        date: text(formData, 'date') || today(),
+        transcript,
+      }),
+    (message) => redirect(`/meetings/new?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   redirect(`/meetings/${id}`);
 }
 
 export async function extractMeetingAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
-  await extractMeeting(meetingId);
+  await attempt(
+    () => extractMeeting(meetingId),
+    (message) => redirect(`/meetings/${meetingId}?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   revalidatePath(`/meetings/${meetingId}`);
   redirect(`/meetings/${meetingId}`);
@@ -51,7 +73,10 @@ export async function extractMeetingAction(formData: FormData): Promise<void> {
 
 export async function approveDraftsAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
-  const db = await getDb();
+  const db = await attempt(
+    () => getDb(),
+    (message) => redirect(`/meetings/${meetingId}?err=${encodeURIComponent(message)}`)
+  );
   const drafts = db.tasks.filter((t) => t.meetingId === meetingId && t.status === 'draft');
 
   const edits: DraftEdit[] = drafts.map((task) => ({
@@ -63,7 +88,10 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
     dueDate: text(formData, `due_${task.id}`, task.dueDate ?? ''),
   }));
 
-  const result = await approveDrafts(meetingId, edits);
+  const result = await attempt(
+    () => approveDrafts(meetingId, edits),
+    (message) => redirect(`/meetings/${meetingId}?err=${encodeURIComponent(message)}`)
+  );
   if (!result.ok) {
     redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
   }
@@ -75,13 +103,13 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 export async function decideApprovalAction(formData: FormData): Promise<void> {
   const hasSubject = formData.has('subject');
   const hasBody = formData.has('body');
-  const result = await decideApproval(
-    text(formData, 'approvalId'),
-    text(formData, 'decision') === 'reject' ? 'reject' : 'approve',
-    {
-      subject: hasSubject ? text(formData, 'subject') : undefined,
-      body: hasBody ? text(formData, 'body') : undefined,
-    }
+  const result = await attempt(
+    () =>
+      decideApproval(text(formData, 'approvalId'), text(formData, 'decision') === 'reject' ? 'reject' : 'approve', {
+        subject: hasSubject ? text(formData, 'subject') : undefined,
+        body: hasBody ? text(formData, 'body') : undefined,
+      }),
+    (message) => redirect(`/approvals?err=${encodeURIComponent(message)}`)
   );
   revalidateAll();
 
@@ -92,7 +120,10 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
 export async function runChaseAction(formData: FormData): Promise<void> {
   const force = formData.get('force') === 'on';
   const policy = force ? { ...POLICY, workStartHour: 0, workEndHour: 24 } : POLICY;
-  const summary = await mutate((db) => runChase(db, { policy }));
+  const summary = await attempt(
+    () => mutate((db) => runChase(db, { policy })),
+    (message) => redirect(`/approvals?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   redirect(`/approvals?chase=${summary.proposed}`);
 }
@@ -100,7 +131,10 @@ export async function runChaseAction(formData: FormData): Promise<void> {
 export async function submitTaskStatusAction(formData: FormData): Promise<void> {
   const token = text(formData, 'token');
   const action = (text(formData, 'action') || 'done') as TaskAction;
-  const result = await submitTaskStatus(token, action, text(formData, 'evidence'));
+  const result = await attempt(
+    () => submitTaskStatus(token, action, text(formData, 'evidence')),
+    (message) => redirect(`/t/${token}?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   if (!result.ok) {
     redirect(`/t/${token}?err=${encodeURIComponent(result.error)}`);
@@ -110,12 +144,16 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
 
 export async function updateTaskAction(formData: FormData): Promise<void> {
   const taskId = text(formData, 'taskId');
-  const result = await editTask(taskId, {
-    title: text(formData, 'title'),
-    ownerId: text(formData, 'ownerId'),
-    dueDate: text(formData, 'dueDate'),
-    cancel: text(formData, 'intent') === 'cancel',
-  });
+  const result = await attempt(
+    () =>
+      editTask(taskId, {
+        title: text(formData, 'title'),
+        ownerId: text(formData, 'ownerId'),
+        dueDate: text(formData, 'dueDate'),
+        cancel: text(formData, 'intent') === 'cancel',
+      }),
+    (message) => redirect(`/tasks/${taskId}?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   revalidatePath(`/tasks/${taskId}`);
   if (!result.ok) {
@@ -125,11 +163,15 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 }
 
 export async function createPersonAction(formData: FormData): Promise<void> {
-  const result = await createPerson({
-    name: text(formData, 'name'),
-    email: text(formData, 'email'),
-    managerId: text(formData, 'managerId'),
-  });
+  const result = await attempt(
+    () =>
+      createPerson({
+        name: text(formData, 'name'),
+        email: text(formData, 'email'),
+        managerId: text(formData, 'managerId'),
+      }),
+    (message) => redirect(`/people?err=${encodeURIComponent(message)}`)
+  );
   revalidateAll();
   revalidatePath('/people');
   if (!result.ok) {

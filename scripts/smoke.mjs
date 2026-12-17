@@ -1,6 +1,6 @@
 const base = process.env.SMOKE_BASE_URL || 'http://localhost:3000';
 
-const routes = ['/', '/meetings/new', '/tasks', '/approvals', '/audit'];
+const routes = ['/', '/meetings/new', '/tasks', '/approvals', '/audit', '/people'];
 let failed = 0;
 
 for (const route of routes) {
