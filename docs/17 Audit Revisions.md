@@ -166,6 +166,21 @@ Gejala: tombol "Butuh 3 hari lagi" menulis `dueDate` tanpa persetujuan.
 Perbaikan: perpanjangan menjadi usulan `extension` dengan `proposedDueDate`;
 tenggat baru ditulis setelah PM menyetujui.
 
+**A-23 Pemilik tak dikenal dan tanggal relatif menurunkan recall.**
+Gejala: pada `06-nama-ambigu.txt` model membuang tugas yang pemiliknya tidak ada
+di direktori; pada dataset 15 kasus, presisi 0,96, recall 0,923, akurasi tanggal
+0,652, dan satu positif palsu pada rapat tanpa komitmen.
+Penyebab: aturan prompt hanya menyebut pemilik dari daftar peserta tanpa
+petunjuk menjaga tugas tetap keluar; frasa tanggal relatif tidak dipetakan ke
+selisih hari; keluaran model tidak deterministik.
+Perbaikan: prompt (`src/lib/ai/router.ts`) kini meminta tugas tetap dikeluarkan
+dengan `owner_name: null`, mengirim nama hari ini dan selisih hari untuk
+`besok`/`lusa`/`minggu depan`/nama hari/`akhir bulan`, mengecualikan pertanyaan
+dan janji samar, dan memakai `temperature: 0`. Test kontrak prompt ada di
+`tests/ai/router.test.ts`. Hasil `npm run eval` 17 Des 2026: presisi 1,000,
+recall 1,000, pemilik 1,000, tanggal 1,000, kutipan sah 1,000 pada 15 kasus
+sintetis (26 tugas).
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**

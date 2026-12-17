@@ -11,15 +11,26 @@ export type ModelResult = {
   error?: string;
 };
 
-function prompt(transcript: string, people: Person[], today: string): string {
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+function weekdayName(today: string): string {
+  const [year, month, day] = today.split('-').map(Number);
+  return DAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? '';
+}
+
+export function extractionPrompt(transcript: string, people: Person[], today: string): string {
   return [
     'Kamu asisten rapat. Dari transkrip, ambil HANYA komitmen atau tugas yang eksplisit.',
     'Aturan:',
     '1. quote HARUS potongan persis dari transkrip (tanpa mengubah kata).',
-    '2. due_date hanya diisi kalau transkrip menyebut waktu. Format YYYY-MM-DD. Hari ini ' + today + '.',
-    '3. owner_name hanya dari daftar peserta berikut: ' + people.map((p) => p.name).join(', ') + '.',
-    '4. Jangan mengarang tugas. Kalau tidak ada komitmen, kembalikan array kosong.',
-    '5. Maksimal 12 tugas.',
+    '2. Setiap komitmen yang jelas wajib dikeluarkan sebagai tugas terpisah; jangan menggabungkan dua komitmen.',
+    '3. due_date hanya diisi kalau transkrip menyebut waktu. Format YYYY-MM-DD. Hari ini ' +
+      today + ' (' + weekdayName(today) + '). besok = +1 hari, lusa = +2 hari, minggu depan = +7 hari, nama hari = hari terdekat berikutnya, akhir bulan = tanggal terakhir bulan berjalan. Tanggal tanpa tahun memakai tahun berjalan.',
+    '4. owner_name hanya dari daftar peserta berikut: ' +
+      people.map((p) => p.name).join(', ') +
+      '. Kalau komitmen tetap jelas tetapi pemiliknya tidak ada di daftar, JANGAN buang tugasnya: keluarkan tugas dengan owner_name null.',
+    '5. Pertanyaan, diskusi, usulan, atau janji samar tanpa objek kerja jelas (mis. "nanti saya tanyakan") bukan komitmen. Jangan mengarang tugas. Kalau tidak ada komitmen, kembalikan array kosong.',
+    '6. Maksimal 12 tugas.',
     'Jawab HANYA JSON: {"tasks":[{"title":"...","owner_name":"...|null","due_date":"YYYY-MM-DD|null","priority":1,"quote":"...","confidence":0.0}]}',
     'Transkrip:',
     transcript.slice(0, 12_000),
@@ -43,8 +54,9 @@ async function tryModel(
   try {
     const { text } = await generateText({
       model,
+      temperature: 0,
       abortSignal: controller.signal,
-      messages: [{ role: 'user', content: prompt(transcript, people, today) }],
+      messages: [{ role: 'user', content: extractionPrompt(transcript, people, today) }],
     });
     const raw = parseJson(text) as { tasks?: unknown };
     return Array.isArray(raw.tasks) ? (raw.tasks as Proposal[]) : null;
