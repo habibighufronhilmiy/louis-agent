@@ -1,46 +1,13 @@
-import Link from 'next/link';
-import { PageTitle, Section, SectionHead, cx } from '@/components/ui';
+import { PageTitle, Section, SectionHead } from '@/components/ui';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
-import type { TaskEventType } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-const TYPE_LABEL: Record<TaskEventType, string> = {
-  created: 'dibuat',
-  approved: 'disetujui',
-  edited: 'diedit',
-  nudged: 'diingatkan',
-  nudge_proposed: 'usul pengingat',
-  escalation_proposed: 'usul eskalasi',
-  escalated: 'dieskalasi',
-  send_failed: 'gagal kirim',
-  blocked: 'terhambat',
-  extension_proposed: 'usul perpanjangan',
-  extension_requested: 'minta perpanjangan',
-  extension_approved: 'perpanjangan disetujui',
-  closed: 'selesai',
-  dropped: 'dibuang',
-};
-
-export default async function AuditPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ type?: string }>;
-}) {
-  const { type } = await searchParams;
+export default async function AuditPage() {
   const db = await getDb();
   const titleById = new Map(db.tasks.map((task) => [task.id, task.title]));
-  const counts = new Map<string, number>();
-  for (const event of db.events) {
-    counts.set(event.type, (counts.get(event.type) ?? 0) + 1);
-  }
-  const types = [...counts.keys()].sort();
-  const activeType = type && counts.has(type as TaskEventType) ? type : '';
-  const events = [...db.events]
-    .filter((event) => !activeType || event.type === activeType)
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 80);
+  const events = [...db.events].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 80);
 
   return (
     <div>
@@ -48,37 +15,8 @@ export default async function AuditPage({
         Audit
       </PageTitle>
 
-      <nav aria-label="Filter kejadian" className="mt-8 flex flex-wrap gap-x-4 gap-y-1 border-b border-line">
-        <Link
-          href="/audit"
-          className={cx(
-            '-mb-px border-b-2 pb-2 text-[13px] transition-colors',
-            !activeType ? 'border-brand text-ink' : 'border-transparent text-muted hover:text-ink'
-          )}
-        >
-          Semua ({db.events.length})
-        </Link>
-        {types.map((eventType) => (
-          <Link
-            key={eventType}
-            href={`/audit?type=${eventType}`}
-            className={cx(
-              '-mb-px border-b-2 pb-2 text-[13px] transition-colors',
-              activeType === eventType
-                ? 'border-brand text-ink'
-                : 'border-transparent text-muted hover:text-ink'
-            )}
-          >
-            {TYPE_LABEL[eventType as TaskEventType] ?? eventType} ({counts.get(eventType)})
-          </Link>
-        ))}
-      </nav>
-
-      <Section className="border-t-0">
-        <SectionHead
-          title={`${events.length} kejadian terakhir`}
-          hint={activeType ? `filter: ${TYPE_LABEL[activeType as TaskEventType] ?? activeType}` : undefined}
-        />
+      <Section className="mt-8">
+        <SectionHead title={`${events.length} kejadian terakhir`} />
         <ol>
           {events.map((event) => (
             <li

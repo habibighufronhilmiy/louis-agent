@@ -28,9 +28,6 @@ membulat per baris.
   anggota `/t/*` tidak menampilkan bar itu karena bukan area pengelola.
 - Saat login aktif, pengunjung non-PM tetap bisa membaca semua halaman; form
   tulis diganti pesan "Masuk sebagai PM" dan `/login` menampilkan akun uji juri.
-- PWA ringan: `src/app/manifest.ts`, ikon 192/512 di `public/`, dan `themeColor`
-  hijau gelap. Tanpa service worker/offline; tujuannya agar bisa dipasang ke
-  layar utama ponsel saat demo.
 - Halaman dibagi menjadi: judul berisi kabar, satu baris alur, lalu bagian yang
   dipisah garis rambut.
 - Bagian tidak dibungkus kartu. Pemisah antarbagian adalah garis 1 px.

@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import { logoutAction } from '@/app/auth-actions';
@@ -20,10 +20,6 @@ const mono = IBM_Plex_Mono({
   variable: '--font-ibm-mono',
   display: 'swap',
 });
-
-export const viewport: Viewport = {
-  themeColor: '#0e3b2e',
-};
 
 export const metadata: Metadata = {
   title: 'Louis, agen tindak lanjut rapat',

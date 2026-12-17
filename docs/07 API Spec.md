@@ -71,15 +71,14 @@ Efek: memanggil `runChase`, membuat usulan `pending`, mencatat kejadian.
 ### `submitTaskStatusAction(formData)`
 
 Masukan: `token` (harus bertanda peran `m`), `action`
-(`done`/`blocked`/`extension`), `evidence`, dan `days` (opsional, 1–7 untuk
-`extension`, default 3).
+(`done`/`blocked`/`extension`), `evidence`.
 
 Efek:
 - `done` — status `done`, `evidence` wajib ≥ 3 karakter.
 - `blocked` — status `blocked`, memicu usul eskalasi pada penjadwalan berikutnya.
 - `extension` — membuat baris `approvals` bertipe `extension` berisi
-  `proposedDueDate` (tenggat + `days`, 1–7 hari). **Tenggat belum berubah**
-  sampai usulan itu disetujui. Permintaan ganda yang masih pending ditolak.
+  `proposedDueDate` (+3 hari). **Tenggat belum berubah** sampai usulan itu
+  disetujui. Permintaan ganda yang masih pending ditolak.
 
 Kegagalan: `redirect('/t/<token>?err=<pesan>')`. Tautan peran `v` (atasan)
 ditolak.
@@ -96,16 +95,10 @@ tenggat berubah.
 
 ### `createPersonAction(formData)`
 
-Masukan: `name`, `email`, `managerId`, `role` (`pm`/`member`).
+Masukan: `name`, `email`, `managerId`.
 
 Efek: menambah anggota. Email divalidasi dan tidak boleh ganda; atasan harus
-orang yang sudah terdaftar. Bila Brevo aktif, undangan dikirim ke email itu.
-
-### `updatePersonAction(formData)` / `togglePersonAction(formData)`
-
-Masukan: `personId`, `name`, `email`, `managerId`, `role`; untuk toggle:
-`active` (`true`/`false`). Efek: mengubah data anggota atau menonaktifkannya;
-lingkaran atasan dan hilangnya PM aktif terakhir ditolak. Hanya PM.
+orang yang sudah terdaftar.
 
 ## Route
 
@@ -126,29 +119,9 @@ Respons 200:
   "details": [
     "Kirim revisi copy landing page: usul nudge",
     "Rapikan dokumentasi handover: usul escalate"
-  ],
-  "digest": {
-    "sent": false,
-    "reason": "bukan hari ringkasan",
-    "recipients": []
-  }
+  ]
 }
 ```
-
-Pada hari Senin (Asia/Jakarta), route juga mengirim ringkasan mingguan
-deterministik ke email PM aktif (melewati domain `.test`) dan `DIGEST_EMAIL`
-bila diisi. `digest.sent` benar hanya bila Brevo terkirim ke minimal satu
-penerima. Ringkasan tidak melewati gerbang 2 karena penerimanya PM sendiri.
-
-### `GET /tasks/export`
-
-Mengunduh semua tugas sebagai CSV (UTF-8 dengan BOM), termasuk identitas dan
-tenggat. Publik boleh membaca karena data demo sintetis.
-
-### `GET /auth/callback`
-
-Pertukaran kode OAuth Google dari Supabase menjadi sesi cookie, lalu
-mengalihkan ke `next` internal (open redirect ditolak).
 
 Respons 401 bila secret salah. Respons 200 dengan `proposed: 0` dan
 `skipped: "di luar jam kerja"` bila dipanggil di luar 09.00–17.00.

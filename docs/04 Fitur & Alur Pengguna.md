@@ -60,8 +60,7 @@ Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
    - **Selesai** — wajib mengisi bukti; status menjadi `done`.
    - **Terhambat** — status menjadi `blocked`; penjadwal berikutnya mengusulkan
      eskalasi, bukan menagih lagi.
-   - **Minta perpanjangan** (pilih 1–7 hari) — membuat usulan `extension` yang
-  menunggu persetujuan PM; tenggat baru berubah setelah disetujui.
+   - **Butuh 3 hari lagi** — tenggat digeser tiga hari, kejadian dicatat.
 4. Perubahan langsung terlihat oleh PM.
 
 ## Jejak agen
