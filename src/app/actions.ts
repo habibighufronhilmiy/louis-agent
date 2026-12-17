@@ -11,19 +11,11 @@ import {
   extractMeeting,
   type DraftEdit,
 } from '@/features/meetings/service';
-import {
-  createPerson,
-  setPersonActive,
-  updatePerson,
-  type PersonRole,
-} from '@/features/people/service';
-import { editTask } from '@/features/tasks/edit';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
-import { requirePm } from '@/lib/auth';
+import { editTask } from '@/features/tasks/edit';
+import { createPerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
-import { sendMail } from '@/lib/email';
-import { env } from '@/lib/env';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -49,12 +41,7 @@ function revalidateAll(): void {
   for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
 }
 
-function roleFrom(value: string): PersonRole {
-  return value === 'pm' ? 'pm' : 'member';
-}
-
 export async function createMeetingAction(formData: FormData): Promise<void> {
-  await requirePm();
   const title = text(formData, 'title').trim();
   const transcript = text(formData, 'transcript').trim();
   if (!title || transcript.length < 40) {
@@ -74,7 +61,6 @@ export async function createMeetingAction(formData: FormData): Promise<void> {
 }
 
 export async function extractMeetingAction(formData: FormData): Promise<void> {
-  await requirePm();
   const meetingId = text(formData, 'meetingId');
   await attempt(
     () => extractMeeting(meetingId),
@@ -86,7 +72,6 @@ export async function extractMeetingAction(formData: FormData): Promise<void> {
 }
 
 export async function approveDraftsAction(formData: FormData): Promise<void> {
-  const viewer = await requirePm();
   const meetingId = text(formData, 'meetingId');
   const db = await attempt(
     () => getDb(),
@@ -104,7 +89,7 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
   }));
 
   const result = await attempt(
-    () => approveDrafts(meetingId, edits, viewer.name),
+    () => approveDrafts(meetingId, edits),
     (message) => redirect(`/meetings/${meetingId}?err=${encodeURIComponent(message)}`)
   );
   if (!result.ok) {
@@ -116,20 +101,14 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 }
 
 export async function decideApprovalAction(formData: FormData): Promise<void> {
-  const viewer = await requirePm();
   const hasSubject = formData.has('subject');
   const hasBody = formData.has('body');
   const result = await attempt(
     () =>
-      decideApproval(
-        text(formData, 'approvalId'),
-        text(formData, 'decision') === 'reject' ? 'reject' : 'approve',
-        {
-          subject: hasSubject ? text(formData, 'subject') : undefined,
-          body: hasBody ? text(formData, 'body') : undefined,
-        },
-        viewer.name
-      ),
+      decideApproval(text(formData, 'approvalId'), text(formData, 'decision') === 'reject' ? 'reject' : 'approve', {
+        subject: hasSubject ? text(formData, 'subject') : undefined,
+        body: hasBody ? text(formData, 'body') : undefined,
+      }),
     (message) => redirect(`/approvals?err=${encodeURIComponent(message)}`)
   );
   revalidateAll();
@@ -139,7 +118,6 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
 }
 
 export async function runChaseAction(formData: FormData): Promise<void> {
-  await requirePm();
   const force = formData.get('force') === 'on';
   const policy = force ? { ...POLICY, workStartHour: 0, workEndHour: 24 } : POLICY;
   const summary = await attempt(
@@ -165,20 +143,15 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
 }
 
 export async function updateTaskAction(formData: FormData): Promise<void> {
-  const viewer = await requirePm();
   const taskId = text(formData, 'taskId');
   const result = await attempt(
     () =>
-      editTask(
-        taskId,
-        {
-          title: text(formData, 'title'),
-          ownerId: text(formData, 'ownerId'),
-          dueDate: text(formData, 'dueDate'),
-          cancel: text(formData, 'intent') === 'cancel',
-        },
-        viewer.name
-      ),
+      editTask(taskId, {
+        title: text(formData, 'title'),
+        ownerId: text(formData, 'ownerId'),
+        dueDate: text(formData, 'dueDate'),
+        cancel: text(formData, 'intent') === 'cancel',
+      }),
     (message) => redirect(`/tasks/${taskId}?err=${encodeURIComponent(message)}`)
   );
   revalidateAll();
@@ -190,55 +163,12 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 }
 
 export async function createPersonAction(formData: FormData): Promise<void> {
-  const viewer = await requirePm();
-  const email = text(formData, 'email').trim().toLowerCase();
   const result = await attempt(
     () =>
       createPerson({
         name: text(formData, 'name'),
-        email,
-        managerId: text(formData, 'managerId'),
-        role: roleFrom(text(formData, 'role')),
-      }),
-    (message) => redirect(`/people?err=${encodeURIComponent(message)}`)
-  );
-  revalidateAll();
-  revalidatePath('/people');
-  if (!result.ok) {
-    redirect(`/people?err=${encodeURIComponent(result.error)}`);
-  }
-
-  let invited = false;
-  if (env.brevoKey) {
-    const site = env.siteUrl.replace(/\/$/, '');
-    const sent = await sendMail({
-      to: email,
-      subject: 'Undangan memakai Louis',
-      body: [
-        'Halo,',
-        '',
-        `${viewer.name} menambahkan email ini ke tim di Louis, agen tindak lanjut rapat.`,
-        `Buka ${site}/register lalu daftar dengan email ini, atau masuk dengan Google memakai email yang sama.`,
-        `Setelah masuk, daftar tugas Anda ada di ${site}/tasks/mine.`,
-        '',
-        '— Louis',
-      ].join('\n'),
-    });
-    invited = sent.delivered;
-  }
-  redirect(`/people?saved=1${invited ? '&invited=1' : ''}`);
-}
-
-export async function updatePersonAction(formData: FormData): Promise<void> {
-  await requirePm();
-  const id = text(formData, 'personId');
-  const result = await attempt(
-    () =>
-      updatePerson(id, {
-        name: text(formData, 'name'),
         email: text(formData, 'email'),
         managerId: text(formData, 'managerId'),
-        role: roleFrom(text(formData, 'role')),
       }),
     (message) => redirect(`/people?err=${encodeURIComponent(message)}`)
   );
@@ -247,21 +177,5 @@ export async function updatePersonAction(formData: FormData): Promise<void> {
   if (!result.ok) {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
-  redirect('/people?saved=1&updated=1');
-}
-
-export async function togglePersonAction(formData: FormData): Promise<void> {
-  await requirePm();
-  const id = text(formData, 'personId');
-  const active = text(formData, 'active') === 'true';
-  const result = await attempt(
-    () => setPersonActive(id, active),
-    (message) => redirect(`/people?err=${encodeURIComponent(message)}`)
-  );
-  revalidateAll();
-  revalidatePath('/people');
-  if (!result.ok) {
-    redirect(`/people?err=${encodeURIComponent(result.error)}`);
-  }
-  redirect(`/people?saved=1&toggled=1`);
+  redirect('/people?saved=1');
 }

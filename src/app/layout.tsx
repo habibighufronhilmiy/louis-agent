@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
-import { logoutAction } from '@/app/auth-actions';
 import { Nav } from '@/components/nav';
 import { BottomNav } from '@/components/bottom-nav';
-import { getViewer } from '@/lib/auth';
 import './globals.css';
 
 const sans = IBM_Plex_Sans({
@@ -27,10 +25,7 @@ export const metadata: Metadata = {
     'Louis mengubah transkrip rapat menjadi tugas yang punya pemilik dan tenggat, lalu menagihnya sampai selesai. Setiap pengingat menunggu persetujuan manusia.',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const viewer = await getViewer();
-  const isPm = viewer.role === 'pm';
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${sans.variable} ${mono.variable}`}>
       <body>
@@ -45,50 +40,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="hidden sm:block">
               <Nav />
             </div>
-            <div className="ml-auto flex items-center gap-3 sm:gap-4">
-              {viewer.authEnabled && !viewer.email ? (
-                <Link
-                  href="/login"
-                  className="whitespace-nowrap text-[13px] text-brandink/80 transition-colors hover:text-white"
-                >
-                  Masuk
-                </Link>
-              ) : null}
-              {viewer.authEnabled && viewer.email ? (
-                <>
-                  <Link
-                    href={viewer.role === 'member' ? '/tasks/mine' : '/login'}
-                    className="hidden max-w-32 truncate text-[13px] text-brandink/80 transition-colors hover:text-white sm:inline"
-                    title={viewer.email}
-                  >
-                    {viewer.role === 'member' ? 'Tugas saya' : viewer.name}
-                  </Link>
-                  <form action={logoutAction}>
-                    <button
-                      type="submit"
-                      className="whitespace-nowrap text-[13px] text-brandink/80 transition-colors hover:text-white"
-                    >
-                      Keluar
-                    </button>
-                  </form>
-                </>
-              ) : null}
-              {isPm ? (
-                <Link
-                  href="/meetings/new"
-                  className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 sm:px-4"
-                >
-                  Rapat baru
-                </Link>
-              ) : null}
-            </div>
+            <Link
+              href="/meetings/new"
+              className="ml-auto inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 sm:px-4"
+            >
+              Rapat baru
+            </Link>
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-6 pb-24 pt-10 sm:pb-10">{children}</main>
         <footer className="mx-auto hidden max-w-5xl px-6 pb-12 text-xs text-muted sm:block">
           Data demo sintetis. Louis tidak pernah mengirim pesan tanpa persetujuan manusia.
         </footer>
-        <BottomNav showMine={viewer.role === 'member'} />
+        <BottomNav />
       </body>
     </html>
   );

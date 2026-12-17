@@ -61,14 +61,12 @@ Status per 8 Desember 2026.
   jalur file store, save/read + `runChase`; adapter Supabase sudah diuji pada
   volume demo)
 
-## Fase 7 — identitas (sebagian)
+## Fase 7 — identitas (belum)
 
-- [x] Login Google + email/password lewat Supabase Auth (opsional lewat env)
-- [x] Peran: PM dan anggota (kolom `role` + `active` di `people`)
-- [x] Aksi tulis dijaga `requirePm`; kronologi audit memakai nama PM yang login
-- [x] Undang anggota lewat email (Brevo) dan halaman `/tasks/mine`
-- [ ] Otorisasi per rapat/workspace (saat ini satu workspace)
-- [ ] Hapus `src/lib/session.ts` untuk nama aktor (masih dipakai sebagai fallback mode demo)
+- [ ] Login PM (magic link atau OAuth)
+- [ ] Peran: PM, anggota, admin
+- [ ] Otorisasi per rapat
+- [ ] Hapus ketergantungan pada `src/lib/session.ts`
 
 ## Fase 8 — rilis dan materi (sebagian)
 

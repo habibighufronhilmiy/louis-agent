@@ -100,11 +100,7 @@ export type ApproveResult = { ok: true; approved: number } | { ok: false; error:
  * (`docs/05`). Kalau ada satu saja yang belum dicentang, tidak ada tugas yang
  * tersimpan sama sekali supaya form tidak terisi separuh.
  */
-export async function approveDrafts(
-  meetingId: string,
-  edits: DraftEdit[],
-  actor: string = currentUser.name
-): Promise<ApproveResult> {
+export async function approveDrafts(meetingId: string, edits: DraftEdit[]): Promise<ApproveResult> {
   return mutate((db) => {
     const targets = edits.flatMap((edit) => {
       const task = db.tasks.find((t) => t.id === edit.id && t.status === 'draft');
@@ -125,7 +121,7 @@ export async function approveDrafts(
           id: newId('e'),
           taskId: task.id,
           type: 'dropped',
-          actor,
+          actor: currentUser.name,
           note: 'Dibuang di gerbang review',
           at: nowIso(),
         });
@@ -144,7 +140,7 @@ export async function approveDrafts(
         id: newId('e'),
         taskId: task.id,
         type: 'approved',
-        actor,
+        actor: currentUser.name,
         note: owner ? `Disetujui untuk ${owner.name}` : 'Disetujui tanpa pemilik',
         at: nowIso(),
       });

@@ -21,13 +21,10 @@ membulat per baris.
 ## Tata letak
 
 - Lebar maksimum konten 1024 px (`max-w-5xl`), padding horizontal 24 px.
-- Header: wordmark "Louis" + tagline pendek, tautan navigasi, tombol utama
-  "Rapat baru" (hanya PM), dan status akun (Masuk/Keluar). Di bawah 640 px,
-  navigasi pindah ke bar bawah dengan lima ikon (Dasbor, Tugas, Setujui, Tim,
-  Audit); anggota yang login melihat "Saya" menggantikan "Setujui". Halaman
-  anggota `/t/*` tidak menampilkan bar itu karena bukan area pengelola.
-- Saat login aktif, pengunjung non-PM tetap bisa membaca semua halaman; form
-  tulis diganti pesan "Masuk sebagai PM" dan `/login` menampilkan akun uji juri.
+- Header: wordmark "Louis" + tagline pendek, empat tautan navigasi, satu tombol
+  utama "Rapat baru". Di bawah 640 px, navigasi pindah ke bar bawah dengan lima
+  ikon (Dasbor, Tugas, Setujui, Tim, Audit); halaman anggota `/t/*` tidak
+  menampilkan bar itu karena bukan area pengelola.
 - Halaman dibagi menjadi: judul berisi kabar, satu baris alur, lalu bagian yang
   dipisah garis rambut.
 - Bagian tidak dibungkus kartu. Pemisah antarbagian adalah garis 1 px.

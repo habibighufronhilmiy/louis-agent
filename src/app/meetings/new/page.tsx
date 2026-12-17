@@ -3,7 +3,6 @@ import { createMeetingAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
 import { PageTitle, Section, SectionHead, btnPrimary, inputCls } from '@/components/ui';
 import { today } from '@/lib/date';
-import { canWrite, getViewer } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +23,6 @@ export default async function NewMeetingPage({
   searchParams: Promise<{ err?: string; sample?: string }>;
 }) {
   const params = await searchParams;
-  const viewer = await getViewer();
-  const writable = canWrite(viewer);
   const transcript = params.sample ? SAMPLE : '';
   const dateDefault = today();
 
@@ -41,7 +38,7 @@ export default async function NewMeetingPage({
         </PageTitle>
       </div>
 
-      {params.err && writable ? (
+      {params.err ? (
         <p
           role="alert"
           className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
@@ -52,17 +49,6 @@ export default async function NewMeetingPage({
         </p>
       ) : null}
 
-      {!writable ? (
-        <p className="mt-6 border-l-2 border-line bg-surface px-4 py-3 text-sm text-muted">
-          Menambah rapat hanya untuk PM.{' '}
-          <Link href="/login?next=/meetings/new" className="font-medium text-brand hover:underline">
-            Masuk sebagai PM
-          </Link>
-          .
-        </p>
-      ) : null}
-
-      {writable ? (
       <Section className="mt-8">
         <SectionHead title="Transkrip" hint="teks rapat, notulen, atau hasil transkripsi" />
         <form action={createMeetingAction} className="space-y-5 py-5">
@@ -109,7 +95,6 @@ export default async function NewMeetingPage({
           </div>
         </form>
       </Section>
-      ) : null}
     </div>
   );
 }

@@ -32,13 +32,8 @@ lokal tidak menyentuh database produksi.
 | --- | --- | --- |
 | `id` | string | `p_` + 10 karakter |
 | `name` | string | Nama tampilan |
-| `email` | string | Penerima pengingat dan pencocok akun login (Google/email) |
+| `email` | string | Dipakai sebagai penerima pengingat |
 | `managerId` | string \| null | Tujuan eskalasi |
-| `role` | `'pm' \| 'member'` | PM boleh menulis dan menyetujui; anggota hanya melihat tugasnya |
-| `active` | boolean | Nonaktif tetap tersimpan untuk riwayat, tidak dipilih sebagai pemilik |
-
-Migrasi `0005_people_role.sql` menambah kolom `role` (default `member`) dan
-`active` (default `true`), lalu menjadikan Dinda PM pada data demo.
 
 ### meetings
 

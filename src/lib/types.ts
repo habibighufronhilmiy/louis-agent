@@ -3,10 +3,6 @@ export type Person = {
   name: string;
   email: string;
   managerId: string | null;
-  /** PM boleh menyetujui dan mengubah data; anggota hanya melihat tugasnya. */
-  role?: 'pm' | 'member';
-  /** Anggota nonaktif tetap tersimpan untuk riwayat, tapi tidak dipilih sebagai pemilik. */
-  active?: boolean;
 };
 
 export type TaskStatus =
