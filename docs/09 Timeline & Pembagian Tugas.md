@@ -12,6 +12,96 @@
 Aturan: setiap orang menulis satu bagian proposal untuk bidangnya. Kalau ada yang
 tidak bisa menjelaskan bagiannya saat latihan, pembagiannya yang salah.
 
+## Pembagian tugas terbaru (17 Des 2026)
+
+Status per 17 Des 2026. `dev` saat ini hanya memuat perbaikan prompt + evaluasi
+(PR #77); pekerjaan lain dikembalikan lewat PR #82 supaya dikerjakan pemiliknya
+masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
+
+### Habibi — agen AI, rilis, materi
+
+- [x] **H1** Prompt pemilik ambigu, tanggal relatif, `temperature: 0`
+  (`src/lib/ai/router.ts`, `tests/ai/router.test.ts`)
+- [x] **H2** Evaluasi ulang 15 transkrip: presisi, recall, pemilik, tanggal,
+  kutipan sah semuanya 1,000 (`docs/16`, `docs/proposal/D-rancangan-teknis.md`,
+  `data/eval/results/hasil-2026-12-17.json`)
+- [ ] **H3** Rilis PR #77 (`dev` → `main`) lalu cek produksi 200
+- [ ] **H4** Rekam video demo 150 detik satu take (`docs/21`), dibantu Rafli
+- [ ] **H5** Rakit proposal final dari tulisan tim (`docs/20`)
+- [ ] **H6** Pimpin latihan Q&A (`docs/15`)
+
+### Bryant — backend, infrastruktur, keamanan
+
+- [ ] **B1** Ganti email transaksional Resend → Brevo: `src/lib/email.ts`
+  (`POST https://api.brevo.com/v3/smtp/email`, header `api-key`), env
+  `BREVO_API_KEY` + `BREVO_FROM`, test fetch mock, verifikasi pengirim di
+  Brevo, pasang env Vercel, uji gate 2 nyata sampai audit `sent`
+- [ ] **B2** Auth Supabase: migrasi `0005_people_role.sql` (`people.role`,
+  `people.active`, Dinda `pm`), provider Google + Email/Password, `@supabase/ssr`,
+  `/auth/callback`, `proxy.ts`, `requirePm()` di semua aksi tulis (mode demo
+  terbuka bila `NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong), `scripts/setup-auth.mjs`,
+  env `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- [ ] **B3** Ringkasan mingguan deterministik hari Senin WIB di
+  `/api/cron/remind` (`src/features/agent/digest.ts`, `DIGEST_EMAIL` opsional,
+  lewati email domain `.test`), test hari + hitungan + penerima
+- [ ] **B4** `updatePerson`, `setPersonActive`, `activePeople`, `createPerson`
+  dengan `role` (`src/features/people/service.ts`); perpanjangan `days` 1–7
+  default 3 (`src/features/tasks/service.ts`); tolak lingkaran atasan dan
+  hilangnya PM aktif terakhir; test unit
+- [ ] **B5** CI: langkah `npm run typecheck` eksplisit, build + `npm run start`
+  + `npm run smoke` (tambah `/people` di `scripts/smoke.mjs`); catat risiko tulis
+  snapshot Supabase di `docs/11` (atau RPC per-entitas bila sempat)
+- [ ] **B6** Ekspor CSV: `src/features/tasks/export.ts` (`csvCell`,
+  `tasksToCsv`) + `GET /tasks/export` (UTF-8 BOM, attachment `tugas-louis.csv`);
+  test escaping
+- [ ] **B7** Review kode agen Habibi (`src/lib/ai/router.ts`) + tulis bagian
+  arsitektur/keamanan proposal
+
+### Radit — frontend, UX
+
+- [ ] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
+  pesan galat, state auth belum dikonfigurasi), `/register`, `/tasks/mine`;
+  header Masuk/Keluar + nama; bottom nav anggota menampilkan "Saya"
+- [ ] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
+  Nonaktifkan/Aktifkan, tandai nonaktif, pilihan atasan dari `activePeople`,
+  pilihan peran di form tambah, info undangan email; form hanya untuk PM
+- [ ] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
+  `/meetings/new`, `/meetings/[id]`, `/tasks/[id]`, `/approvals`, `/people`
+  diganti pesan "Masuk sebagai PM" untuk non-PM; pesan `err` di `/approvals`
+- [ ] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
+  `/audit`, tombol "Unduh CSV" di `/tasks`
+- [ ] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
+  `icon-512.png` dari `src/app/icon.svg`, `viewport.themeColor` (tanpa service
+  worker)
+- [ ] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area
+  bottom nav) + desain poster 1080×1350 dari `docs/poster/konten-poster.md`
+
+### Rafli — data, QA, materi
+
+- [ ] **F1** QA matrix di `docs/qa/qa-matrix.md`: login Google/password/daftar/
+  logout, non-PM ditolak, `/t/*` tetap jalan, peran `v` hanya baca, Brevo
+  `sent` vs `send_failed`, ringkasan Senin, perpanjangan 1–7 hari,
+  edit/nonaktif anggota, CSV, manifest PWA
+- [ ] **F2** Test tambahan: peran email→PM/anggota (termasuk nonaktif & akun
+  demo), aksi tanpa sesi ditolak, hitungan & penerima ringkasan mingguan,
+  escaping CSV, batas perpanjangan 1–7 hari
+- [ ] **F3** Proposal bagian B, E, G, I dan kumpulkan bagian C/D dari Habibi &
+  Bryant; angka harus konsisten dengan `docs/16`, jangan mengarang
+- [ ] **F4** Verifikasi angka `docs/poster/konten-poster.md`, serahkan desain ke
+  Radit; siapkan data demo bersih + dampingi rekaman video (`docs/21`)
+- [ ] **F5** Sinkronkan dokumen usang: `docs/11`, `docs/13`, `docs/04` (rute
+  `/people`, `/tasks/[id]`, `/login`, `/tasks/mine`)
+- [ ] **F6** Ikut latihan Q&A, catat jawaban yang belum kuat
+
+### Semua
+
+- [ ] Latihan Q&A bersama sebelum 6 Jan 2027 (`docs/15`); setiap orang harus
+  bisa menjelaskan bidangnya tanpa membaca catatan.
+
+Aturan kerja yang sama tetap berlaku: branch dari `dev`, satu PR satu tujuan,
+PR ke `dev`, review silang (Bryant membaca kode agen, Habibi membaca kode
+frontend), dan perbarui `docs/00` di akhir sesi.
+
 ## Tenggat eksternal
 
 - **9 Des 2026** — pendaftaran early bird ditutup (Rp69.000/tim).
