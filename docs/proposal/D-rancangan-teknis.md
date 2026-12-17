@@ -95,10 +95,12 @@ Keterlambatan dihitung dari tenggat, bukan status tersimpan.
   data sintetis. Untuk penggunaan nyata diperlukan persetujuan peserta dan
   penyaringan nama.
 
-Hasil evaluasi pada 10 transkrip sintetis (17 tugas berlabel): presisi **0,941**,
-recall **0,941**, akurasi pemilik **1,000**, kutipan sah **1,000** (tidak ada
-usulan tanpa kutipan yang cocok). Satu komitmen terlewat pada kasus nama ambigu;
-analisis dan rencana perbaikan ada di `docs/16`.
+Hasil evaluasi pada 15 transkrip sintetis (26 tugas berlabel): presisi **1,000**,
+recall **1,000**, akurasi pemilik **1,000**, akurasi tanggal **1,000**, kutipan
+sah **1,000** (tidak ada usulan tanpa kutipan yang cocok). Perbaikan prompt
+setelah run 8 Des 2026 (pemilik tak dikenal tetap diusulkan dengan pemilik
+kosong, pemetaan tanggal relatif eksplisit, `temperature: 0`) tercatat di
+`docs/16`.
 
 ## D.4 Tech stack
 
@@ -122,9 +124,9 @@ RLS aktif, akses hanya lewat service role di server.
 ## D.5 Batasan teknis yang diakui
 
 1. Ekstraksi belum diuji pada transkrip rapat nyata berskala besar; dataset uji
-   masih sintetis (`data/eval`, 10 kasus).
-2. Zona waktu penjadwal masih mengikuti jam server; jadwal Vercel dipilih
-   `09.00 UTC` agar lolos pemeriksaan jam kerja.
+   masih sintetis (`data/eval`, 15 kasus).
+2. Jam kerja dan tanggal penjadwal dihitung dalam `Asia/Jakarta`; jadwal Vercel
+   `09.00 UTC` = 16.00 WIB.
 3. Penyimpanan Supabase menulis seluruh snapshot dan belum atomik per perubahan;
    batas praktisnya puluhan baris dengan satu penulis.
 4. Belum ada autentikasi; identitas pengambil keputusan masih tetap.
