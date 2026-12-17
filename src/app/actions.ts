@@ -154,7 +154,13 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
   const token = text(formData, 'token');
   const action = (text(formData, 'action') || 'done') as TaskAction;
   const result = await attempt(
-    () => submitTaskStatus(token, action, text(formData, 'evidence')),
+    () =>
+      submitTaskStatus(
+        token,
+        action,
+        text(formData, 'evidence'),
+        Number(text(formData, 'days') || '3')
+      ),
     (message) => redirect(`/t/${token}?err=${encodeURIComponent(message)}`)
   );
   revalidateAll();
