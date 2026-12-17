@@ -113,17 +113,34 @@ export default async function MemberTaskPage({
                 pendingLabel="Menyimpan..."
                 className={`${btnSecondary} h-11 w-full`}
               />
-              <SubmitButton
-                name="action"
-                value="extension"
-                label="Minta 3 hari lagi"
-                pendingLabel="Mengirim permintaan..."
-                className={`${btnSecondary} h-11 w-full`}
-              />
+              <div className="flex items-center gap-2">
+                <label className="sr-only" htmlFor="extension-days">
+                  Jumlah hari perpanjangan
+                </label>
+                <select
+                  id="extension-days"
+                  name="days"
+                  defaultValue="3"
+                  className="h-11 rounded-md border border-line bg-surface px-3 text-sm"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7].map((dayCount) => (
+                    <option key={dayCount} value={dayCount}>
+                      {dayCount} hari
+                    </option>
+                  ))}
+                </select>
+                <SubmitButton
+                  name="action"
+                  value="extension"
+                  label="Minta perpanjangan"
+                  pendingLabel="Mengirim permintaan..."
+                  className={`${btnSecondary} h-11 flex-1`}
+                />
+              </div>
             </div>
             <p className="text-[13px] leading-relaxed text-muted">
               Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Permintaan perpanjangan
-              menunggu persetujuan, tidak langsung mengubah tenggat.
+              1–7 hari menunggu persetujuan, tidak langsung mengubah tenggat.
             </p>
           </form>
         </>

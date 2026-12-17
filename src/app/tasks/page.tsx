@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, cx } from '@/components/ui';
+import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, btnSecondary, cx } from '@/components/ui';
 import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
@@ -56,7 +56,15 @@ export default async function TasksPage({
       </nav>
 
       <Section className="border-t-0">
-        <SectionHead title={`${rows.length} tugas`} hint="urut dari tenggat terdekat" />
+        <SectionHead
+          title={`${rows.length} tugas`}
+          hint="urut dari tenggat terdekat"
+          action={
+            <a href="/tasks/export" className={btnSecondary} download>
+              Unduh CSV
+            </a>
+          }
+        />
         {rows.length === 0 ? (
           <Empty>Tidak ada tugas pada filter ini.</Empty>
         ) : (

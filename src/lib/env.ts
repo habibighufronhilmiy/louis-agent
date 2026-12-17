@@ -10,4 +10,5 @@ export const env = {
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
   demoPmEmail: (process.env.DEMO_PM_EMAIL || 'juri@louis.test').toLowerCase(),
   demoPmPassword: process.env.DEMO_PM_PASSWORD || 'juri-louis-2027',
+  digestEmail: process.env.DIGEST_EMAIL || '',
 };

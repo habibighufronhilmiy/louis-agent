@@ -1,6 +1,7 @@
 import { runChase } from '@/features/agent/chase';
+import { maybeSendWeeklyDigest } from '@/features/agent/digest';
 import { authorizeCron } from '@/lib/cron-auth';
-import { mutate } from '@/lib/db';
+import { getDb, mutate } from '@/lib/db';
 import { env } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,8 @@ async function handle(request: Request): Promise<Response> {
     return new Response(auth.message, { status: auth.status });
   }
   const summary = await mutate((db) => runChase(db));
-  return Response.json(summary);
+  const digest = await maybeSendWeeklyDigest(await getDb());
+  return Response.json({ ...summary, digest });
 }
 
 export async function GET(request: Request): Promise<Response> {
