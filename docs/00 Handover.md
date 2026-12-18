@@ -111,3 +111,6 @@
   produksi. Alur perpanjangan diuji nyata di produksi: usulan dibuat, disetujui,
   tenggat `t_03` berubah ke `2026-12-11`, kejadian `extension_approved` tercatat,
   dan tautan atasan terbukti hanya baca. Screenshot diambil ulang dari produksi.
+- 2026-12-18: ringkasan mingguan deterministik hari Senin WIB ditambahkan di
+  `src/features/agent/digest.ts` dan dihubungkan ke `/api/cron/remind`
+  (`DIGEST_EMAIL` opsional, melewati domain `.test`).

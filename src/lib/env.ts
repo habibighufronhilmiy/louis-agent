@@ -5,5 +5,6 @@ export const env = {
   resendKey: process.env.RESEND_API_KEY || '',
   resendFrom: process.env.RESEND_FROM || 'Louis <louis@example.com>',
   cronSecret: process.env.CRON_SECRET || '',
+  digestEmail: process.env.DIGEST_EMAIL || '',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
 };
