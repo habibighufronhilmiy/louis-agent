@@ -123,7 +123,9 @@ export async function runChaseAction(formData: FormData): Promise<void> {
 export async function submitTaskStatusAction(formData: FormData): Promise<void> {
   const token = text(formData, 'token');
   const action = (text(formData, 'action') || 'done') as TaskAction;
-  const result = await submitTaskStatus(token, action, text(formData, 'evidence'));
+  const rawDays = text(formData, 'days').trim();
+  const days = rawDays ? Number(rawDays) : 3;
+  const result = await submitTaskStatus(token, action, text(formData, 'evidence'), days);
   revalidateAll();
   if (!result.ok) {
     redirect(`/t/${token}?err=${encodeURIComponent(result.error)}`);
@@ -158,10 +160,12 @@ export async function createPersonAction(formData: FormData): Promise<void> {
   await requirePmOrRedirect(
     `/people?err=${encodeURIComponent('Masuk sebagai PM untuk menambah anggota')}`
   );
+  const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
   const result = await createPerson({
     name: text(formData, 'name'),
     email: text(formData, 'email'),
     managerId: text(formData, 'managerId'),
+    role,
   });
   revalidateAll();
   revalidatePath('/people');
