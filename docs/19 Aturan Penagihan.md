@@ -81,7 +81,8 @@ penyimpanan.
 
 ## R-13 Perpanjangan harus disetujui
 
-Pemilik mengajukan usulan `extension` berisi `proposedDueDate` (+3 hari). Tenggat
+Pemilik mengajukan usulan `extension` berisi `proposedDueDate` (+1 sampai +7
+hari, default 3 hari). Tenggat
 **tidak berubah** sampai PM menyetujuinya di gerbang 2. Setelah disetujui,
 `dueDate` ditulis dan status kembali `assigned`. Permintaan ganda yang masih
 pending ditolak. Tanpa tenggat, basisnya tanggal Asia/Jakarta hari ini
