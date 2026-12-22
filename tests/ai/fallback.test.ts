@@ -3,10 +3,10 @@ import { extractFallback, parseDueDate, splitSentences } from '@/lib/ai/fallback
 import type { Person } from '@/lib/types';
 
 const people: Person[] = [
-  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'dinda@test', managerId: null },
-  { id: 'p_rani', name: 'Rani Kusuma', email: 'rani@test', managerId: 'p_dinda' },
-  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'bagas@test', managerId: 'p_dinda' },
-  { id: 'p_sinta', name: 'Sinta Maharani', email: 'sinta@test', managerId: 'p_dinda' },
+  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'dinda@test', managerId: null, role: 'pm', active: true },
+  { id: 'p_rani', name: 'Rani Kusuma', email: 'rani@test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'bagas@test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_sinta', name: 'Sinta Maharani', email: 'sinta@test', managerId: 'p_dinda', role: 'member', active: true },
 ];
 
 const transcript = `Dinda: Sinta, tolong konfirmasi jadwal shooting ke vendor besok ya.
