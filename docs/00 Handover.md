@@ -29,8 +29,8 @@
   pengingat/eskalasi (gate 2).
 - Penyimpanan: Supabase (Postgres) untuk produksi, JSON untuk lokal.
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
-- Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
-  inbox aplikasi.
+- Email: Brevo opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
+  halaman Persetujuan.
 - Branch protection aktif di `main` dan `dev`: wajib PR, wajib check `verify`,
   tanpa force push, tanpa hapus branch. Admin masih bisa bypass (disengaja agar
   tidak terkunci saat tenggat).
@@ -111,3 +111,5 @@
   produksi. Alur perpanjangan diuji nyata di produksi: usulan dibuat, disetujui,
   tenggat `t_03` berubah ke `2026-12-11`, kejadian `extension_approved` tercatat,
   dan tautan atasan terbukti hanya baca. Screenshot diambil ulang dari produksi.
+- 2026-12-17: email transaksional diganti dari Resend ke Brevo (`BREVO_API_KEY`,
+  `BREVO_FROM`) lewat `src/lib/email.ts`.
