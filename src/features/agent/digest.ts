@@ -25,6 +25,14 @@ const JAKARTA_WEEKDAY = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',
 });
 
+// shortcut: penjaga idempotensi per proses memori; untuk jaminan lintas instance/cold-start
+// serverless, simpan tanggal kirim terakhir di tabel/kolom database.
+let lastSentWibDate: string | null = null;
+
+export function resetDigestGuard(): void {
+  lastSentWibDate = null;
+}
+
 export function isMondayInJakarta(now: Date): boolean {
   return JAKARTA_WEEKDAY.format(now) === 'Mon';
 }
@@ -35,28 +43,33 @@ function isDeliverableEmail(email: string): boolean {
   return !clean.endsWith('.test');
 }
 
-function isManagerOrPm(person: Person): boolean {
-  const maybeRole = (person as Person & { role?: string }).role;
-  if (maybeRole === 'pm') return true;
-  return person.managerId === null;
+function isActivePm(person: Person): boolean {
+  const candidate = person as Person & { role?: string; active?: boolean };
+  if (candidate.active === false) return false;
+  return candidate.role === 'pm';
 }
 
-export function resolveDigestRecipients(db: Db, overrideEmail?: string): string[] {
-  const override = overrideEmail?.trim() ?? '';
-  if (override) {
-    return isDeliverableEmail(override) ? [override] : [];
-  }
-
+export function resolveDigestRecipients(db: Db, extraEmail?: string): string[] {
   const seen = new Set<string>();
   const recipients: string[] = [];
-  for (const person of db.people) {
-    if (!isManagerOrPm(person)) continue;
-    const email = person.email.trim();
+
+  const pushIfValid = (raw: string) => {
+    const email = raw.trim();
     const key = email.toLowerCase();
-    if (!isDeliverableEmail(email) || seen.has(key)) continue;
+    if (!isDeliverableEmail(email) || seen.has(key)) return;
     seen.add(key);
     recipients.push(email);
+  };
+
+  for (const person of db.people) {
+    if (!isActivePm(person)) continue;
+    pushIfValid(person.email);
   }
+
+  if (extraEmail?.trim()) {
+    pushIfValid(extraEmail);
+  }
+
   return recipients;
 }
 
@@ -130,6 +143,11 @@ export async function runWeeklyDigest(
     return { sent: 0, skipped: 'bukan hari Senin WIB', recipients: [], counts };
   }
 
+  const wibDate = toDateOnlyInJakarta(now);
+  if (lastSentWibDate === wibDate) {
+    return { sent: 0, skipped: 'sudah dikirim hari ini', recipients: [], counts };
+  }
+
   const recipients = resolveDigestRecipients(db, options.digestEmail ?? env.digestEmail);
   if (recipients.length === 0) {
     return { sent: 0, skipped: 'tidak ada penerima valid', recipients: [], counts };
@@ -142,6 +160,10 @@ export async function runWeeklyDigest(
     if (res.delivered) sent += 1;
   }
 
+  if (sent > 0) {
+    lastSentWibDate = wibDate;
+  }
+
   return {
     sent,
     skipped: sent === 0 ? 'gagal kirim atau kunci email kosong' : '',
@@ -149,4 +171,3 @@ export async function runWeeklyDigest(
     counts,
   };
 }
-

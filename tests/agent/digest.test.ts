@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSeed } from '@/lib/seed';
-import type { Db } from '@/lib/types';
+import type { Db, Person } from '@/lib/types';
 
 const sendMailMock = vi.fn<
   (input: { to: string; subject: string; body: string }) => Promise<{ delivered: boolean; reason: string }>
@@ -14,12 +14,16 @@ const {
   buildWeeklyDigest,
   countDigest,
   isMondayInJakarta,
+  resetDigestGuard,
   resolveDigestRecipients,
   runWeeklyDigest,
 } = await import('@/features/agent/digest');
 
+type PersonWithRole = Person & { role?: 'pm' | 'member'; active?: boolean };
+
 describe('weekly digest (B3)', () => {
   beforeEach(() => {
+    resetDigestGuard();
     sendMailMock.mockReset();
     sendMailMock.mockResolvedValue({ delivered: true, reason: 'terkirim' });
   });
@@ -178,36 +182,35 @@ describe('weekly digest (B3)', () => {
     expect(digest.body).toContain('Lewat tenggat: 1');
   });
 
-  it('skips .test domains and resolves DIGEST_EMAIL or PM recipients', async () => {
+  it('appends DIGEST_EMAIL to active PMs, skips .test/inactive/non-PM, and prevents duplicate sends on the same Monday', async () => {
     const seedDb = defaultSeed();
     expect(resolveDigestRecipients(seedDb)).toEqual([]);
     expect(resolveDigestRecipients(seedDb, 'pm@studio.test')).toEqual([]);
     expect(resolveDigestRecipients(seedDb, 'pm@company.id')).toEqual(['pm@company.id']);
 
-    const mondayWib = new Date('2026-12-21T02:00:00.000Z');
-    const skippedSeed = await runWeeklyDigest(seedDb, { now: mondayWib });
-    expect(skippedSeed.sent).toBe(0);
-    expect(skippedSeed.skipped).toBe('tidak ada penerima valid');
-    expect(sendMailMock).not.toHaveBeenCalled();
+    const people: PersonWithRole[] = [
+      { id: 'p1', name: 'Dinda', email: 'dinda@company.id', managerId: null, role: 'pm', active: true },
+      { id: 'p2', name: 'Dinda Dup', email: 'DINDA@company.id', managerId: null, role: 'pm', active: true },
+      { id: 'p3', name: 'Inactive PM', email: 'oldpm@company.id', managerId: null, role: 'pm', active: false },
+      { id: 'p4', name: 'No Manager Member', email: 'freelance@company.id', managerId: null, role: 'member', active: true },
+      { id: 'p5', name: 'Rani', email: 'rani@company.id', managerId: 'p1', role: 'member', active: true },
+    ];
+    const realDb: Db = { ...seedDb, people };
 
-    const realDb: Db = {
-      ...seedDb,
-      people: [
-        { id: 'p1', name: 'Dinda', email: 'dinda@company.id', managerId: null },
-        { id: 'p2', name: 'Dinda Dup', email: 'DINDA@company.id', managerId: null },
-        { id: 'p3', name: 'Rani', email: 'rani@company.id', managerId: 'p1' },
-      ],
-    };
-    const sentRes = await runWeeklyDigest(realDb, { now: mondayWib });
-    expect(sentRes.sent).toBe(1);
-    expect(sentRes.recipients).toEqual(['dinda@company.id']);
-    expect(sendMailMock).toHaveBeenCalledTimes(1);
-    expect(sendMailMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: 'dinda@company.id',
-        subject: expect.stringContaining('Ringkasan Mingguan Louis'),
-      })
-    );
+    expect(resolveDigestRecipients(realDb, 'digest@company.id')).toEqual([
+      'dinda@company.id',
+      'digest@company.id',
+    ]);
+
+    const mondayWib = new Date('2026-12-21T02:00:00.000Z');
+    const first = await runWeeklyDigest(realDb, { now: mondayWib, digestEmail: 'digest@company.id' });
+    expect(first.sent).toBe(2);
+    expect(first.recipients).toEqual(['dinda@company.id', 'digest@company.id']);
+    expect(sendMailMock).toHaveBeenCalledTimes(2);
+
+    const second = await runWeeklyDigest(realDb, { now: mondayWib, digestEmail: 'digest@company.id' });
+    expect(second.sent).toBe(0);
+    expect(second.skipped).toBe('sudah dikirim hari ini');
+    expect(sendMailMock).toHaveBeenCalledTimes(2);
   });
 });
-
