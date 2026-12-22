@@ -41,7 +41,7 @@ louis-agent/
 │     ├─ seed.ts                     # data demo
 │     ├─ date.ts                     # tanggal lokal (hindari toISOString)
 │     ├─ token.ts                    # HMAC tautan tugas
-│     ├─ email.ts                    # Resend
+│     ├─ email.ts                    # Brevo
 │     ├─ env.ts                      # variabel lingkungan
 │     ├─ format.ts                   # label status, format tanggal
 │     ├─ ids.ts                      # pembuat id
