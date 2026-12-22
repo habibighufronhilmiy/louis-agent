@@ -117,3 +117,6 @@
   `NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong.
 - 2026-12-17: email transaksional diganti dari Resend ke Brevo (`BREVO_API_KEY`,
   `BREVO_FROM`) lewat `src/lib/email.ts`.
+- 2026-12-18: ringkasan mingguan deterministik hari Senin WIB ditambahkan di
+  `src/features/agent/digest.ts` dan dihubungkan ke `/api/cron/remind`
+  (`DIGEST_EMAIL` opsional, melewati domain `.test`).
