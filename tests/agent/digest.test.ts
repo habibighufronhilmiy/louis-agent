@@ -50,7 +50,9 @@ describe('weekly digest (B3)', () => {
   it('counts open, overdue, blocked, unassigned, doneLastWeek, and pendingApprovals accurately', () => {
     const now = new Date('2026-12-21T02:00:00.000Z'); // 09:00 WIB Monday
     const db: Db = {
-      people: [{ id: 'p1', name: 'Dinda', email: 'dinda@company.id', managerId: null }],
+      people: [
+        { id: 'p1', name: 'Dinda', email: 'dinda@company.id', managerId: null, role: 'pm', active: true },
+      ],
       meetings: [],
       tasks: [
         {

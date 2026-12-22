@@ -16,6 +16,7 @@ import { editTask } from '@/features/tasks/edit';
 import { createPerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
+import { getSession, type SessionUser } from '@/lib/session';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -26,7 +27,16 @@ function revalidateAll(): void {
   for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
 }
 
+async function requirePmOrRedirect(errorUrl: string): Promise<SessionUser> {
+  const session = await getSession();
+  if (!session || !session.active || session.role !== 'pm') {
+    redirect(errorUrl);
+  }
+  return session;
+}
+
 export async function createMeetingAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(`/meetings/new?err=${encodeURIComponent('Masuk sebagai PM untuk membuat rapat')}`);
   const title = text(formData, 'title').trim();
   const transcript = text(formData, 'transcript').trim();
   if (!title || transcript.length < 40) {
@@ -43,6 +53,9 @@ export async function createMeetingAction(formData: FormData): Promise<void> {
 
 export async function extractMeetingAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
+  await requirePmOrRedirect(
+    `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menjalankan Louis')}`
+  );
   await extractMeeting(meetingId);
   revalidateAll();
   revalidatePath(`/meetings/${meetingId}`);
@@ -51,6 +64,9 @@ export async function extractMeetingAction(formData: FormData): Promise<void> {
 
 export async function approveDraftsAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
+  const session = await requirePmOrRedirect(
+    `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menyetujui usulan')}`
+  );
   const db = await getDb();
   const drafts = db.tasks.filter((t) => t.meetingId === meetingId && t.status === 'draft');
 
@@ -63,7 +79,7 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
     dueDate: text(formData, `due_${task.id}`, task.dueDate ?? ''),
   }));
 
-  const result = await approveDrafts(meetingId, edits);
+  const result = await approveDrafts(meetingId, edits, session.name);
   if (!result.ok) {
     redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
   }
@@ -73,6 +89,9 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
 }
 
 export async function decideApprovalAction(formData: FormData): Promise<void> {
+  const session = await requirePmOrRedirect(
+    `/approvals?failed=1&reason=${encodeURIComponent('Masuk sebagai PM untuk memutuskan persetujuan')}`
+  );
   const hasSubject = formData.has('subject');
   const hasBody = formData.has('body');
   const result = await decideApproval(
@@ -81,6 +100,7 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
     {
       subject: hasSubject ? text(formData, 'subject') : undefined,
       body: hasBody ? text(formData, 'body') : undefined,
+      actor: session.name,
     }
   );
   revalidateAll();
@@ -90,6 +110,9 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
 }
 
 export async function runChaseAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/approvals?failed=1&reason=${encodeURIComponent('Masuk sebagai PM untuk menjalankan penjadwal')}`
+  );
   const force = formData.get('force') === 'on';
   const policy = force ? { ...POLICY, workStartHour: 0, workEndHour: 24 } : POLICY;
   const summary = await mutate((db) => runChase(db, { policy }));
@@ -110,12 +133,19 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
 
 export async function updateTaskAction(formData: FormData): Promise<void> {
   const taskId = text(formData, 'taskId');
-  const result = await editTask(taskId, {
-    title: text(formData, 'title'),
-    ownerId: text(formData, 'ownerId'),
-    dueDate: text(formData, 'dueDate'),
-    cancel: text(formData, 'intent') === 'cancel',
-  });
+  const session = await requirePmOrRedirect(
+    `/tasks/${taskId}?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah tugas')}`
+  );
+  const result = await editTask(
+    taskId,
+    {
+      title: text(formData, 'title'),
+      ownerId: text(formData, 'ownerId'),
+      dueDate: text(formData, 'dueDate'),
+      cancel: text(formData, 'intent') === 'cancel',
+    },
+    session.name
+  );
   revalidateAll();
   revalidatePath(`/tasks/${taskId}`);
   if (!result.ok) {
@@ -125,6 +155,9 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 }
 
 export async function createPersonAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/people?err=${encodeURIComponent('Masuk sebagai PM untuk menambah anggota')}`
+  );
   const result = await createPerson({
     name: text(formData, 'name'),
     email: text(formData, 'email'),

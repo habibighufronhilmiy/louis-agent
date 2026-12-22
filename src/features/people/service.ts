@@ -32,6 +32,8 @@ export async function createPerson(input: PersonInput): Promise<PersonResult> {
       name,
       email,
       managerId: input.managerId || null,
+      role: 'member',
+      active: true,
     };
     db.people.push(person);
     return { ok: true as const, id: person.id };

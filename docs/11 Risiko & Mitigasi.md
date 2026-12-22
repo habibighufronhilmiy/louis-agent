@@ -35,6 +35,15 @@ Dampak: tenggat mundur sehari, eskalasi terlalu cepat.
 Mitigasi: satu helper `src/lib/date.ts` untuk semua tanggal lokal, ditutup test.
 Jangan memakai `toISOString()` untuk tanggal kalender.
 
+**Penulisan snapshot penuh di adapter Supabase.**
+Dampak: `save()` pada `src/lib/db/supabase-store.ts` masih melakukan upsert
+seluruh baris dan menghapus baris yang hilang dalam beberapa kueri (belum
+atomik per entitas). Aman untuk skala puluhan baris, tetapi berisiko bentrok
+tulis (*lost update*) bila ada dua penulis bersamaan atau data membesar.
+Mitigasi: `mutate()` menyerialkan penulisan dalam satu proses, dan bentrok
+`approvals_pending_unique` (23505) sudah ditangani. Untuk skala produksi
+multi-instance, pecah menjadi repository atau RPC per entitas.
+
 ## Produk
 
 **Terlalu banyak fitur, tidak ada yang tuntas.**

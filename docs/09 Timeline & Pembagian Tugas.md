@@ -70,7 +70,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
   diganti pesan "Masuk sebagai PM" untuk non-PM; pesan `err` di `/approvals`
 - [ ] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
   `/audit`, tombol "Unduh CSV" di `/tasks`
-- [ ] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
+- [x] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
   `icon-512.png` dari `src/app/icon.svg`, `viewport.themeColor` (tanpa service
   worker)
 - [ ] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area

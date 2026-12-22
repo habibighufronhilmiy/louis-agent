@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import { Nav } from '@/components/nav';
@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   title: 'Louis, agen tindak lanjut rapat',
   description:
     'Louis mengubah transkrip rapat menjadi tugas yang punya pemilik dan tenggat, lalu menagihnya sampai selesai. Setiap pengingat menunggu persetujuan manusia.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0e3b2e',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
