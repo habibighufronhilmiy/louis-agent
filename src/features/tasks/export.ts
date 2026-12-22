@@ -1,9 +1,44 @@
 import { STATUS_LABEL } from '@/lib/format';
 import type { Meeting, Task } from '@/lib/types';
-import { byDue } from './view';
+import { byDue, isOpen, isOverdue } from './view';
 
 const UTF8_BOM = '\uFEFF';
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const VALID_FILTERS = new Set(['open', 'overdue', 'done', 'all']);
+
+export type ExportFilterResult =
+  | { ok: true; tasks: Task[] }
+  | { ok: false; error: string };
+
+/**
+ * Menyamakan filter ekspor CSV dengan halaman `/tasks` (default `open`,
+ * tidak pernah mengekspor `draft` atau `dropped`, dan menolak nilai tak dikenal).
+ */
+export function filterExportTasks(
+  tasks: Task[],
+  rawFilter: string | null,
+  now = new Date()
+): ExportFilterResult {
+  const filter = rawFilter ?? 'open';
+  if (!VALID_FILTERS.has(filter)) {
+    return {
+      ok: false,
+      error: 'Filter tidak valid. Gunakan open, overdue, done, atau all.',
+    };
+  }
+
+  const visible = tasks.filter((t) => t.status !== 'draft' && t.status !== 'dropped');
+  const filtered =
+    filter === 'open'
+      ? visible.filter(isOpen)
+      : filter === 'overdue'
+        ? visible.filter((t) => isOverdue(t, now))
+        : filter === 'done'
+          ? visible.filter((t) => t.status === 'done')
+          : visible;
+
+  return { ok: true, tasks: filtered };
+}
 
 /**
  * Mengamankan sel CSV: mencegah formula injection di spreadsheet dan membungkus
@@ -62,4 +97,3 @@ export function tasksToCsv(tasks: Task[], meetings: Meeting[] = []): string {
 
   return `${UTF8_BOM}${rows.join('\r\n')}`;
 }
-

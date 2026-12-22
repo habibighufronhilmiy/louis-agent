@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csvCell, tasksToCsv } from '@/features/tasks/export';
+import { csvCell, filterExportTasks, tasksToCsv } from '@/features/tasks/export';
 import { defaultSeed } from '@/lib/seed';
 
 describe('tasks CSV export (B6)', () => {
@@ -20,7 +20,7 @@ describe('tasks CSV export (B6)', () => {
   });
 
   it('builds UTF-8 BOM CSV with headers, meeting titles, and escaped task fields', () => {
-    const db = defaultSeed();
+    const db = structuredClone(defaultSeed());
     const first = db.tasks[0];
     first.title = 'Kirim "revisi", segera';
     first.quote = 'Saya kirim\nsekarang juga.';
@@ -37,5 +37,23 @@ describe('tasks CSV export (B6)', () => {
     const meeting = db.meetings.find((m) => m.id === first.meetingId)!;
     expect(body).toContain(meeting.title);
   });
-});
 
+  it('defaults to open tasks, excludes draft/dropped, and rejects unknown filter values', () => {
+    const db = structuredClone(defaultSeed());
+    const openOnly = filterExportTasks(db.tasks, null);
+    expect(openOnly.ok).toBe(true);
+    if (openOnly.ok) {
+      expect(openOnly.tasks.every((t) => !['draft', 'dropped', 'done'].includes(t.status))).toBe(true);
+    }
+
+    const allVisible = filterExportTasks(db.tasks, 'all');
+    expect(allVisible.ok).toBe(true);
+    if (allVisible.ok) {
+      expect(allVisible.tasks.some((t) => t.status === 'done')).toBe(true);
+      expect(allVisible.tasks.every((t) => t.status !== 'draft' && t.status !== 'dropped')).toBe(true);
+    }
+
+    const invalid = filterExportTasks(db.tasks, 'active');
+    expect(invalid.ok).toBe(false);
+  });
+});

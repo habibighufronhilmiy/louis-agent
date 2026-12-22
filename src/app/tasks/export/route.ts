@@ -1,28 +1,19 @@
-import { tasksToCsv } from '@/features/tasks/export';
-import { isOpen, isOverdue } from '@/features/tasks/view';
+import { filterExportTasks, tasksToCsv } from '@/features/tasks/export';
 import { getDb } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
-  const filter = searchParams.get('filter') ?? 'active';
+  const rawFilter = searchParams.get('status') ?? searchParams.get('filter');
 
   const db = await getDb();
-  const nonDraft = db.tasks.filter((t) => t.status !== 'draft');
+  const filtered = filterExportTasks(db.tasks, rawFilter);
+  if (!filtered.ok) {
+    return new Response(filtered.error, { status: 400 });
+  }
 
-  const tasks =
-    filter === 'all'
-      ? nonDraft
-      : filter === 'open'
-        ? nonDraft.filter(isOpen)
-        : filter === 'overdue'
-          ? nonDraft.filter((t) => isOverdue(t))
-          : filter === 'done'
-            ? nonDraft.filter((t) => t.status === 'done')
-            : nonDraft;
-
-  const csv = tasksToCsv(tasks, db.meetings);
+  const csv = tasksToCsv(filtered.tasks, db.meetings);
   return new Response(csv, {
     status: 200,
     headers: {
@@ -32,4 +23,3 @@ export async function GET(request: Request): Promise<Response> {
     },
   });
 }
-
