@@ -190,4 +190,9 @@ describe('decideApproval (gate 2)', () => {
     expect(memoryDb.events).toHaveLength(eventCountAfterFirst);
     expect(sendMailMock).not.toHaveBeenCalled();
   });
+
+  it('records custom PM actor name in audit events when provided', async () => {
+    await decideApproval('a_01', 'reject', { actor: 'Habibi Ghufron' });
+    expect(memoryDb.events.at(-1)?.actor).toBe('Habibi Ghufron');
+  });
 });
