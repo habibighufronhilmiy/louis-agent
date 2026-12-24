@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { updateTaskAction } from '@/app/actions';
+import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import {
   Initials,
@@ -12,9 +13,11 @@ import {
   btnSecondary,
   inputCls,
 } from '@/components/ui';
+import { isPmSession } from '@/features/auth/guard';
 import { dueInfo, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,7 +30,8 @@ export default async function TaskDetailPage({
 }) {
   const { id } = await params;
   const { saved, err } = await searchParams;
-  const db = await getDb();
+  const [db, session] = await Promise.all([getDb(), getSession()]);
+  const canWrite = isPmSession(session);
   const task = db.tasks.find((t) => t.id === id);
   if (!task) notFound();
 
@@ -79,6 +83,9 @@ export default async function TaskDetailPage({
           title="Ubah tugas"
           hint="ganti pemilik, geser tenggat, atau batalkan"
         />
+        {!canWrite ? (
+          <PmOnlyNotice action="mengubah atau membatalkan tugas" next={`/tasks/${task.id}`} />
+        ) : (
         <form action={updateTaskAction} className="space-y-5 py-5">
           <input type="hidden" name="taskId" value={task.id} />
 
@@ -140,6 +147,7 @@ export default async function TaskDetailPage({
             </p>
           </div>
         </form>
+        )}
       </Section>
 
       <Section className="mt-10">

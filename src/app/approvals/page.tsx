@@ -1,4 +1,5 @@
 import { decideApprovalAction, runChaseAction } from '@/app/actions';
+import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import {
   Empty,
@@ -11,10 +12,12 @@ import {
   cx,
 } from '@/components/ui';
 import { approvalNotice } from '@/features/approvals/notice';
+import { isPmSession } from '@/features/auth/guard';
 import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
 import { fmtDate, fmtDateTime } from '@/lib/format';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +25,7 @@ export default async function ApprovalsPage({
   searchParams,
 }: {
   searchParams: Promise<{
+    err?: string;
     sent?: string;
     queued?: string;
     failed?: string;
@@ -35,7 +39,8 @@ export default async function ApprovalsPage({
   }>;
 }) {
   const params = await searchParams;
-  const db = await getDb();
+  const [db, session] = await Promise.all([getDb(), getSession()]);
+  const canWrite = isPmSession(session);
   const pending = db.approvals.filter((a) => a.status === 'pending');
   const decided = db.approvals
     .filter((a) => a.status !== 'pending')
@@ -53,7 +58,7 @@ export default async function ApprovalsPage({
 
       {notice ? (
         <p
-          role="status"
+          role={notice.tone === 'error' ? 'alert' : 'status'}
           className={cx(
             'mt-6 px-4 py-3 text-sm',
             notice.tone === 'error'
@@ -84,19 +89,28 @@ export default async function ApprovalsPage({
         <SectionHead
           title={`${pending.length} menunggu keputusan`}
           action={
-            <form action={runChaseAction} className="flex items-center gap-3">
-              <label className="flex items-center gap-1.5 text-[13px] text-muted">
-                <input type="checkbox" name="force" value="on" className="size-3.5" />
-                Abaikan jam kerja
-              </label>
-              <SubmitButton
-                label="Jalankan penjadwal"
-                pendingLabel="Memeriksa..."
-                className={btnSecondary}
-              />
-            </form>
+            canWrite ? (
+              <form action={runChaseAction} className="flex items-center gap-3">
+                <label className="flex items-center gap-1.5 text-[13px] text-muted">
+                  <input type="checkbox" name="force" value="on" className="size-3.5" />
+                  Abaikan jam kerja
+                </label>
+                <SubmitButton
+                  label="Jalankan penjadwal"
+                  pendingLabel="Memeriksa..."
+                  className={btnSecondary}
+                />
+              </form>
+            ) : undefined
           }
         />
+
+        {!canWrite ? (
+          <PmOnlyNotice
+            action="menjalankan penjadwal dan memutuskan persetujuan"
+            next="/approvals"
+          />
+        ) : null}
 
         {pending.length === 0 ? (
           <Empty>Tidak ada usulan. Louis hanya menagih saat aturan terpenuhi.</Empty>
@@ -143,37 +157,50 @@ export default async function ApprovalsPage({
                   ) : null}
 
                   {extension ? (
-                    <form
-                      action={decideApprovalAction}
-                      className="max-w-[720px] rounded-md border border-line bg-surface"
-                    >
-                      <input type="hidden" name="approvalId" value={approval.id} />
-                      <div className="grid gap-x-3 gap-y-1 px-4 py-3 text-[13px] sm:grid-cols-[120px_1fr]">
-                        <span className="text-muted">Tenggat sekarang</span>
-                        <span className="font-mono">{task?.dueDate ?? 'tanpa tenggat'}</span>
-                        <span className="text-muted">Diusulkan menjadi</span>
-                        <span className="font-mono text-flag">
-                          {approval.proposedDueDate ?? 'tidak diketahui'}
-                        </span>
+                    canWrite ? (
+                      <form
+                        action={decideApprovalAction}
+                        className="max-w-[720px] rounded-md border border-line bg-surface"
+                      >
+                        <input type="hidden" name="approvalId" value={approval.id} />
+                        <div className="grid gap-x-3 gap-y-1 px-4 py-3 text-[13px] sm:grid-cols-[120px_1fr]">
+                          <span className="text-muted">Tenggat sekarang</span>
+                          <span className="font-mono">{task?.dueDate ?? 'tanpa tenggat'}</span>
+                          <span className="text-muted">Diusulkan menjadi</span>
+                          <span className="font-mono text-flag">
+                            {approval.proposedDueDate ?? 'tidak diketahui'}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
+                          <SubmitButton
+                            name="decision"
+                            value="approve"
+                            label="Setujui perpanjangan"
+                            pendingLabel="Menyimpan..."
+                            className={btnPrimary}
+                          />
+                          <SubmitButton
+                            name="decision"
+                            value="reject"
+                            label="Tolak"
+                            pendingLabel="Menyimpan..."
+                            className={btnSecondary}
+                          />
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="max-w-[720px] rounded-md border border-line bg-surface px-4 py-3 text-[13px]">
+                        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[120px_1fr]">
+                          <span className="text-muted">Tenggat sekarang</span>
+                          <span className="font-mono">{task?.dueDate ?? 'tanpa tenggat'}</span>
+                          <span className="text-muted">Diusulkan menjadi</span>
+                          <span className="font-mono text-flag">
+                            {approval.proposedDueDate ?? 'tidak diketahui'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
-                        <SubmitButton
-                          name="decision"
-                          value="approve"
-                          label="Setujui perpanjangan"
-                          pendingLabel="Menyimpan..."
-                          className={btnPrimary}
-                        />
-                        <SubmitButton
-                          name="decision"
-                          value="reject"
-                          label="Tolak"
-                          pendingLabel="Menyimpan..."
-                          className={btnSecondary}
-                        />
-                      </div>
-                    </form>
-                  ) : (
+                    )
+                  ) : canWrite ? (
                     <form
                       action={decideApprovalAction}
                       className="max-w-[720px] rounded-md border border-line bg-surface"
@@ -215,6 +242,18 @@ export default async function ApprovalsPage({
                         />
                       </div>
                     </form>
+                  ) : (
+                    <div className="max-w-[720px] rounded-md border border-line bg-surface">
+                      <div className="grid gap-x-3 gap-y-1 border-b border-line px-4 py-3 text-[13px] sm:grid-cols-[72px_1fr]">
+                        <span className="text-muted">Kepada</span>
+                        <span className="font-mono">{approval.to}</span>
+                        <span className="text-muted">Subjek</span>
+                        <span className="font-medium">{approval.subject}</span>
+                      </div>
+                      <pre className="whitespace-pre-wrap px-4 py-3 font-mono text-[13px] leading-[1.75] text-muted">
+                        {approval.body}
+                      </pre>
+                    </div>
                   )}
                 </li>
               );

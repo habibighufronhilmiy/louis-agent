@@ -59,4 +59,13 @@ describe('banner hasil gerbang 2', () => {
     expect(notice?.message).toContain('Subjek tidak boleh kosong');
     expect(notice?.message).toContain('Tidak ada yang dikirim');
   });
+
+  it('menampilkan pesan galat eksplisit dari parameter err', () => {
+    const notice = approvalNotice({ err: 'Masuk sebagai PM untuk memutuskan persetujuan', sent: '1' });
+    expect(notice).toEqual({
+      tone: 'error',
+      message: 'Masuk sebagai PM untuk memutuskan persetujuan',
+    });
+    expect(approvalNotice({ err: '   ' })).toBeNull();
+  });
 });
