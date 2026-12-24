@@ -49,9 +49,10 @@ sebelum tahap finalisasi karya. Tiga indikator baseline yang digali meliputi:
 > di atas sebagai rencana validasi baseline tanpa menambahkan angka perkiraan]`.
 
 Selama tahap pengembangan dan pengujian teknis untuk kompetisi, seluruh evaluasi
-ekstraksi dan skenario demo menggunakan data sintetis (`src/lib/seed.ts` dan
-`data/eval/`) untuk menjaga privasi dan memastikan tidak ada data pribadi atau
-transkrip klien nyata yang masuk ke repositori.
+ekstraksi (15 transkrip sintetis di `data/eval/`) dan skenario demo
+(`src/lib/seed.ts`) menggunakan data sintetis untuk menjaga privasi dan
+memastikan tidak ada data pribadi atau transkrip klien nyata yang masuk ke
+repositori.
 
 ## B.4 Batasan ruang lingkup
 
@@ -62,6 +63,5 @@ menjadwalkan usulan pengingat dan eskalasi berdasarkan aturan deterministik yang
 menunggu persetujuan manusia (Gerbang 2), serta menyediakan tautan bertoken agar
 anggota dapat menutup tugas dengan bukti tanpa perlu membuat akun baru. Louis
 sengaja tidak dirancang sebagai platform manajemen proyek menyeluruh—fitur
-seperti papan kanban, ruang obrolan internal, transkripsi audio otomatis,
-integrasi kalender libur nasional, dan autentikasi berlapis berada di luar
-cakupan versi kompetisi ini.
+seperti papan kanban, ruang obrolan internal, transkripsi audio otomatis, dan
+integrasi kalender libur nasional berada di luar cakupan versi kompetisi ini.
