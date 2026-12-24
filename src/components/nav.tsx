@@ -26,7 +26,7 @@ export function Nav() {
             aria-current={active ? 'page' : undefined}
             className={cx(
               'relative py-1 text-sm transition-colors',
-              active ? 'text-white' : 'text-brandink/70 hover:text-white'
+              active ? 'text-white' : 'text-brandink/80 hover:text-white'
             )}
           >
             {item.label}

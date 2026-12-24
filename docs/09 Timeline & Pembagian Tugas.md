@@ -73,7 +73,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 - [x] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
   `icon-512.png` dari `src/app/icon.svg`, `viewport.themeColor` (tanpa service
   worker)
-- [ ] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area
+- [x] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area
   bottom nav) + desain poster 1080×1350 dari `docs/poster/konten-poster.md`
 
 ### Rafli — data, QA, materi

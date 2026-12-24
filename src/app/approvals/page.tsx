@@ -182,8 +182,11 @@ export default async function ApprovalsPage({
                       <div className="grid gap-x-3 gap-y-1 border-b border-line px-4 py-3 text-[13px] sm:grid-cols-[72px_1fr]">
                         <span className="text-muted">Kepada</span>
                         <span className="font-mono">{approval.to}</span>
-                        <span className="text-muted">Subjek</span>
+                        <label htmlFor={`subject-${approval.id}`} className="text-muted">
+                          Subjek
+                        </label>
                         <input
+                          id={`subject-${approval.id}`}
                           name="subject"
                           defaultValue={approval.subject}
                           className="w-full bg-transparent font-medium"
