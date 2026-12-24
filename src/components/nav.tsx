@@ -2,31 +2,26 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { getNavItems, isNavItemActive } from '@/components/nav-items';
 import { cx } from '@/components/ui';
+import type { PersonRole } from '@/lib/types';
 
-const NAV = [
-  { href: '/', label: 'Dasbor' },
-  { href: '/tasks', label: 'Tugas' },
-  { href: '/approvals', label: 'Persetujuan' },
-  { href: '/people', label: 'Tim' },
-  { href: '/audit', label: 'Audit' },
-];
-
-export function Nav() {
+export function Nav({ role }: { role?: PersonRole | null }) {
   const pathname = usePathname();
+  const items = getNavItems(role);
 
   return (
     <nav aria-label="Navigasi utama" className="flex items-center gap-4 sm:gap-6">
-      {NAV.map((item) => {
-        const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
+      {items.map((item) => {
+        const active = isNavItemActive(pathname, item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
             className={cx(
-              'relative py-1 text-sm transition-colors',
-              active ? 'text-white' : 'text-brandink/70 hover:text-white'
+              'relative py-1 text-sm transition-colors focus-visible:outline-lime',
+              active ? 'text-white' : 'text-brandink/80 hover:text-white'
             )}
           >
             {item.label}
