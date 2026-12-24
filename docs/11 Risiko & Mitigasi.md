@@ -2,28 +2,29 @@
 
 ## Teknis
 
-**Adapter Supabase belum diuji ke proyek nyata.**
-Dampak: kesalahan nama kolom atau tipe baru muncul saat deploy, bukan saat
-pengembangan.
-Mitigasi: buat proyek Supabase, jalankan `supabase/migrations/0001_init.sql`, dan
-uji alur penuh (ekstraksi → gate 1 → penjadwal → gate 2 → anggota → audit) sebelum
-20 Desember. JSON tetap tersedia sebagai jalur cadangan saat demo.
+**Adapter Supabase pada proyek produksi (sudah teruji).**
+Status: sudah diuji pada proyek Supabase nyata (8 & 10 Des 2026) termasuk
+migrasi `0001`–`0005`, seed, CRUD, cron, Gerbang 2, dan halaman token. JSON
+lokal tetap dipertahankan sebagai fallback pengembangan.
 
 **Model tidak tersedia saat demo.**
 Dampak: ekstraksi jatuh ke aturan deterministik; usulan lebih kasar.
 Mitigasi: fallback memang dirancang sejak awal, keyakinan dibatasi 0,7, dan UI
 menandainya. Skenario ini dilatih dalam latihan tanya jawab, bukan disembunyikan.
 
-**Hasil ekstraksi buruk pada transkrip nyata.**
-Dampak: usulan tidak berguna, juri melihat agen yang tidak bisa diandalkan.
-Mitigasi: uji pada 3 transkrip nyata sebelum 20 Desember, catat hasil di
-`docs/16`. Kalau presisi rendah, perketat prompt dan tambah contoh, bukan
-menurunkan pemeriksaan.
+**Hasil ekstraksi pada transkrip nyata belum teruji.**
+Status: evaluasi 15 transkrip sintetis (17 Des 2026, `docs/16`) mencapai `1,000`
+di seluruh metrik setelah perbaikan prompt, tetapi belum mencakup transkrip
+rapat klien nyata maupun bahasa daerah.
+Mitigasi: gerbang manusia wajib memeriksa setiap usulan beserta kutipannya;
+dataset nyata berizin ditambahkan pasca-lomba tanpa menurunkan ambang kutipan.
 
-**Email masuk spam atau Resend tidak aktif.**
+**Email masuk spam atau Brevo tidak aktif.**
 Dampak: demo terlihat gagal padahal logikanya benar.
-Mitigasi: inbox aplikasi adalah sumber kebenaran; email hanya notifikasi. Saat
-demo, tunjukkan perubahan status dan audit, bukan kotak masuk email.
+Mitigasi: halaman Persetujuan dan audit adalah sumber kebenaran; email lewat
+Brevo hanya kanal notifikasi. Urutan kirim-dulu-baru-ubah-status mencegah tugas
+tercatat `nudged` saat pengiriman gagal (`send_failed`), dan tanpa
+`BREVO_API_KEY` mode demo tetap berjalan jujur (`queued`).
 
 **Cron tidak berjalan saat live demo.**
 Dampak: tidak ada usulan baru yang muncul.
@@ -31,9 +32,19 @@ Mitigasi: tombol "Jalankan penjadwal" di `/approvals`, dengan opsi mengabaikan
 jam kerja. Tidak bergantung pada jadwal Vercel.
 
 **Bug zona waktu.**
-Dampak: tenggat mundur sehari, eskalasi terlalu cepat.
-Mitigasi: satu helper `src/lib/date.ts` untuk semua tanggal lokal, ditutup test.
-Jangan memakai `toISOString()` untuk tanggal kalender.
+Dampak: tenggat mundur sehari, jam kerja atau eskalasi bergeser di server UTC.
+Mitigasi: helper `src/lib/date.ts` (`toDateOnly`, `toDateOnlyInJakarta`) dan
+`Intl.DateTimeFormat` zona `Asia/Jakarta` di `policy.ts` serta `digest.ts`,
+ditutup test dengan instan UTC. Jangan memakai `toISOString()` untuk tanggal
+kalender.
+
+**Autentikasi dan mode demo terbuka.**
+Dampak: saat `NEXT_PUBLIC_SUPABASE_ANON_KEY` dikosongkan untuk demo, sesi PM
+demo aktif secara otomatis.
+Mitigasi: di lingkungan ber-auth, `requirePm()` menolak seluruh aksi tulis dari
+pengunjung tanpa sesi, peran `member`, atau anggota nonaktif (`active: false`);
+tautan `/t/[token]` tetap terproteksi HMAC-SHA256 dan membedakan peran `m` vs
+`v` (hanya baca).
 
 **Penulisan snapshot penuh di adapter Supabase.**
 Dampak: `save()` pada `src/lib/db/supabase-store.ts` masih melakukan upsert
