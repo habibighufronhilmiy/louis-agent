@@ -59,7 +59,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 
 ### Radit — frontend, UX
 
-- [ ] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
+- [x] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
   pesan galat, state auth belum dikonfigurasi), `/register`, `/tasks/mine`;
   header Masuk/Keluar + nama; bottom nav anggota menampilkan "Saya"
 - [ ] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol

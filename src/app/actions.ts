@@ -1,10 +1,12 @@
 'use server';
 
+import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { runChase } from '@/features/agent/chase';
 import { POLICY } from '@/features/agent/policy';
 import { decideApproval } from '@/features/approvals/service';
+import { safeNextPath, translateAuthError } from '@/features/auth/view';
 import {
   approveDrafts,
   createMeeting,
@@ -16,7 +18,9 @@ import { editTask } from '@/features/tasks/edit';
 import { createPerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
+import { env } from '@/lib/env';
 import { getSession, type SessionUser } from '@/lib/session';
+import { createServerAuthClient, isAuthEnabled } from '@/lib/supabase/auth';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -24,7 +28,20 @@ function text(formData: FormData, key: string, fallback = ''): string {
 }
 
 function revalidateAll(): void {
-  for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
+  for (const path of ['/', '/tasks', '/tasks/mine', '/approvals', '/audit', '/people']) {
+    revalidatePath(path);
+  }
+}
+
+async function resolveOrigin(): Promise<string> {
+  const hdrs = await headers();
+  const host = hdrs.get('x-forwarded-host') || hdrs.get('host');
+  if (host) {
+    const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
+    const proto = hdrs.get('x-forwarded-proto') || (isLocal ? 'http' : 'https');
+    return `${proto}://${host}`;
+  }
+  return env.siteUrl.replace(/\/$/, '');
 }
 
 async function requirePmOrRedirect(errorUrl: string): Promise<SessionUser> {
@@ -169,4 +186,114 @@ export async function createPersonAction(formData: FormData): Promise<void> {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
   redirect('/people?saved=1');
+}
+
+export async function loginAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/login?err=notconfigured');
+  }
+
+  const email = text(formData, 'email').trim();
+  const password = text(formData, 'password');
+  if (!email || !password) {
+    redirect(
+      `/login?err=missing&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
+    );
+  }
+
+  const supabase = await createServerAuthClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    redirect(
+      `/login?err=${encodeURIComponent(translateAuthError(error.message))}&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
+    );
+  }
+
+  const session = await getSession();
+  if (!session) {
+    await supabase.auth.signOut();
+    redirect(`/login?err=inactive&email=${encodeURIComponent(email)}`);
+  }
+
+  revalidateAll();
+  if (session.role === 'member' && next === '/') {
+    redirect('/tasks/mine');
+  }
+  redirect(next);
+}
+
+export async function googleLoginAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/login?err=notconfigured');
+  }
+
+  const origin = await resolveOrigin();
+  const supabase = await createServerAuthClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error || !data.url) {
+    redirect('/login?err=google');
+  }
+  redirect(data.url);
+}
+
+export async function registerAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/register?err=notconfigured');
+  }
+
+  const name = text(formData, 'name').trim();
+  const email = text(formData, 'email').trim();
+  const password = text(formData, 'password');
+
+  if (!name || !email || !password) {
+    redirect(
+      `/register?err=missing&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+  if (password.length < 6) {
+    redirect(
+      `/register?err=short_password&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+
+  const origin = await resolveOrigin();
+  const supabase = await createServerAuthClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name },
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error) {
+    redirect(
+      `/register?err=${encodeURIComponent(translateAuthError(error.message))}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+
+  revalidateAll();
+  if (data.session) {
+    redirect('/tasks/mine');
+  }
+  redirect(`/login?msg=registered&email=${encodeURIComponent(email)}`);
+}
+
+export async function logoutAction(): Promise<void> {
+  if (isAuthEnabled()) {
+    const supabase = await createServerAuthClient();
+    await supabase.auth.signOut();
+  }
+  revalidateAll();
+  redirect('/login?msg=signedout');
 }
