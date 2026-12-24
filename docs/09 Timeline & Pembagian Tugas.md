@@ -65,7 +65,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 - [ ] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
   Nonaktifkan/Aktifkan, tandai nonaktif, pilihan atasan dari `activePeople`,
   pilihan peran di form tambah, info undangan email; form hanya untuk PM
-- [ ] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
+- [x] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
   `/meetings/new`, `/meetings/[id]`, `/tasks/[id]`, `/approvals`, `/people`
   diganti pesan "Masuk sebagai PM" untuk non-PM; pesan `err` di `/approvals`
 - [ ] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di

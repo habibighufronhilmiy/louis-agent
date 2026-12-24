@@ -7,6 +7,7 @@ export type Notice = { tone: NoticeTone; message: string };
  * service supaya halaman tetap tipis dan pesannya bisa diuji tanpa server.
  */
 export type ApprovalResultParams = {
+  err?: string;
   sent?: string;
   queued?: string;
   failed?: string;
@@ -19,10 +20,17 @@ export type ApprovalResultParams = {
 };
 
 /**
- * Satu banner mewakili satu hasil. Kegagalan kirim dan input kosong diperiksa
- * lebih dulu, karena pengguna harus tahu tidak ada yang keluar.
+ * Satu banner mewakili satu hasil. Galat eksplisit, kegagalan kirim, dan input
+ * kosong diperiksa lebih dulu, karena pengguna harus tahu tidak ada yang keluar.
  */
 export function approvalNotice(params: ApprovalResultParams): Notice | null {
+  if (params.err?.trim()) {
+    return {
+      tone: 'error',
+      message: params.err.trim(),
+    };
+  }
+
   if (params.invalid !== undefined) {
     const reason = params.reason?.trim() || 'isian tidak lengkap';
     return {
