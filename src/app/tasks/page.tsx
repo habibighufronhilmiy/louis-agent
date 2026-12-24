@@ -38,13 +38,14 @@ export default async function TasksPage({
         Semua yang pernah dijanjikan.
       </PageTitle>
 
-      <nav aria-label="Filter tugas" className="mt-8 flex gap-5 border-b border-line">
+      <nav aria-label="Filter tugas" className="mt-8 flex flex-wrap gap-5 border-b border-line">
         {FILTERS.map((filter) => (
           <Link
             key={filter.key}
             href={`/tasks?status=${filter.key}`}
+            aria-current={status === filter.key ? 'page' : undefined}
             className={cx(
-              '-mb-px border-b-2 pb-2 text-[13px] transition-colors',
+              '-mb-px inline-flex min-h-11 items-center border-b-2 text-[13px] transition-colors',
               status === filter.key
                 ? 'border-brand text-ink'
                 : 'border-transparent text-muted hover:text-ink'
@@ -69,12 +70,12 @@ export default async function TasksPage({
                   <Initials name={task.ownerName} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-medium">
-                      <a
+                      <Link
                         href={`/tasks/${task.id}`}
                         className="transition-colors hover:text-brand"
                       >
                         {task.title}
-                      </a>
+                      </Link>
                     </p>
                     <p className="mt-0.5 text-[13px] text-muted">
                       {task.ownerName}
