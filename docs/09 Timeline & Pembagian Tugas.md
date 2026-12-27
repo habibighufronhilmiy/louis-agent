@@ -68,7 +68,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 - [x] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
   `/meetings/new`, `/meetings/[id]`, `/tasks/[id]`, `/approvals`, `/people`
   diganti pesan "Masuk sebagai PM" untuk non-PM; pesan `err` di `/approvals`
-- [ ] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
+- [x] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
   `/audit`, tombol "Unduh CSV" di `/tasks`
 - [x] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
   `icon-512.png` dari `src/app/icon.svg`, `viewport.themeColor` (tanpa service
