@@ -11,6 +11,11 @@ import {
   extractMeeting,
   type DraftEdit,
 } from '@/features/meetings/service';
+import {
+  attachTranscript,
+  createOnlineMeeting,
+  sendOnlineInvites,
+} from '@/features/meetings/online';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
 import { editTask } from '@/features/tasks/edit';
 import { createPerson } from '@/features/people/service';
@@ -169,4 +174,51 @@ export async function createPersonAction(formData: FormData): Promise<void> {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
   redirect('/people?saved=1');
+}
+
+export async function createOnlineMeetingAction(formData: FormData): Promise<void> {
+  const session = await requirePmOrRedirect(
+    `/meetings/online?err=${encodeURIComponent('Masuk sebagai PM untuk membuat rapat online')}`
+  );
+  const attendeeIds = formData
+    .getAll('attendees')
+    .filter((value): value is string => typeof value === 'string');
+
+  const result = await createOnlineMeeting({
+    title: text(formData, 'title'),
+    date: text(formData, 'date'),
+    startTime: text(formData, 'startTime'),
+    durationMinutes: Number(text(formData, 'durationMinutes') || '60'),
+    attendeeIds,
+  });
+  if (!result.ok) {
+    redirect(`/meetings/online?err=${encodeURIComponent(result.error)}`);
+  }
+
+  const db = await getDb();
+  const invites = await sendOnlineInvites(result.meeting, db.people, session.name);
+  revalidateAll();
+  revalidatePath(`/meetings/${result.meeting.id}`);
+
+  const params = new URLSearchParams({
+    saved: 'online',
+    invited: String(invites.sent),
+    failed: String(invites.failed),
+  });
+  if (invites.skipped) params.set('reason', invites.skipped);
+  redirect(`/meetings/${result.meeting.id}?${params.toString()}`);
+}
+
+export async function attachTranscriptAction(formData: FormData): Promise<void> {
+  const meetingId = text(formData, 'meetingId');
+  await requirePmOrRedirect(
+    `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menyimpan transkrip')}`
+  );
+  const result = await attachTranscript(meetingId, text(formData, 'transcript'));
+  revalidateAll();
+  revalidatePath(`/meetings/${meetingId}`);
+  if (!result.ok) {
+    redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect(`/meetings/${meetingId}?saved=transcript`);
 }

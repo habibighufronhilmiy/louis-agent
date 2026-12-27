@@ -84,5 +84,6 @@ biaya nol.
 
 ## Di luar lingkup
 
-Transkripsi audio, integrasi kalender, bot pesan instan, multi-tenant,
-pembayaran, dan aplikasi mobile.
+Transkripsi audio, sinkronisasi kalender dua arah, bot pesan instan,
+multi-tenant, pembayaran, dan aplikasi mobile. Tautan rapat online ringan
+(ruang Jitsi Meet publik + undangan `.ics` satu arah) termasuk fitur tambahan.

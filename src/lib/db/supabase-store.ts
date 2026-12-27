@@ -48,6 +48,10 @@ function meetingToRow(m: Meeting): Row {
     status: m.status,
     trace: m.trace,
     created_at: m.createdAt,
+    start_time: m.startTime ?? null,
+    duration_minutes: m.durationMinutes ?? null,
+    meeting_url: m.meetingUrl ?? null,
+    attendee_ids: m.attendeeIds ?? [],
   };
 }
 
@@ -60,6 +64,13 @@ function meetingFromRow(r: Row): Meeting {
     status: r.status as Meeting['status'],
     trace: (r.trace as TraceStep[]) ?? [],
     createdAt: String(r.created_at),
+    startTime: (r.start_time as string | null) ?? null,
+    durationMinutes:
+      r.duration_minutes === null || r.duration_minutes === undefined
+        ? null
+        : Number(r.duration_minutes),
+    meetingUrl: (r.meeting_url as string | null) ?? null,
+    attendeeIds: Array.isArray(r.attendee_ids) ? r.attendee_ids.map(String) : [],
   };
 }
 

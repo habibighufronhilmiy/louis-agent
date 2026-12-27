@@ -1,10 +1,19 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { approveDraftsAction, extractMeetingAction } from '@/app/actions';
+import { approveDraftsAction, attachTranscriptAction, extractMeetingAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
-import { Empty, Initials, Section, SectionHead, StatusText, btnPrimary } from '@/components/ui';
+import {
+  Empty,
+  Initials,
+  Section,
+  SectionHead,
+  StatusText,
+  btnPrimary,
+  btnSecondary,
+} from '@/components/ui';
 import { Gate1Form } from '@/features/meetings/gate1-form';
 import { isLowConfidence } from '@/features/meetings/gate1';
+import { formatMeetingDate } from '@/features/meetings/online';
 import { dueInfo } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDate, fmtDateTime } from '@/lib/format';
@@ -16,13 +25,25 @@ export default async function MeetingDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; err?: string }>;
+  searchParams: Promise<{
+    saved?: string;
+    err?: string;
+    invited?: string;
+    failed?: string;
+    reason?: string;
+  }>;
 }) {
   const { id } = await params;
-  const { saved, err } = await searchParams;
+  const { saved, err, invited, failed, reason } = await searchParams;
   const db = await getDb();
   const meeting = db.meetings.find((m) => m.id === id);
   if (!meeting) notFound();
+
+  const online = Boolean(meeting.meetingUrl && meeting.startTime);
+  const hasTranscript = meeting.transcript.trim().length >= 40;
+  const attendees = (meeting.attendeeIds ?? [])
+    .map((personId) => db.people.find((p) => p.id === personId))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const drafts = db.tasks.filter((t) => t.meetingId === id && t.status === 'draft');
   const committed = db.tasks.filter(
@@ -50,14 +71,31 @@ export default async function MeetingDetailPage({
         <span className="text-[13px] text-muted">{statusWord}</span>
       </header>
       <p className="mt-2 font-mono text-[13px] text-muted tnum">
-        {fmtDate(meeting.date)}, {meeting.transcript.length} karakter transkrip
+        {online
+          ? `${formatMeetingDate(meeting.date)}, ${meeting.startTime} WIB, ${meeting.durationMinutes ?? 60} menit`
+          : `${fmtDate(meeting.date)}, ${meeting.transcript.length} karakter transkrip`}
         {dropped > 0 ? `, ${dropped} usulan dibuang` : ''}
       </p>
 
-      {saved ? (
+      {saved === '1' ? (
         <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
           Tugas aktif. Louis akan menagih mengikuti aturan, dan setiap pengingat tetap menunggu
           persetujuanmu.
+        </p>
+      ) : null}
+
+      {saved === 'online' ? (
+        <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+          Ruang online dibuat.
+          {invited && Number(invited) > 0 ? ` Undangan terkirim ke ${invited} peserta.` : ''}
+          {failed && Number(failed) > 0 ? ` ${failed} undangan gagal dikirim.` : ''}
+          {reason ? ` Undangan tidak dikirim: ${reason}.` : ''}
+        </p>
+      ) : null}
+
+      {saved === 'transcript' ? (
+        <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+          Transkrip tersimpan. Jalankan Louis untuk menyaring komitmen.
         </p>
       ) : null}
 
@@ -70,7 +108,76 @@ export default async function MeetingDetailPage({
         </p>
       ) : null}
 
-      {meeting.status === 'drafted' ? (
+      {online ? (
+        <Section className="mt-8">
+          <SectionHead
+            title="Rapat online"
+            hint={`${meeting.startTime} WIB, ${meeting.durationMinutes ?? 60} menit`}
+          />
+          <div className="space-y-4 py-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={meeting.meetingUrl ?? '#'}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={btnPrimary}
+              >
+                Buka ruang online
+              </a>
+              <a href={`/meetings/${meeting.id}/ics`} className={btnSecondary}>
+                Unduh kalender (.ics)
+              </a>
+            </div>
+            <p className="break-all font-mono text-[12px] text-muted">{meeting.meetingUrl}</p>
+            <div>
+              <p className="text-[13px] text-muted">Peserta diundang:</p>
+              {attendees.length === 0 ? (
+                <p className="mt-1 text-[13px] text-muted">
+                  Belum ada peserta dipilih. Bagikan tautan di atas secara manual.
+                </p>
+              ) : (
+                <ul className="mt-1 space-y-1 text-[13px]">
+                  {attendees.map((person) => (
+                    <li key={person.id}>
+                      <span className="font-medium">{person.name}</span>{' '}
+                      <span className="font-mono text-[12px] text-muted">{person.email}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <p className="text-[13px] leading-relaxed text-muted">
+              Ruang ini memakai Jitsi Meet publik; siapa pun yang memiliki tautan dapat bergabung.
+            </p>
+          </div>
+        </Section>
+      ) : null}
+
+      {online && !hasTranscript ? (
+        <Section className="mt-8">
+          <SectionHead
+            title="Tempel transkrip setelah rapat"
+            hint="minimal 40 karakter, supaya Louis bisa menyaring komitmen"
+          />
+          <form action={attachTranscriptAction} className="space-y-4 py-5">
+            <input type="hidden" name="meetingId" value={meeting.id} />
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] text-muted">Transkrip rapat</span>
+              <textarea
+                name="transcript"
+                required
+                minLength={40}
+                rows={10}
+                placeholder="Tempel transkrip rapat di sini setelah rapat selesai"
+                className="w-full rounded-md border border-line bg-surface px-3 py-3 font-mono text-[13px] leading-[1.8] transition-colors hover:border-ink/25"
+              />
+            </label>
+            <SubmitButton label="Simpan transkrip" pendingLabel="Menyimpan..." className={btnPrimary} />
+          </form>
+        </Section>
+      ) : null}
+
+      {meeting.status === 'drafted' && hasTranscript ? (
         <Section className="mt-8">
           <SectionHead
             title="Ekstraksi tindak lanjut"

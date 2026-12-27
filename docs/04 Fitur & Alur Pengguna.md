@@ -5,7 +5,9 @@
 | Route | Untuk siapa | Isi |
 | --- | --- | --- |
 | `/` | PM | Angka ringkas, tugas yang perlu perhatian, daftar rapat |
-| `/meetings/new` | PM | Form judul, tanggal, transkrip |
+| `/meetings/new` | PM | Form judul, tanggal, transkrip; tautan ke rapat online |
+| `/meetings/online` | PM | Form rapat online: judul, tanggal, jam WIB, durasi, peserta |
+| `/meetings/[id]/ics` | Publik | Unduhan berkas kalender `.ics` untuk rapat online |
 | `/meetings/[id]` | PM | Jejak agen, tombol ekstraksi, gate 1, tugas hasil rapat |
 | `/tasks` | PM | Filter semua/terbuka/lewat tenggat/selesai |
 | `/approvals` | PM | Gate 2, tombol jalankan penjadwal |
@@ -35,6 +37,23 @@ Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
    keyakinan, dan tanda berulang.
 5. PM mengubah atau membuang, lalu **Setujui & aktifkan**.
 6. Tugas pindah ke `/tasks` dengan status `assigned`.
+
+## Alur PM: rapat online
+
+1. Dari `/meetings/new` atau langsung ke `/meetings/online`, PM mengisi judul,
+   tanggal, jam mulai (WIB), durasi (30/60/90/120 menit), dan memilih peserta
+   aktif dari direktori Tim.
+2. Louis membuat ruang Jitsi Meet publik dengan kode acak
+   (`https://meet.jit.si/louis-<kode>`) dan menyimpannya sebagai rapat `drafted`
+   tanpa transkrip.
+3. Bila `BREVO_API_KEY` aktif, undangan berisi jadwal, tautan ruang, dan tautan
+   `.ics` dikirim ke email peserta. Tanpa kunci, tautan tetap tampil di halaman
+   rapat untuk dibagikan manual (status undangan jujur ditampilkan).
+4. Peserta bergabung lewat tombol **Buka ruang online** atau kalender masing-masing
+   (**Unduh kalender (.ics)**).
+5. Setelah rapat, PM menempel transkrip di halaman rapat, lalu menjalankan
+   ekstraksi seperti biasa. Batasan: Jitsi publik berarti siapa pun yang punya
+   tautan bisa masuk; rekaman tidak otomatis menjadi transkrip.
 
 ## Alur PM: menagih
 
