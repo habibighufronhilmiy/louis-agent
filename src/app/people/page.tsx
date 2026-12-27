@@ -1,4 +1,5 @@
 import { createPersonAction } from '@/app/actions';
+import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import {
   Empty,
@@ -8,7 +9,9 @@ import {
   btnPrimary,
   inputCls,
 } from '@/components/ui';
+import { isPmSession } from '@/features/auth/guard';
 import { getDb } from '@/lib/db';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +21,8 @@ export default async function PeoplePage({
   searchParams: Promise<{ saved?: string; err?: string }>;
 }) {
   const { saved, err } = await searchParams;
-  const db = await getDb();
+  const [db, session] = await Promise.all([getDb(), getSession()]);
+  const canWrite = isPmSession(session);
   const byId = new Map(db.people.map((person) => [person.id, person]));
 
   return (
@@ -71,6 +75,9 @@ export default async function PeoplePage({
 
       <Section className="mt-10">
         <SectionHead title="Tambah orang" hint="nama, email, dan atasan" />
+        {!canWrite ? (
+          <PmOnlyNotice action="menambah anggota tim" next="/people" />
+        ) : (
         <form action={createPersonAction} className="grid gap-5 py-5 sm:grid-cols-3">
           <label className="block">
             <span className="mb-1.5 block text-[13px] text-muted">Nama</span>
@@ -101,6 +108,7 @@ export default async function PeoplePage({
             <SubmitButton label="Tambah anggota" pendingLabel="Menyimpan..." className={btnPrimary} />
           </div>
         </form>
+        )}
       </Section>
     </div>
   );
