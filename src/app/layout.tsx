@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
-import { Nav } from '@/components/nav';
+import { logoutAction } from '@/app/actions';
 import { BottomNav } from '@/components/bottom-nav';
+import { Nav } from '@/components/nav';
+import { getSession, type SessionUser } from '@/lib/session';
+import { isAuthEnabled } from '@/lib/supabase/auth';
 import './globals.css';
 
 const sans = IBM_Plex_Sans({
@@ -29,34 +32,85 @@ export const viewport: Viewport = {
   themeColor: '#0e3b2e',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+async function readLayoutSession(): Promise<SessionUser | null> {
+  try {
+    return await getSession();
+  } catch {
+    return null;
+  }
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const authEnabled = isAuthEnabled();
+  const session = await readLayoutSession();
+
   return (
     <html lang="id" className={`${sans.variable} ${mono.variable}`}>
       <body>
         <header className="bg-brand">
-          <div className="mx-auto flex h-14 max-w-5xl items-center gap-5 px-6 sm:h-16">
-            <Link href="/" className="flex items-baseline gap-2 text-white">
+          <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-6 sm:h-16 sm:gap-5">
+            <Link
+              href="/"
+              className="flex shrink-0 items-baseline gap-2 text-white focus-visible:outline-lime"
+            >
               <span className="text-xl font-semibold tracking-tight">Louis</span>
-              <span className="hidden text-xs text-brandink/60 sm:inline">
+              <span className="hidden text-xs text-brandink/75 lg:inline">
                 tindak lanjut rapat
               </span>
             </Link>
             <div className="hidden sm:block">
-              <Nav />
+              <Nav role={session?.role ?? null} />
             </div>
-            <Link
-              href="/meetings/new"
-              className="ml-auto inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 sm:px-4"
-            >
-              Rapat baru
-            </Link>
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              {session ? (
+                <>
+                  <Link
+                    href="/tasks/mine"
+                    className="hidden max-w-[140px] truncate text-xs text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime md:inline"
+                    title={`${session.name} (${session.role === 'pm' ? 'PM' : 'Anggota'})`}
+                  >
+                    {session.name}
+                  </Link>
+                  {authEnabled ? (
+                    <form action={logoutAction}>
+                      <button
+                        type="submit"
+                        className="inline-flex h-9 items-center rounded-md px-2.5 text-xs font-medium text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime"
+                      >
+                        Keluar
+                      </button>
+                    </form>
+                  ) : (
+                    <Link
+                      href="/login"
+                      className="inline-flex h-9 items-center rounded-md px-2.5 text-xs font-medium text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime"
+                    >
+                      Masuk
+                    </Link>
+                  )}
+                  <Link
+                    href={session.role === 'member' ? '/tasks/mine' : '/meetings/new'}
+                    className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 focus-visible:outline-white sm:px-4"
+                  >
+                    {session.role === 'member' ? 'Tugas saya' : 'Rapat baru'}
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/login"
+                  className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 focus-visible:outline-white sm:px-4"
+                >
+                  Masuk
+                </Link>
+              )}
+            </div>
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-6 pb-24 pt-10 sm:pb-10">{children}</main>
         <footer className="mx-auto hidden max-w-5xl px-6 pb-12 text-xs text-muted sm:block">
           Data demo sintetis. Louis tidak pernah mengirim pesan tanpa persetujuan manusia.
         </footer>
-        <BottomNav />
+        <BottomNav role={session?.role ?? null} />
       </body>
     </html>
   );
