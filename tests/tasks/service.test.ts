@@ -99,4 +99,22 @@ describe('submitTaskStatus', () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain('Bukti');
   });
+
+  it('mendukung perpanjangan fleksibel 1-7 hari dan menolak di luar rentang', async () => {
+    state.db = makeDb(makeTask({ dueDate: '2026-12-10' }));
+    const oneDay = await submitTaskStatus('token', 'extension', '', 1);
+    expect(oneDay).toEqual({ ok: true });
+    expect(state.db?.approvals[0]?.proposedDueDate).toBe('2026-12-11');
+
+    state.db = makeDb(makeTask({ dueDate: '2026-12-10' }));
+    const sevenDays = await submitTaskStatus('token', 'extension', '', 7);
+    expect(sevenDays).toEqual({ ok: true });
+    expect(state.db?.approvals[0]?.proposedDueDate).toBe('2026-12-17');
+
+    for (const invalid of [0, 8, 1.5, Number.NaN]) {
+      const res = await submitTaskStatus('token', 'extension', '', invalid);
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.error).toContain('1 sampai 7 hari');
+    }
+  });
 });

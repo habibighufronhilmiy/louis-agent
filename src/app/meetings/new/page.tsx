@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { createMeetingAction } from '@/app/actions';
+import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import { PageTitle, Section, SectionHead, btnPrimary, inputCls } from '@/components/ui';
+import { isPmSession } from '@/features/auth/guard';
 import { today } from '@/lib/date';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,8 +26,13 @@ export default async function NewMeetingPage({
   searchParams: Promise<{ err?: string; sample?: string }>;
 }) {
   const params = await searchParams;
+  const canWrite = isPmSession(await getSession());
   const transcript = params.sample ? SAMPLE : '';
   const dateDefault = today();
+  const errorMessage =
+    params.err === '1'
+      ? 'Judul wajib diisi dan transkrip minimal 40 karakter.'
+      : (params.err?.trim() ?? '');
 
   return (
     <div>
@@ -38,17 +46,20 @@ export default async function NewMeetingPage({
         </PageTitle>
       </div>
 
-      {params.err ? (
+      {errorMessage ? (
         <p
           role="alert"
           className="mt-6 rounded-md border border-danger/30 bg-flagsoft px-4 py-3 text-sm text-danger"
         >
-          Judul wajib diisi dan transkrip minimal 40 karakter.
+          {errorMessage}
         </p>
       ) : null}
 
       <Section className="mt-8">
         <SectionHead title="Transkrip" hint="teks rapat, notulen, atau hasil transkripsi" />
+        {!canWrite ? (
+          <PmOnlyNotice action="membuat rapat baru" next="/meetings/new" />
+        ) : (
         <form action={createMeetingAction} className="space-y-5 py-5">
           <div className="grid gap-5 sm:grid-cols-[1fr_180px]">
             <label className="block">
@@ -92,6 +103,7 @@ export default async function NewMeetingPage({
             </Link>
           </div>
         </form>
+        )}
       </Section>
     </div>
   );
