@@ -98,6 +98,10 @@ Lihat `.env.example`.
 | `GEMINI_API_KEY` | tidak | Mengaktifkan ekstraksi dengan model |
 | `SUPABASE_URL` | tidak | Mengaktifkan penyimpanan Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | tidak | Kunci service role, hanya di server |
+| `NEXT_PUBLIC_SUPABASE_URL` | tidak | URL proyek Supabase untuk login klien/SSR |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | tidak | Mengaktifkan login Supabase Auth (kosong = mode demo terbuka) |
+| `DEMO_PM_EMAIL` | tidak | Email akun PM uji juri yang ditampilkan di `/login` dan dibuat lewat `npm run setup:auth` |
+| `DEMO_PM_PASSWORD` | tidak | Kata sandi akun PM uji juri (minimal 6 karakter, disiapkan lewat `npm run setup:auth`) |
 | `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback |
 | `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
 | `BREVO_API_KEY` | tidak | Mengirim email sungguhan |
@@ -134,8 +138,9 @@ npm run lint      # eslint
 npm test          # unit test
 npm run typecheck # TypeScript
 npm run build     # build produksi
-npm run seed      # hapus data demo, lalu mulai ulang server
-npm run smoke     # cek route utama (server harus berjalan)
+npm run seed       # hapus data demo, lalu mulai ulang server
+npm run setup:auth # verifikasi Supabase Auth dan buat/perbarui akun uji juri (DEMO_PM_*)
+npm run smoke      # cek route utama (server harus berjalan)
 npm run shots     # ambil tangkapan layar ke docs/screenshots
 ```
 

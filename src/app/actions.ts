@@ -1,12 +1,11 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { runChase } from '@/features/agent/chase';
 import { POLICY } from '@/features/agent/policy';
 import { decideApproval } from '@/features/approvals/service';
-import { safeNextPath, translateAuthError } from '@/features/auth/view';
+import { resolveAuthOrigin, safeNextPath, translateAuthError } from '@/features/auth/view';
 import {
   approveDrafts,
   createMeeting,
@@ -31,17 +30,6 @@ function revalidateAll(): void {
   for (const path of ['/', '/tasks', '/tasks/mine', '/approvals', '/audit', '/people']) {
     revalidatePath(path);
   }
-}
-
-async function resolveOrigin(): Promise<string> {
-  const hdrs = await headers();
-  const host = hdrs.get('x-forwarded-host') || hdrs.get('host');
-  if (host) {
-    const isLocal = host.startsWith('localhost') || host.startsWith('127.0.0.1');
-    const proto = hdrs.get('x-forwarded-proto') || (isLocal ? 'http' : 'https');
-    return `${proto}://${host}`;
-  }
-  return env.siteUrl.replace(/\/$/, '');
 }
 
 async function requirePmOrRedirect(errorUrl: string): Promise<SessionUser> {
@@ -229,7 +217,7 @@ export async function googleLoginAction(formData: FormData): Promise<void> {
     redirect('/login?err=notconfigured');
   }
 
-  const origin = await resolveOrigin();
+  const origin = resolveAuthOrigin(env.siteUrl);
   const supabase = await createServerAuthClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
@@ -265,7 +253,7 @@ export async function registerAction(formData: FormData): Promise<void> {
     );
   }
 
-  const origin = await resolveOrigin();
+  const origin = resolveAuthOrigin(env.siteUrl);
   const supabase = await createServerAuthClient();
   const { data, error } = await supabase.auth.signUp({
     email,

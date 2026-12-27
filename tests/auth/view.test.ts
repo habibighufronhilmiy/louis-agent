@@ -3,6 +3,7 @@ import {
   filterMyTasks,
   loginErrorMessage,
   registerErrorMessage,
+  resolveAuthOrigin,
   safeNextPath,
   translateAuthError,
 } from '@/features/auth/view';
@@ -33,6 +34,18 @@ function makeTask(patch: Partial<Task> = {}): Task {
 }
 
 describe('helper tampilan autentikasi (R1)', () => {
+  it('menormalkan origin auth hanya dari siteUrl valid', () => {
+    expect(resolveAuthOrigin('https://louis-agent.vercel.app/')).toBe(
+      'https://louis-agent.vercel.app'
+    );
+    expect(resolveAuthOrigin('https://louis-agent.vercel.app/extra/path')).toBe(
+      'https://louis-agent.vercel.app'
+    );
+    expect(resolveAuthOrigin('http://localhost:3000')).toBe('http://localhost:3000');
+    expect(resolveAuthOrigin('javascript:alert(1)')).toBe('http://localhost:3000');
+    expect(resolveAuthOrigin('')).toBe('http://localhost:3000');
+  });
+
   it('menyaring tujuan redirect agar aman dan tidak melingkar', () => {
     expect(safeNextPath('/tasks/mine')).toBe('/tasks/mine');
     expect(safeNextPath('/approvals?queued=1')).toBe('/approvals?queued=1');

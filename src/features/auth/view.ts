@@ -1,6 +1,19 @@
 import type { SessionUser } from '@/lib/session';
 import type { Task } from '@/lib/types';
 
+export function resolveAuthOrigin(siteUrl: string): string {
+  const fallback = 'http://localhost:3000';
+  const raw = siteUrl.trim();
+  if (!raw) return fallback;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return fallback;
+    return parsed.origin;
+  } catch {
+    return fallback;
+  }
+}
+
 export function safeNextPath(next: string | null | undefined): string {
   if (!next || !next.startsWith('/') || next.startsWith('//')) return '/';
   if (next === '/login' || next.startsWith('/login?') || next === '/register' || next.startsWith('/register?')) {

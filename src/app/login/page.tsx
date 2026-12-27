@@ -3,6 +3,7 @@ import { googleLoginAction, loginAction, logoutAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
 import { PageTitle, Section, SectionHead, btnPrimary, btnSecondary, cx, inputCls } from '@/components/ui';
 import { loginErrorMessage, safeNextPath } from '@/features/auth/view';
+import { env } from '@/lib/env';
 import { currentUser, getSession } from '@/lib/session';
 import { isAuthEnabled } from '@/lib/supabase/auth';
 
@@ -26,8 +27,8 @@ export default async function LoginPage({
         ? 'Kamu sudah keluar dari sesi sebelumnya.'
         : '';
 
-  const demoPmEmail = process.env.DEMO_PM_EMAIL?.trim() || '';
-  const demoPmPassword = process.env.DEMO_PM_PASSWORD?.trim() || '';
+  const demoPmEmail = (process.env.DEMO_PM_EMAIL || env.demoPmEmail).trim();
+  const demoPmPassword = (process.env.DEMO_PM_PASSWORD || env.demoPmPassword).trim();
 
   return (
     <div className="mx-auto max-w-md">
@@ -192,10 +193,11 @@ export default async function LoginPage({
             </p>
           ) : (
             <p className="text-muted">
-              Akun PM bawaan di direktori seed adalah{' '}
-              <span className="font-mono text-ink">{currentUser.email}</span>. Juri dapat masuk
-              memakai akun uji yang disiapkan panitia/tim, login Google, atau mendaftar sebagai
-              anggota baru untuk menguji tampilan non-PM.
+              Akun uji juri belum disiapkan pada environment ini (
+              <code className="font-mono text-[12px]">DEMO_PM_EMAIL</code> dan{' '}
+              <code className="font-mono text-[12px]">DEMO_PM_PASSWORD</code> belum diisi; jalankan{' '}
+              <code className="font-mono text-[12px]">npm run setup:auth</code> setelah mengisinya).
+              Sementara itu, kamu bisa masuk memakai Google atau mendaftar sebagai anggota baru.
             </p>
           )}
         </div>
