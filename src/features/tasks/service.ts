@@ -16,7 +16,8 @@ export type SubmitResult = { ok: true } | { ok: false; error: string };
 export async function submitTaskStatus(
   token: string,
   action: TaskAction,
-  evidence: string
+  evidence: string,
+  days = 3
 ): Promise<SubmitResult> {
   const verified = verifyTaskToken(token);
   if (!verified || verified.role !== 'member') {
@@ -27,6 +28,9 @@ export async function submitTaskStatus(
   const note = evidence.trim();
   if (action === 'done' && note.length < 3) {
     return { ok: false, error: 'Bukti wajib diisi sebelum menandai selesai' };
+  }
+  if (action === 'extension' && (!Number.isInteger(days) || days < 1 || days > 7)) {
+    return { ok: false, error: 'Perpanjangan harus antara 1 sampai 7 hari' };
   }
 
   return mutate((db) => {
@@ -73,7 +77,7 @@ export async function submitTaskStatus(
         };
       }
 
-      const proposed = addDays(task.dueDate ?? today(), 3);
+      const proposed = addDays(task.dueDate ?? today(), days);
       db.approvals.push({
         id: newId('a'),
         kind: 'extension',
