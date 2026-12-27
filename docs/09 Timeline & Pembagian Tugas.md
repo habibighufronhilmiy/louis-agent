@@ -62,7 +62,7 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 - [x] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
   pesan galat, state auth belum dikonfigurasi), `/register`, `/tasks/mine`;
   header Masuk/Keluar + nama; bottom nav anggota menampilkan "Saya"
-- [ ] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
+- [x] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
   Nonaktifkan/Aktifkan, tandai nonaktif, pilihan atasan dari `activePeople`,
   pilihan peran di form tambah, info undangan email; form hanya untuk PM
 - [x] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di

@@ -14,7 +14,7 @@ import {
 } from '@/features/meetings/service';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
 import { editTask } from '@/features/tasks/edit';
-import { createPerson } from '@/features/people/service';
+import { createPerson, setPersonActive, updatePerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
 import { env } from '@/lib/env';
@@ -177,7 +177,42 @@ export async function createPersonAction(formData: FormData): Promise<void> {
   if (!result.ok) {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
-  redirect('/people?saved=1');
+  redirect('/people?saved=created');
+}
+
+export async function updatePersonAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah data anggota')}`
+  );
+  const personId = text(formData, 'personId');
+  const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
+  const result = await updatePerson(personId, {
+    name: text(formData, 'name'),
+    email: text(formData, 'email'),
+    managerId: text(formData, 'managerId'),
+    role,
+  });
+  revalidateAll();
+  revalidatePath('/people');
+  if (!result.ok) {
+    redirect(`/people?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect('/people?saved=updated');
+}
+
+export async function setPersonActiveAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah status anggota')}`
+  );
+  const personId = text(formData, 'personId');
+  const active = text(formData, 'active') === 'true';
+  const result = await setPersonActive(personId, active);
+  revalidateAll();
+  revalidatePath('/people');
+  if (!result.ok) {
+    redirect(`/people?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect(active ? '/people?saved=activated' : '/people?saved=deactivated');
 }
 
 export async function loginAction(formData: FormData): Promise<void> {
