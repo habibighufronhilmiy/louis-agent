@@ -1,10 +1,20 @@
 import { submitTaskStatusAction } from '@/app/actions';
 import { SubmitButton } from '@/components/submit-button';
-import { Section, SectionHead, StatusText, btnPrimary, btnSecondary } from '@/components/ui';
+import {
+  Section,
+  SectionHead,
+  StatusText,
+  btnPrimary,
+  btnSecondary,
+  cx,
+  inputCls,
+} from '@/components/ui';
 import { dueInfo, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
 import { verifyTaskToken } from '@/lib/token';
+
+const EXTENSION_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export const dynamic = 'force-dynamic';
 
@@ -114,13 +124,33 @@ export default async function MemberTaskPage({
                 pendingLabel="Menyimpan..."
                 className={`${btnSecondary} h-11 w-full`}
               />
-              <SubmitButton
-                name="action"
-                value="extension"
-                label="Minta 3 hari lagi"
-                pendingLabel="Mengirim permintaan..."
-                className={`${btnSecondary} h-11 w-full`}
-              />
+            </div>
+
+            <div className="border-t border-line pt-3">
+              <label htmlFor="extension-days" className="mb-1.5 block text-[13px] text-muted">
+                Minta perpanjangan tenggat (1 sampai 7 hari)
+              </label>
+              <div className="flex items-center gap-2">
+                <select
+                  id="extension-days"
+                  name="days"
+                  defaultValue="3"
+                  className={cx(inputCls, 'h-11 shrink-0 font-mono text-[13px]')}
+                >
+                  {EXTENSION_DAYS.map((day) => (
+                    <option key={day} value={String(day)}>
+                      +{day} hari
+                    </option>
+                  ))}
+                </select>
+                <SubmitButton
+                  name="action"
+                  value="extension"
+                  label="Ajukan perpanjangan"
+                  pendingLabel="Mengirim permintaan..."
+                  className={cx(btnSecondary, 'h-11 flex-1')}
+                />
+              </div>
             </div>
             <p id="member-task-rules" className="text-[13px] leading-relaxed text-muted">
               Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Permintaan perpanjangan
