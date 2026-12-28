@@ -4,22 +4,26 @@
 
 | Route | Untuk siapa | Isi |
 | --- | --- | --- |
-| `/` | PM | Angka ringkas, tugas yang perlu perhatian, daftar rapat |
-| `/meetings/new` | PM | Form judul, tanggal, transkrip |
+| `/` | PM | Angka ringkas, alur empat tahap, tugas yang perlu perhatian, daftar rapat |
+| `/meetings/new` | PM | Form judul, tanggal, transkrip (dengan contoh `?sample=1`) |
 | `/meetings/[id]` | PM | Jejak agen, tombol ekstraksi, gate 1, tugas hasil rapat |
-| `/tasks` | PM | Filter semua/terbuka/lewat tenggat/selesai |
-| `/approvals` | PM | Gate 2, tombol jalankan penjadwal |
+| `/tasks` | PM | Filter semua/terbuka/lewat tenggat/selesai, tombol tautan anggota, ekspor CSV (`/tasks/export`) |
+| `/tasks/[id]` | PM | Detail, sunting judul/pemilik/tenggat, dan pembatalan tugas |
+| `/tasks/mine` | Anggota (login) | Daftar tugas milik akun yang sedang masuk (PR #115) |
+| `/approvals` | PM | Gate 2 (pengingat, eskalasi, perpanjangan), tombol jalankan penjadwal |
+| `/people` | PM | Direktori tim, tambah/ubah/nonaktifkan anggota dan peran |
 | `/audit` | PM | Kronologi kejadian |
-| `/t/[token]` | Anggota tim | Satu tugas, tiga aksi, bukti, riwayat |
+| `/login`, `/register` | Semua | Masuk (Google / email+password) dan daftar akun (PR #115); callback `/auth/callback` |
+| `/t/[token]` | Anggota (`m`) / Atasan (`v`) | Satu tugas tanpa login: peran `m` mengubah status dengan bukti; peran `v` hanya baca |
 
 ## Status tugas
 
 ```
-draft ──approve──► assigned ──nudge disetujui──► nudged
-  │                   │                            │
-  │                   └──due lewat────────────────►│
-  └──drop──► dropped   blocked ──usul eskalasi──► escalated
-                                   done ◄──bukti dari pemilik
+draft ──approve (berpemilik)──► assigned ──nudge disetujui──► nudged
+  │     ──approve (kosong)────► unassigned                       │
+  │                                                              ▼
+  └──drop──► dropped            blocked ──usul eskalasi──► escalated
+                                                   done ◄──bukti dari pemilik
 ```
 
 Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
@@ -38,22 +42,30 @@ Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
 
 ## Alur PM: menagih
 
-1. Cron berjalan harian, atau PM menekan **Jalankan penjadwal** di `/approvals`.
-2. Usulan muncul: jenis (pengingat/eskalasi), penerima, subjek, isi.
-3. PM membaca, mengedit kalau perlu, lalu **Setujui & kirim** atau **Tolak**.
-4. Status tugas berubah: `nudged` (pengingat) atau `escalated`.
-5. Semua tercatat di `/audit`.
+1. Cron berjalan harian (termasuk ringkasan mingguan setiap Senin WIB), atau PM
+   menekan **Jalankan penjadwal** di `/approvals`.
+2. Usulan muncul: jenis (pengingat/eskalasi/perpanjangan), penerima, kutipan
+   sumber, subjek, dan isi.
+3. PM membaca, mengedit kalau perlu, lalu **Setujui dan kirim** atau **Tolak**.
+4. Email dikirim lewat Brevo terlebih dahulu sebelum status tugas berubah; bila
+   gagal kirim (`send_failed`), usulan tetap `pending` agar bisa dicoba ulang.
+5. Jika berhasil (atau mode demo tanpa kunci Brevo), status tugas berubah
+   (`nudged`, `escalated`, atau tenggat baru `extension_approved`) dan tercatat
+   di `/audit`.
 
 ## Alur anggota
 
-1. Menerima email berisi tautan `/t/<token>`.
-2. Melihat judul, tenggat, kutipan asal, dan riwayat.
-3. Memilih salah satu:
-   - **Selesai** — wajib mengisi bukti; status menjadi `done`.
+1. Menerima email berisi tautan `/t/<token>` (peran `m` untuk pemilik tugas;
+   eskalasi mengirim tautan peran `v` hanya baca untuk atasan).
+2. Melihat judul, tenggat, kutipan asal, dan riwayat tanpa perlu login.
+3. Untuk peran `m`, memilih salah satu:
+   - **Selesai** — wajib mengisi bukti minimal 3 karakter; status menjadi `done`.
    - **Terhambat** — status menjadi `blocked`; penjadwal berikutnya mengusulkan
      eskalasi, bukan menagih lagi.
-   - **Butuh 3 hari lagi** — tenggat digeser tiga hari, kejadian dicatat.
-4. Perubahan langsung terlihat oleh PM.
+   - **Ajukan perpanjangan** — membuat usulan `extension` (default 3 hari;
+     rentang 1–7 hari pada pembaruan lanjutan) yang menunggu persetujuan PM di
+     Gerbang 2 sebelum tenggat berubah.
+4. Perubahan langsung terlihat oleh PM dan tercatat di `/audit`.
 
 ## Jejak agen
 
