@@ -49,6 +49,13 @@ export type Meeting = {
   status: 'drafted' | 'extracted' | 'approved';
   trace: TraceStep[];
   createdAt: string;
+  /** Rapat online (opsional): jam mulai lokal WIB "HH:MM". */
+  startTime?: string | null;
+  durationMinutes?: number | null;
+  /** Tautan ruang video (Jitsi Meet) untuk rapat online. */
+  meetingUrl?: string | null;
+  /** Id orang yang diundang lewat email. */
+  attendeeIds?: string[];
 };
 
 export const EVENT_TYPES = [

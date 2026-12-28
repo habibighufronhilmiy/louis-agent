@@ -100,7 +100,28 @@ Masukan: `name`, `email`, `managerId`.
 Efek: menambah anggota. Email divalidasi dan tidak boleh ganda; atasan harus
 orang yang sudah terdaftar.
 
+### `createOnlineMeetingAction(formData)`
+
+Masukan: `title`, `date` (`YYYY-MM-DD`), `startTime` (`HH:MM` WIB),
+`durationMinutes` (15–240), `attendees` (satu atau lebih id `people`, opsional).
+Hanya PM.
+
+Efek: membuat `meetings` baru (status `drafted`, transkrip kosong) dengan
+`meetingUrl` Jitsi acak `https://meet.jit.si/louis-<kode>`, lalu mengirim undangan
+Brevo ke peserta terpilih (`sent`, `failed`, atau alasan `skipped` bila kunci
+email kosong). Redirect ke `/meetings/<id>?saved=online&invited=..&failed=..`.
+
+### `attachTranscriptAction(formData)`
+
+Masukan: `meetingId`, `transcript` (minimal 40 karakter). Hanya PM. Menyimpan
+transkrip pada rapat (termasuk rapat online) agar ekstraksi bisa dijalankan.
+
 ## Route
+
+### `GET /meetings/[id]/ics`
+
+Mengunduh berkas kalender `text/calendar` untuk rapat online. Waktu WIB
+dikonversi ke UTC di `DTSTART`/`DTEND`. 404 bila rapat bukan rapat online.
 
 ### `GET|POST /api/cron/remind`
 

@@ -55,6 +55,13 @@ Mitigasi: `mutate()` menyerialkan penulisan dalam satu proses, dan bentrok
 `approvals_pending_unique` (23505) sudah ditangani. Untuk skala produksi
 multi-instance, pecah menjadi repository atau RPC per entitas.
 
+**Ruang rapat online Jitsi publik terbuka bagi pemegang tautan.**
+Dampak: peserta tak diundang yang mendapat tautan bisa bergabung.
+Mitigasi: kode ruang acak 12 karakter base64url, tautan hanya tampil di halaman
+rapat dan undangan; untuk kebutuhan rahasia gunakan ruang ber-otorisasi. Undangan
+email bergantung pada Brevo — tanpa kunci, PM membagikan tautan manual dan UI
+menampilkannya jujur.
+
 ## Produk
 
 **Terlalu banyak fitur, tidak ada yang tuntas.**

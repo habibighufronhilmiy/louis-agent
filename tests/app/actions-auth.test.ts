@@ -184,7 +184,8 @@ describe('server actions PM session guards (F2)', () => {
     expect(submitTaskStatusMock).toHaveBeenCalledWith(
       'm.t_01.sig',
       'done',
-      'https://doc.test/ok'
+      'https://doc.test/ok',
+      3
     );
   });
 });

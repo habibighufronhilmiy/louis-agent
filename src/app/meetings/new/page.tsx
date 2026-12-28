@@ -40,10 +40,16 @@ export default async function NewMeetingPage({
         Kembali ke dasbor
       </Link>
 
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <PageTitle meta="Setiap usulan wajib membawa kutipan asli dari transkrip. Usulan yang kutipannya tidak cocok dibuang sebelum sampai ke meja review.">
           Tempel transkrip, Louis menyaring komitmen.
         </PageTitle>
+        <Link
+          href="/meetings/online"
+          className="inline-flex h-9 shrink-0 items-center rounded-md border border-line bg-surface px-3.5 text-sm font-medium text-ink transition-colors hover:border-ink/30"
+        >
+          Buat rapat online
+        </Link>
       </div>
 
       {errorMessage ? (

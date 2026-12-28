@@ -120,6 +120,10 @@
 - 2026-12-18: ringkasan mingguan deterministik hari Senin WIB ditambahkan di
   `src/features/agent/digest.ts` dan dihubungkan ke `/api/cron/remind`
   (`DIGEST_EMAIL` opsional, melewati domain `.test`).
+- 2026-12-25: rapat online ringan ditambahkan: `/meetings/online` membuat ruang
+  Jitsi acak, mengirim undangan Brevo + tautan unduhan `.ics`
+  (`/meetings/[id]/ics`), dan halaman rapat bisa diisi transkrip setelah rapat.
+  Migrasi `0006_online_meetings.sql` wajib dijalankan sebelum rilis.
 - 2026-12-27: UI autentikasi (R1: `/login`, `/register`, `/tasks/mine`, header
   Masuk/Keluar + nama, bottom nav "Saya" untuk anggota) disiapkan; `redirectTo`
   OAuth dan pendaftaran memakai `NEXT_PUBLIC_SITE_URL` (`resolveAuthOrigin`),

@@ -26,6 +26,7 @@ eksternal, tidak ada ikon pihak ketiga, tidak ada font berbayar.
 | --- | --- | --- |
 | Google Gemini API | Opsional | Free tier cukup untuk demo; `GEMINI_API_KEY` |
 | Brevo | Opsional | Tanpa kunci, email tidak dikirim, hanya dicatat |
+| Jitsi Meet publik | Opsional | Ruang video online `meet.jit.si/louis-<kode acak>`; tanpa API key, siapa pun yang punya tautan bisa bergabung |
 | Vercel | Rencana | Deploy dan cron |
 | Supabase/Postgres | Rencana | Pengganti penyimpanan JSON |
 
