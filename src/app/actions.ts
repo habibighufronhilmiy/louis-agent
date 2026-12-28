@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { runChase } from '@/features/agent/chase';
 import { POLICY } from '@/features/agent/policy';
 import { decideApproval } from '@/features/approvals/service';
+import { resolveAuthOrigin, safeNextPath, translateAuthError } from '@/features/auth/view';
 import {
   approveDrafts,
   createMeeting,
@@ -13,10 +14,12 @@ import {
 } from '@/features/meetings/service';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
 import { editTask } from '@/features/tasks/edit';
-import { createPerson } from '@/features/people/service';
+import { createPerson, setPersonActive, updatePerson } from '@/features/people/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
+import { env } from '@/lib/env';
 import { getSession, type SessionUser } from '@/lib/session';
+import { createServerAuthClient, isAuthEnabled } from '@/lib/supabase/auth';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -24,7 +27,9 @@ function text(formData: FormData, key: string, fallback = ''): string {
 }
 
 function revalidateAll(): void {
-  for (const path of ['/', '/tasks', '/approvals', '/audit', '/people']) revalidatePath(path);
+  for (const path of ['/', '/tasks', '/tasks/mine', '/approvals', '/audit', '/people']) {
+    revalidatePath(path);
+  }
 }
 
 async function requirePmOrRedirect(errorUrl: string): Promise<SessionUser> {
@@ -123,7 +128,9 @@ export async function runChaseAction(formData: FormData): Promise<void> {
 export async function submitTaskStatusAction(formData: FormData): Promise<void> {
   const token = text(formData, 'token');
   const action = (text(formData, 'action') || 'done') as TaskAction;
-  const result = await submitTaskStatus(token, action, text(formData, 'evidence'));
+  const rawDays = text(formData, 'days').trim();
+  const days = rawDays ? Number(rawDays) : 3;
+  const result = await submitTaskStatus(token, action, text(formData, 'evidence'), days);
   revalidateAll();
   if (!result.ok) {
     redirect(`/t/${token}?err=${encodeURIComponent(result.error)}`);
@@ -158,15 +165,162 @@ export async function createPersonAction(formData: FormData): Promise<void> {
   await requirePmOrRedirect(
     `/people?err=${encodeURIComponent('Masuk sebagai PM untuk menambah anggota')}`
   );
+  const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
   const result = await createPerson({
     name: text(formData, 'name'),
     email: text(formData, 'email'),
     managerId: text(formData, 'managerId'),
+    role,
   });
   revalidateAll();
   revalidatePath('/people');
   if (!result.ok) {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
-  redirect('/people?saved=1');
+  redirect('/people?saved=created');
+}
+
+export async function updatePersonAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah data anggota')}`
+  );
+  const personId = text(formData, 'personId');
+  const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
+  const result = await updatePerson(personId, {
+    name: text(formData, 'name'),
+    email: text(formData, 'email'),
+    managerId: text(formData, 'managerId'),
+    role,
+  });
+  revalidateAll();
+  revalidatePath('/people');
+  if (!result.ok) {
+    redirect(`/people?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect('/people?saved=updated');
+}
+
+export async function setPersonActiveAction(formData: FormData): Promise<void> {
+  await requirePmOrRedirect(
+    `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah status anggota')}`
+  );
+  const personId = text(formData, 'personId');
+  const active = text(formData, 'active') === 'true';
+  const result = await setPersonActive(personId, active);
+  revalidateAll();
+  revalidatePath('/people');
+  if (!result.ok) {
+    redirect(`/people?err=${encodeURIComponent(result.error)}`);
+  }
+  redirect(active ? '/people?saved=activated' : '/people?saved=deactivated');
+}
+
+export async function loginAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/login?err=notconfigured');
+  }
+
+  const email = text(formData, 'email').trim();
+  const password = text(formData, 'password');
+  if (!email || !password) {
+    redirect(
+      `/login?err=missing&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
+    );
+  }
+
+  const supabase = await createServerAuthClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    redirect(
+      `/login?err=${encodeURIComponent(translateAuthError(error.message))}&email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
+    );
+  }
+
+  const session = await getSession();
+  if (!session) {
+    await supabase.auth.signOut();
+    redirect(`/login?err=inactive&email=${encodeURIComponent(email)}`);
+  }
+
+  revalidateAll();
+  if (session.role === 'member' && next === '/') {
+    redirect('/tasks/mine');
+  }
+  redirect(next);
+}
+
+export async function googleLoginAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/login?err=notconfigured');
+  }
+
+  const origin = resolveAuthOrigin(env.siteUrl);
+  const supabase = await createServerAuthClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error || !data.url) {
+    redirect('/login?err=google');
+  }
+  redirect(data.url);
+}
+
+export async function registerAction(formData: FormData): Promise<void> {
+  const next = safeNextPath(text(formData, 'next'));
+  if (!isAuthEnabled()) {
+    redirect('/register?err=notconfigured');
+  }
+
+  const name = text(formData, 'name').trim();
+  const email = text(formData, 'email').trim();
+  const password = text(formData, 'password');
+
+  if (!name || !email || !password) {
+    redirect(
+      `/register?err=missing&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+  if (password.length < 6) {
+    redirect(
+      `/register?err=short_password&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+
+  const origin = resolveAuthOrigin(env.siteUrl);
+  const supabase = await createServerAuthClient();
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name },
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error) {
+    redirect(
+      `/register?err=${encodeURIComponent(translateAuthError(error.message))}&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}`
+    );
+  }
+
+  revalidateAll();
+  if (data.session) {
+    redirect('/tasks/mine');
+  }
+  redirect(`/login?msg=registered&email=${encodeURIComponent(email)}`);
+}
+
+export async function logoutAction(): Promise<void> {
+  if (isAuthEnabled()) {
+    const supabase = await createServerAuthClient();
+    await supabase.auth.signOut();
+  }
+  revalidateAll();
+  redirect('/login?msg=signedout');
 }

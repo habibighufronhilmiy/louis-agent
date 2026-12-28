@@ -1,7 +1,10 @@
 # Spesifikasi & Copywriting Poster Karya
 
 Panduan lengkap untuk menyusun poster final di Figma/Canva agar selaras dengan
-ketentuan lomba (`docs/10`) dan identitas desain Louis (`docs/08`).
+ketentuan lomba (`docs/10`) dan identitas desain Louis (`docs/08`). Seluruh
+angka di dokumen ini sudah diverifikasi terhadap `docs/16` dan
+`data/eval/results/hasil-2026-12-17.json` (siap diserahkan ke **Radit — `R6`**
+untuk eksekusi desain `1080 × 1350 px`).
 
 ## 1. Spesifikasi teknis (`docs/10`)
 
@@ -60,7 +63,7 @@ Tampilkan diagram horizontal 4 tahap dengan garis tipis `#d8dcd7` dan sorotan
 **Ringkasan aturan kunci (4 poin mono pendek):**
 - `4 tool`: `transcript.extract_tasks`, `people.search`, `calendar.check`, `tasks.similar`
 - `Kutipan wajib`: potongan persis transkrip ≥ 20 karakter; tidak cocok → dibuang
-- `Aturan penagihan di kode`: maks. 2 pengingat / 7 hari, jam kerja 09.00–17.00, eskalasi +2 hari
+- `Aturan penagihan di kode`: maks. 2 pengingat / 7 hari, jam kerja 09.00–17.00 WIB, eskalasi +2 hari
 - `Fallback deterministik`: tetap berjalan meski tanpa kunci API model
 
 ### Blok 4 — Visual antarmuka nyata (±470 px)
@@ -77,20 +80,21 @@ pribadi nyata), masing-masing dengan keterangan satu baris:
 *(Opsional bila ruang cukup: ganti/tambahkan `docs/screenshots/dasbor.png`.)*
 
 ### Blok 5 — Bukti terukur (`docs/16`, ±130 px)
-Tampilkan angka nyata dari evaluasi 8 Des 2026 (`data/eval/results/hasil-2026-12-08.json`,
-10 transkrip sintetis, 17 tugas berlabel) — **jangan mengubah atau mengarang angka**:
+Tampilkan angka nyata dari evaluasi terbaru **17 Des 2026**
+(`data/eval/results/hasil-2026-12-17.json`, 15 transkrip sintetis, 26 tugas
+berlabel, 24 tenggat diharapkan) — **jangan mengubah atau mengarang angka**:
 
-- `0,941` Presisi ekstraksi
-- `0,941` Recall ekstraksi
-- `1,000` Akurasi pemilik
-- `1,000` Kutipan sah (0 halusinasi lolos)
+- `1,000` Presisi & recall ekstraksi (`26/26` tugas cocok)
+- `1,000` Akurasi pemilik (`26/26`)
+- `1,000` Akurasi tanggal (`24/24`)
+- `1,000` Kutipan sah (`0` halusinasi lolos)
 
-*Catatan kaki kecil (11–12 px mono):* `Evaluasi pada 10 transkrip sintetis (Gemini Flash Lite, 8 Des 2026).`
+*Catatan kaki kecil (11–12 px mono):* `Evaluasi pada 15 transkrip sintetis, 26 tugas berlabel (Gemini Flash Lite, temperature 0, 17 Des 2026).`
 
 ### Blok 6 — Footer, QR code & penutup (`#0e3b2e`, ±200 px)
 - **Kiri (teks `#e9f1ec`):**
   - Kalimat penutup (`docs/21`): *"Louis — rapat selesai, tindak lanjut jalan. Setiap pengingat menunggu persetujuan manusia."*
-  - Stack ringkas (mono): `Next.js 16 · TypeScript · Supabase · Gemini + Fallback · Vercel`
+  - Stack ringkas (mono): `Next.js 16 · TypeScript · Supabase + Auth · Brevo · Gemini + Fallback · Vercel`
   - Teks URL: `https://louis-agent.vercel.app`
 - **Kanan (kotak putih `#ffffff`, minimal `150 × 150 px` dengan quiet zone):**
   - **QR code** menuju `https://louis-agent.vercel.app`
@@ -98,6 +102,7 @@ Tampilkan angka nyata dari evaluasi 8 Des 2026 (`data/eval/results/hasil-2026-12
 
 ## 4. Checklist sebelum ekspor & unggah (`docs/10`)
 
+- [x] Seluruh angka evaluasi diverifikasi terhadap `data/eval/results/hasil-2026-12-17.json` dan `docs/16` (Rafli — `F4`), siap dieksekusi oleh Radit (`R6`).
 - [ ] Identitas tim (`Nama Tim`, nama lengkap anggota, kampus) sudah diisi menggantikan `[isi ...]`.
 - [ ] Dimensi tepat `1080 × 1350 px` (rasio 4:5) dan ukuran berkas ≤ `5 MB`.
 - [ ] Nama berkas mengikuti format `SoftDev_NamaTim_NamaKetua_Poster`.
