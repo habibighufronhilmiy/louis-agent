@@ -30,6 +30,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#0e3b2e',
+  viewportFit: 'cover',
 };
 
 async function readLayoutSession(): Promise<SessionUser | null> {
@@ -47,6 +48,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="id" className={`${sans.variable} ${mono.variable}`}>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-lime focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand focus:outline-2 focus:outline-offset-2 focus:outline-white"
+        >
+          Lewati ke konten utama
+        </a>
         <header className="bg-brand">
           <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-6 sm:h-16 sm:gap-5">
             <Link
@@ -106,7 +113,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-5xl px-6 pb-24 pt-10 sm:pb-10">{children}</main>
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto max-w-5xl px-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-10 focus:outline-none sm:pb-10"
+        >
+          {children}
+        </main>
         <footer className="mx-auto hidden max-w-5xl px-6 pb-12 text-xs text-muted sm:block">
           Data demo sintetis. Louis tidak pernah mengirim pesan tanpa persetujuan manusia.
         </footer>

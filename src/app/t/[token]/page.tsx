@@ -74,7 +74,7 @@ export default async function MemberTaskPage({
       ) : (
         <>
           {ok ? (
-            <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+            <p role="status" className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
               Tersimpan. Pengelola rapat melihat perubahan ini.
             </p>
           ) : null}
@@ -94,6 +94,7 @@ export default async function MemberTaskPage({
               <textarea
                 name="evidence"
                 rows={3}
+                aria-describedby="member-task-rules"
                 placeholder="Tautan hasil kerja, atau alasan bila terhambat"
                 className="w-full rounded-md border border-line bg-surface px-3 py-2.5 text-sm leading-relaxed transition-colors hover:border-ink/25"
               />
@@ -121,7 +122,7 @@ export default async function MemberTaskPage({
                 className={`${btnSecondary} h-11 w-full`}
               />
             </div>
-            <p className="text-[13px] leading-relaxed text-muted">
+            <p id="member-task-rules" className="text-[13px] leading-relaxed text-muted">
               Hanya pemilik tugas yang bisa menutup, dan hanya dengan bukti. Permintaan perpanjangan
               menunggu persetujuan, tidak langsung mengubah tenggat.
             </p>

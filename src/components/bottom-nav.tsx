@@ -15,7 +15,7 @@ export function BottomNav({ role }: { role?: PersonRole | null }) {
   return (
     <nav
       aria-label="Navigasi bawah"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] sm:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map((item) => {
@@ -26,7 +26,7 @@ export function BottomNav({ role }: { role?: PersonRole | null }) {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cx(
-                  'flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors',
+                  'flex min-h-12 flex-col items-center justify-center gap-1 py-2 text-[11px] leading-none transition-colors',
                   active ? 'text-brand' : 'text-muted'
                 )}
               >

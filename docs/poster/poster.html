@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1080, initial-scale=1" />
+  <title>Poster Louis: Agen Tindak Lanjut Rapat</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f2f3f0;
+      --surface: #ffffff;
+      --ink: #131917;
+      --muted: #5b6460;
+      --line: #d8dcd7;
+      --brand: #0e3b2e;
+      --brandink: #e9f1ec;
+      --lime: #cdf564;
+      --flag: #b93d12;
+      --flagsoft: #f8e9e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1080px;
+      height: 1350px;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .poster {
+      width: 1080px;
+      height: 1350px;
+      display: flex;
+      flex-direction: column;
+      background: var(--paper);
+    }
+    .mono {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Blok 1: Header */
+    .header {
+      background: var(--brand);
+      color: var(--brandink);
+      padding: 34px 48px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .tag-lime {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--brand);
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+    .team-meta {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 13px;
+      color: rgba(233, 241, 236, 0.86);
+      text-align: right;
+    }
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .title {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: #ffffff;
+    }
+    .tagline {
+      font-size: 19px;
+      font-weight: 400;
+      color: var(--brandink);
+      white-space: nowrap;
+    }
+
+    /* Main content area */
+    .body {
+      flex: 1;
+      padding: 26px 48px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .block {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    .block.first {
+      border-top: none;
+      padding-top: 0;
+    }
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .block-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+    }
+    .block-hint {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Blok 2: Masalah */
+    .problem-copy {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--ink);
+      max-width: 960px;
+    }
+
+    /* Blok 3: Alur agen & 2 gerbang */
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 10px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .step.gate {
+      background: var(--flagsoft);
+      border-color: var(--flag);
+    }
+    .step-num {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step.gate .step-num {
+      color: var(--flag);
+    }
+    .step-label {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .step.gate .step-label {
+      color: var(--flag);
+    }
+    .step-sub {
+      font-size: 11px;
+      line-height: 1.3;
+      color: var(--muted);
+    }
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 24px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .rule-item {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .rule-item strong {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Blok 4: Visual antarmuka nyata */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: 1.32fr 1fr;
+      gap: 16px;
+      height: 400px;
+    }
+    .shots-right {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+    .shot-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      gap: 6px;
+    }
+    .shot-frame {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .shot-frame.mobile-shot {
+      background: var(--paper);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 8px 10px 0;
+    }
+    .shot-frame.mobile-shot img {
+      width: auto;
+      max-width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    .shot-caption {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    /* Blok 5: Bukti terukur */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .metric {
+      padding: 12px 16px;
+      border-right: 1px solid var(--line);
+    }
+    .metric:last-child {
+      border-right: none;
+    }
+    .metric-val {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--brand);
+    }
+    .metric-label {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .metric-sub {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .metrics-note {
+      margin-top: 8px;
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Blok 6: Footer & QR */
+    .footer {
+      background: var(--brand);
+      color: var(--brandink);
+      padding: 20px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      height: 212px;
+    }
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 740px;
+    }
+    .footer-quote {
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+    .footer-stack {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 12px;
+      color: rgba(233, 241, 236, 0.82);
+    }
+    .footer-url {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--lime);
+    }
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .qr-card {
+      width: 150px;
+      height: 150px;
+      background: #ffffff;
+      border-radius: 4px;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-card svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .qr-label {
+      font-family: 'IBM Plex Mono', ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--lime);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="poster">
+    <!-- Blok 1: Header -->
+    <header class="header">
+      <div class="header-top">
+        <span class="tag-lime">TECH LEAGUE 2026 &middot; SOFTWARE DEVELOPMENT</span>
+        <span class="team-meta">Tim [Nama Tim] &middot; Habibi, Bryant, Radit, Rafli &middot; [Asal Kampus]</span>
+      </div>
+      <div class="title-row">
+        <h1 class="title">Louis: Agen Tindak Lanjut Rapat</h1>
+        <p class="tagline">Rapat selesai, tindak lanjut jalan.</p>
+      </div>
+    </header>
+
+    <div class="body">
+      <!-- Blok 2: Masalah -->
+      <section class="block first">
+        <div class="block-head">
+          <h2 class="block-title">Masalah</h2>
+          <span class="block-hint">fokus: eksekusi komitmen pascarapat</span>
+        </div>
+        <p class="problem-copy">
+          Rapat selesai, komitmen dicatat di notulen, lalu tidak ada yang menagih. Aplikasi tugas
+          biasa menyimpan daftar pekerjaan; Louis menagihnya sampai selesai tanpa mengirim satu pun
+          pesan otomatis tanpa persetujuan manusia.
+        </p>
+      </section>
+
+      <!-- Blok 3: Alur agen & dua gerbang manusia -->
+      <section class="block">
+        <div class="block-head">
+          <h2 class="block-title">Alur Agen &amp; Dua Gerbang Manusia</h2>
+          <span class="block-hint">model hanya ekstraksi &middot; aturan penagihan di kode</span>
+        </div>
+        <div class="flow-grid">
+          <div class="step">
+            <span class="step-num">01</span>
+            <span class="step-label">Transkrip</span>
+            <span class="step-sub">Teks rapat atau notulen masuk</span>
+          </div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <span class="step-label">Agen 4 Tool</span>
+            <span class="step-sub">Ekstraksi + cek kutipan &ge;20 kar</span>
+          </div>
+          <div class="step gate">
+            <span class="step-num">GERBANG 1</span>
+            <span class="step-label">Review PM</span>
+            <span class="step-sub">Edit, buang, atau aktifkan</span>
+          </div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <span class="step-label">Penjadwal</span>
+            <span class="step-sub">Cron harian sesuai aturan WIB</span>
+          </div>
+          <div class="step gate">
+            <span class="step-num">GERBANG 2</span>
+            <span class="step-label">Setujui Kirim</span>
+            <span class="step-sub">Sunting pesan sebelum keluar</span>
+          </div>
+          <div class="step">
+            <span class="step-num">04</span>
+            <span class="step-label">Bukti &amp; Audit</span>
+            <span class="step-sub">Tautan anggota + log lengkap</span>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <p class="rule-item"><strong>4 tool:</strong> <span class="mono">extract_tasks, people.search, calendar.check, tasks.similar</span></p>
+          <p class="rule-item"><strong>Kutipan wajib:</strong> potongan persis transkrip &ge; 20 karakter; tak cocok dibuang</p>
+          <p class="rule-item"><strong>Aturan di kode:</strong> maks. 2 pengingat / 7 hari, 09.00-17.00 WIB, eskalasi +2 hari</p>
+          <p class="rule-item"><strong>Fallback deterministik:</strong> tetap berjalan meski tanpa kunci API model</p>
+        </div>
+      </section>
+
+      <!-- Blok 4: Visual antarmuka nyata -->
+      <section class="block">
+        <div class="block-head">
+          <h2 class="block-title">Antarmuka Produksi Nyata</h2>
+          <span class="block-hint">data sintetis &middot; bebas data pribadi</span>
+        </div>
+        <div class="shots-grid">
+          <figure class="shot-card">
+            <div class="shot-frame">
+              <img src="../screenshots/jejak-agen.png" alt="Jejak 4 tool agen dan Gerbang 1 dengan kutipan sumber" />
+            </div>
+            <figcaption class="shot-caption">Jejak 4 tool agen dan Gerbang 1 dengan kutipan sumber.</figcaption>
+          </figure>
+          <div class="shots-right">
+            <figure class="shot-card">
+              <div class="shot-frame">
+                <img src="../screenshots/persetujuan.png" alt="Gerbang 2: sunting pesan sebelum disetujui" />
+              </div>
+              <figcaption class="shot-caption">Gerbang 2: sunting pesan sebelum disetujui.</figcaption>
+            </figure>
+            <figure class="shot-card">
+              <div class="shot-frame">
+                <img src="../screenshots/dasbor.png" alt="Dasbor PM: alur empat tahap dan daftar tugas perlu perhatian" />
+              </div>
+              <figcaption class="shot-caption">Dasbor PM: alur empat tahap dan daftar tugas perlu perhatian.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- Blok 5: Bukti terukur -->
+      <section class="block">
+        <div class="block-head">
+          <h2 class="block-title">Bukti Terukur</h2>
+          <span class="block-hint">hasil evaluasi nyata &middot; docs/16</span>
+        </div>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="metric-val">1,000</div>
+            <div class="metric-label">Presisi &amp; recall</div>
+            <div class="metric-sub">26/26 tugas cocok</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1,000</div>
+            <div class="metric-label">Akurasi pemilik</div>
+            <div class="metric-sub">26/26 terpetakan</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1,000</div>
+            <div class="metric-label">Akurasi tanggal</div>
+            <div class="metric-sub">24/24 tenggat tepat</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">1,000</div>
+            <div class="metric-label">Kutipan sah</div>
+            <div class="metric-sub">0 halusinasi lolos</div>
+          </div>
+        </div>
+        <p class="metrics-note">
+          Evaluasi pada 15 transkrip sintetis, 26 tugas berlabel (Gemini Flash Lite, temperature 0, 17 Des 2026).
+        </p>
+      </section>
+    </div>
+
+    <!-- Blok 6: Footer & QR -->
+    <footer class="footer">
+      <div class="footer-left">
+        <p class="footer-quote">
+          &ldquo;Louis: rapat selesai, tindak lanjut jalan. Setiap pengingat menunggu persetujuan manusia.&rdquo;
+        </p>
+        <p class="footer-stack">
+          Next.js 16 &middot; TypeScript &middot; Supabase + Auth &middot; Brevo &middot; Gemini + Fallback &middot; Vercel
+        </p>
+        <p class="footer-url">https://louis-agent.vercel.app</p>
+      </div>
+      <div class="qr-box">
+        <div class="qr-card"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code menuju https://louis-agent.vercel.app"><rect width="33" height="33" fill="#ffffff"/><g fill="#0e3b2e"><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="15" y="2" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="22" y="2" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="25" y="2" width="1" height="1"/><rect x="26" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="28" y="2" width="1" height="1"/><rect x="29" y="2" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="22" y="3" width="1" height="1"/><rect x="24" y="3" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="13" y="4" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="15" y="4" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="27" y="4" width="1" height="1"/><rect x="28" y="4" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="13" y="5" width="1" height="1"/><rect x="16" y="5" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="26" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="28" y="5" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="13" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="21" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="27" y="6" width="1" height="1"/><rect x="28" y="6" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="19" y="7" width="1" height="1"/><rect x="20" y="7" width="1" height="1"/><rect x="24" y="7" width="1" height="1"/><rect x="30" y="7" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="14" y="8" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="22" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="25" y="8" width="1" height="1"/><rect x="26" y="8" width="1" height="1"/><rect x="27" y="8" width="1" height="1"/><rect x="28" y="8" width="1" height="1"/><rect x="29" y="8" width="1" height="1"/><rect x="30" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="21" y="9" width="1" height="1"/><rect x="22" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="18" y="10" width="1" height="1"/><rect x="19" y="10" width="1" height="1"/><rect x="22" y="10" width="1" height="1"/><rect x="24" y="10" width="1" height="1"/><rect x="25" y="10" width="1" height="1"/><rect x="26" y="10" width="1" height="1"/><rect x="27" y="10" width="1" height="1"/><rect x="28" y="10" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="20" y="11" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="22" y="11" width="1" height="1"/><rect x="24" y="11" width="1" height="1"/><rect x="25" y="11" width="1" height="1"/><rect x="26" y="11" width="1" height="1"/><rect x="30" y="11" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="16" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="25" y="12" width="1" height="1"/><rect x="26" y="12" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="6" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="27" y="13" width="1" height="1"/><rect x="29" y="13" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="21" y="14" width="1" height="1"/><rect x="23" y="14" width="1" height="1"/><rect x="27" y="14" width="1" height="1"/><rect x="28" y="14" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="3" y="15" width="1" height="1"/><rect x="5" y="15" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="19" y="15" width="1" height="1"/><rect x="20" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="23" y="15" width="1" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="25" y="15" width="1" height="1"/><rect x="26" y="15" width="1" height="1"/><rect x="30" y="15" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="5" y="16" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="7" y="16" width="1" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="24" y="16" width="1" height="1"/><rect x="25" y="16" width="1" height="1"/><rect x="26" y="16" width="1" height="1"/><rect x="27" y="16" width="1" height="1"/><rect x="28" y="16" width="1" height="1"/><rect x="5" y="17" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="7" y="17" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="14" y="17" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="22" y="17" width="1" height="1"/><rect x="25" y="17" width="1" height="1"/><rect x="26" y="17" width="1" height="1"/><rect x="29" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="12" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="20" y="18" width="1" height="1"/><rect x="22" y="18" width="1" height="1"/><rect x="25" y="18" width="1" height="1"/><rect x="27" y="18" width="1" height="1"/><rect x="28" y="18" width="1" height="1"/><rect x="2" y="19" width="1" height="1"/><rect x="5" y="19" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="7" y="19" width="1" height="1"/><rect x="9" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="12" y="19" width="1" height="1"/><rect x="13" y="19" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="16" y="19" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="21" y="19" width="1" height="1"/><rect x="22" y="19" width="1" height="1"/><rect x="23" y="19" width="1" height="1"/><rect x="24" y="19" width="1" height="1"/><rect x="25" y="19" width="1" height="1"/><rect x="26" y="19" width="1" height="1"/><rect x="28" y="19" width="1" height="1"/><rect x="30" y="19" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="8" y="20" width="1" height="1"/><rect x="9" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="17" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="23" y="20" width="1" height="1"/><rect x="25" y="20" width="1" height="1"/><rect x="28" y="20" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="11" y="21" width="1" height="1"/><rect x="13" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="17" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="21" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="25" y="21" width="1" height="1"/><rect x="29" y="21" width="1" height="1"/><rect x="2" y="22" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="1" height="1"/><rect x="7" y="22" width="1" height="1"/><rect x="8" y="22" width="1" height="1"/><rect x="10" y="22" width="1" height="1"/><rect x="11" y="22" width="1" height="1"/><rect x="13" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="17" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="21" y="22" width="1" height="1"/><rect x="22" y="22" width="1" height="1"/><rect x="23" y="22" width="1" height="1"/><rect x="24" y="22" width="1" height="1"/><rect x="25" y="22" width="1" height="1"/><rect x="26" y="22" width="1" height="1"/><rect x="28" y="22" width="1" height="1"/><rect x="29" y="22" width="1" height="1"/><rect x="30" y="22" width="1" height="1"/><rect x="10" y="23" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="13" y="23" width="1" height="1"/><rect x="17" y="23" width="1" height="1"/><rect x="18" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="22" y="23" width="1" height="1"/><rect x="26" y="23" width="1" height="1"/><rect x="27" y="23" width="1" height="1"/><rect x="28" y="23" width="1" height="1"/><rect x="29" y="23" width="1" height="1"/><rect x="30" y="23" width="1" height="1"/><rect x="2" y="24" width="1" height="1"/><rect x="3" y="24" width="1" height="1"/><rect x="4" y="24" width="1" height="1"/><rect x="5" y="24" width="1" height="1"/><rect x="6" y="24" width="1" height="1"/><rect x="7" y="24" width="1" height="1"/><rect x="8" y="24" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="21" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="24" y="24" width="1" height="1"/><rect x="26" y="24" width="1" height="1"/><rect x="27" y="24" width="1" height="1"/><rect x="28" y="24" width="1" height="1"/><rect x="2" y="25" width="1" height="1"/><rect x="8" y="25" width="1" height="1"/><rect x="10" y="25" width="1" height="1"/><rect x="11" y="25" width="1" height="1"/><rect x="12" y="25" width="1" height="1"/><rect x="14" y="25" width="1" height="1"/><rect x="16" y="25" width="1" height="1"/><rect x="18" y="25" width="1" height="1"/><rect x="21" y="25" width="1" height="1"/><rect x="22" y="25" width="1" height="1"/><rect x="26" y="25" width="1" height="1"/><rect x="29" y="25" width="1" height="1"/><rect x="30" y="25" width="1" height="1"/><rect x="2" y="26" width="1" height="1"/><rect x="4" y="26" width="1" height="1"/><rect x="5" y="26" width="1" height="1"/><rect x="6" y="26" width="1" height="1"/><rect x="8" y="26" width="1" height="1"/><rect x="10" y="26" width="1" height="1"/><rect x="13" y="26" width="1" height="1"/><rect x="14" y="26" width="1" height="1"/><rect x="19" y="26" width="1" height="1"/><rect x="22" y="26" width="1" height="1"/><rect x="23" y="26" width="1" height="1"/><rect x="24" y="26" width="1" height="1"/><rect x="25" y="26" width="1" height="1"/><rect x="26" y="26" width="1" height="1"/><rect x="28" y="26" width="1" height="1"/><rect x="30" y="26" width="1" height="1"/><rect x="2" y="27" width="1" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="5" y="27" width="1" height="1"/><rect x="6" y="27" width="1" height="1"/><rect x="8" y="27" width="1" height="1"/><rect x="10" y="27" width="1" height="1"/><rect x="12" y="27" width="1" height="1"/><rect x="15" y="27" width="1" height="1"/><rect x="16" y="27" width="1" height="1"/><rect x="17" y="27" width="1" height="1"/><rect x="21" y="27" width="1" height="1"/><rect x="27" y="27" width="1" height="1"/><rect x="28" y="27" width="1" height="1"/><rect x="2" y="28" width="1" height="1"/><rect x="4" y="28" width="1" height="1"/><rect x="5" y="28" width="1" height="1"/><rect x="6" y="28" width="1" height="1"/><rect x="8" y="28" width="1" height="1"/><rect x="10" y="28" width="1" height="1"/><rect x="12" y="28" width="1" height="1"/><rect x="14" y="28" width="1" height="1"/><rect x="16" y="28" width="1" height="1"/><rect x="17" y="28" width="1" height="1"/><rect x="20" y="28" width="1" height="1"/><rect x="21" y="28" width="1" height="1"/><rect x="23" y="28" width="1" height="1"/><rect x="24" y="28" width="1" height="1"/><rect x="25" y="28" width="1" height="1"/><rect x="26" y="28" width="1" height="1"/><rect x="27" y="28" width="1" height="1"/><rect x="28" y="28" width="1" height="1"/><rect x="29" y="28" width="1" height="1"/><rect x="2" y="29" width="1" height="1"/><rect x="8" y="29" width="1" height="1"/><rect x="11" y="29" width="1" height="1"/><rect x="15" y="29" width="1" height="1"/><rect x="16" y="29" width="1" height="1"/><rect x="17" y="29" width="1" height="1"/><rect x="20" y="29" width="1" height="1"/><rect x="22" y="29" width="1" height="1"/><rect x="26" y="29" width="1" height="1"/><rect x="27" y="29" width="1" height="1"/><rect x="29" y="29" width="1" height="1"/><rect x="2" y="30" width="1" height="1"/><rect x="3" y="30" width="1" height="1"/><rect x="4" y="30" width="1" height="1"/><rect x="5" y="30" width="1" height="1"/><rect x="6" y="30" width="1" height="1"/><rect x="7" y="30" width="1" height="1"/><rect x="8" y="30" width="1" height="1"/><rect x="10" y="30" width="1" height="1"/><rect x="14" y="30" width="1" height="1"/><rect x="16" y="30" width="1" height="1"/><rect x="17" y="30" width="1" height="1"/><rect x="18" y="30" width="1" height="1"/><rect x="19" y="30" width="1" height="1"/><rect x="21" y="30" width="1" height="1"/><rect x="24" y="30" width="1" height="1"/><rect x="25" y="30" width="1" height="1"/><rect x="28" y="30" width="1" height="1"/></g></svg></div>
+        <span class="qr-label">Coba demo tanpa login</span>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
