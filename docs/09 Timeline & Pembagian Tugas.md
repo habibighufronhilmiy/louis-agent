@@ -28,7 +28,7 @@ lomba) masih terbuka.
   `data/eval/results/hasil-2026-12-17.json`)
 - [ ] **H3** Rilis `dev` ke `main` setelah migrasi `0005`/`0006` + env Vercel, lalu cek produksi 200
 - [ ] **H4** Rekam video demo 150 detik satu take (`docs/21`), dibantu Rafli
-- [ ] **H5** Rakit proposal final dari tulisan tim (`docs/20`)
+- [ ] **H5** Finalisasi proposal: draf rakitan ada di `docs/proposal/proposal-final.md`; konversi Word/PDF + isi sampul resmi belum
 - [ ] **H6** Pimpin latihan Q&A (`docs/15`)
 
 ### Bryant — backend, infrastruktur, keamanan
