@@ -59,21 +59,21 @@ masing-masing. Satu tugas = satu PR ke `dev` (kecuali disebut lain).
 
 ### Radit — frontend, UX
 
-- [ ] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
+- [x] **R1** `/login` (tombol Google, form email/password, kotak akun uji juri,
   pesan galat, state auth belum dikonfigurasi), `/register`, `/tasks/mine`;
   header Masuk/Keluar + nama; bottom nav anggota menampilkan "Saya"
-- [ ] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
+- [x] **R2** `/people`: bagian "Ubah" (nama, email, atasan, peran), tombol
   Nonaktifkan/Aktifkan, tandai nonaktif, pilihan atasan dari `activePeople`,
   pilihan peran di form tambah, info undangan email; form hanya untuk PM
-- [ ] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
+- [x] **R3** `src/app/error.tsx`, `not-found.tsx`, `loading.tsx`; form tulis di
   `/meetings/new`, `/meetings/[id]`, `/tasks/[id]`, `/approvals`, `/people`
   diganti pesan "Masuk sebagai PM" untuk non-PM; pesan `err` di `/approvals`
-- [ ] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
+- [x] **R4** UI perpanjangan 1–7 hari di `/t/[token]`, filter tipe kejadian di
   `/audit`, tombol "Unduh CSV" di `/tasks`
 - [x] **R5** PWA ringan: `src/app/manifest.ts`, ikon `public/icon-192.png` +
   `icon-512.png` dari `src/app/icon.svg`, `viewport.themeColor` (tanpa service
   worker)
-- [ ] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area
+- [x] **R6** Audit aksesibilitas (fokus, kontras, label, skip link, safe-area
   bottom nav) + desain poster 1080×1350 dari `docs/poster/konten-poster.md`
 
 ### Rafli — data, QA, materi

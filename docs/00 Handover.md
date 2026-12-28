@@ -124,3 +124,8 @@
   Jitsi acak, mengirim undangan Brevo + tautan unduhan `.ics`
   (`/meetings/[id]/ics`), dan halaman rapat bisa diisi transkrip setelah rapat.
   Migrasi `0006_online_meetings.sql` wajib dijalankan sebelum rilis.
+- 2026-12-27: UI autentikasi (R1: `/login`, `/register`, `/tasks/mine`, header
+  Masuk/Keluar + nama, bottom nav "Saya" untuk anggota) disiapkan; `redirectTo`
+  OAuth dan pendaftaran memakai `NEXT_PUBLIC_SITE_URL` (`resolveAuthOrigin`),
+  serta `npm run setup:auth` membuat/memperbarui akun uji juri PM dari
+  `DEMO_PM_EMAIL` dan `DEMO_PM_PASSWORD`.

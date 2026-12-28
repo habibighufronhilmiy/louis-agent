@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { approveDraftsAction, attachTranscriptAction, extractMeetingAction } from '@/app/actions';
+import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import {
   Empty,
@@ -11,12 +12,14 @@ import {
   btnPrimary,
   btnSecondary,
 } from '@/components/ui';
+import { isPmSession } from '@/features/auth/guard';
 import { Gate1Form } from '@/features/meetings/gate1-form';
 import { isLowConfidence } from '@/features/meetings/gate1';
 import { formatMeetingDate } from '@/features/meetings/online';
 import { dueInfo } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDate, fmtDateTime } from '@/lib/format';
+import { getSession } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +38,8 @@ export default async function MeetingDetailPage({
 }) {
   const { id } = await params;
   const { saved, err, invited, failed, reason } = await searchParams;
-  const db = await getDb();
+  const [db, session] = await Promise.all([getDb(), getSession()]);
+  const canWrite = isPmSession(session);
   const meeting = db.meetings.find((m) => m.id === id);
   if (!meeting) notFound();
 
@@ -159,21 +163,28 @@ export default async function MeetingDetailPage({
             title="Tempel transkrip setelah rapat"
             hint="minimal 40 karakter, supaya Louis bisa menyaring komitmen"
           />
-          <form action={attachTranscriptAction} className="space-y-4 py-5">
-            <input type="hidden" name="meetingId" value={meeting.id} />
-            <label className="block">
-              <span className="mb-1.5 block text-[13px] text-muted">Transkrip rapat</span>
-              <textarea
-                name="transcript"
-                required
-                minLength={40}
-                rows={10}
-                placeholder="Tempel transkrip rapat di sini setelah rapat selesai"
-                className="w-full rounded-md border border-line bg-surface px-3 py-3 font-mono text-[13px] leading-[1.8] transition-colors hover:border-ink/25"
-              />
-            </label>
-            <SubmitButton label="Simpan transkrip" pendingLabel="Menyimpan..." className={btnPrimary} />
-          </form>
+          {canWrite ? (
+            <form action={attachTranscriptAction} className="space-y-4 py-5">
+              <input type="hidden" name="meetingId" value={meeting.id} />
+              <label className="block">
+                <span className="mb-1.5 block text-[13px] text-muted">Transkrip rapat</span>
+                <textarea
+                  name="transcript"
+                  required
+                  minLength={40}
+                  rows={10}
+                  placeholder="Tempel transkrip rapat di sini setelah rapat selesai"
+                  className="w-full rounded-md border border-line bg-surface px-3 py-3 font-mono text-[13px] leading-[1.8] transition-colors hover:border-ink/25"
+                />
+              </label>
+              <SubmitButton label="Simpan transkrip" pendingLabel="Menyimpan..." className={btnPrimary} />
+            </form>
+          ) : (
+            <PmOnlyNotice
+              action="menempelkan transkrip rapat"
+              next={`/meetings/${meeting.id}`}
+            />
+          )}
         </Section>
       ) : null}
 
@@ -183,16 +194,23 @@ export default async function MeetingDetailPage({
             title="Ekstraksi tindak lanjut"
             hint="model memilih komitmen, aturan memeriksa kutipan, pemilik, dan tanggal"
           />
-          <form action={extractMeetingAction} className="py-5">
-            <input type="hidden" name="meetingId" value={meeting.id} />
-            <p className="max-w-xl text-sm leading-relaxed text-muted">
-              Transkrip diproses sekali. Hasilnya selalu draft, tidak ada tugas aktif sebelum kamu
-              menyetujui.
-            </p>
-            <div className="mt-4">
-              <SubmitButton label="Jalankan Louis" pendingLabel="Memproses..." className={btnPrimary} />
-            </div>
-          </form>
+          {canWrite ? (
+            <form action={extractMeetingAction} className="py-5">
+              <input type="hidden" name="meetingId" value={meeting.id} />
+              <p className="max-w-xl text-sm leading-relaxed text-muted">
+                Transkrip diproses sekali. Hasilnya selalu draft, tidak ada tugas aktif sebelum kamu
+                menyetujui.
+              </p>
+              <div className="mt-4">
+                <SubmitButton label="Jalankan Louis" pendingLabel="Memproses..." className={btnPrimary} />
+              </div>
+            </form>
+          ) : (
+            <PmOnlyNotice
+              action="menjalankan ekstraksi Louis"
+              next={`/meetings/${meeting.id}`}
+            />
+          )}
         </Section>
       ) : null}
 
@@ -236,6 +254,7 @@ export default async function MeetingDetailPage({
             title="Gerbang 1"
             hint="ubah pemilik atau tenggat bila perlu, hilangkan centang untuk membuang"
           />
+          {canWrite ? (
           <Gate1Form action={approveDraftsAction}>
             <input type="hidden" name="meetingId" value={meeting.id} />
             <ul>
@@ -313,6 +332,36 @@ export default async function MeetingDetailPage({
               </p>
             </div>
           </Gate1Form>
+          ) : (
+            <div>
+              <PmOnlyNotice
+                action="menyetujui atau mengubah usulan di gerbang 1"
+                next={`/meetings/${meeting.id}`}
+              />
+              <ul>
+                {drafts.map((task) => {
+                  const low = isLowConfidence(task);
+                  return (
+                    <li key={task.id} className="border-t border-line py-4">
+                      <p className="text-[15px] font-medium">{task.title}</p>
+                      <blockquote className="mt-2 border-l-2 border-line pl-3 font-mono text-[13px] leading-[1.7] text-muted">
+                        {task.quote}
+                      </blockquote>
+                      <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[13px] text-muted">
+                        <span>{task.ownerName || 'Belum ditentukan'}</span>
+                        <span className="font-mono text-[12px]">
+                          {task.dueDate ? fmtDate(task.dueDate) : 'tanpa tenggat'}
+                        </span>
+                        <span className={low ? 'text-danger' : 'text-muted'}>
+                          keyakinan {Math.round(task.confidence * 100)}%
+                        </span>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </Section>
       ) : null}
 
