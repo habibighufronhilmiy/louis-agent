@@ -5,17 +5,21 @@ tanpa potongan, minimal 720p. Tidak perlu narasi suara; teks di layar sudah
 cukup. Rekam langsung dari versi produksi di `https://louis-agent.vercel.app`
 (atau lokal dari commit yang sama persis dengan deployment).
 
-## Persiapan sebelum merekam
+## Persiapan sebelum merekam (`F4` + `H4`)
 
-1. Pastikan data demo segar (untuk lokal: `npm run seed`, lalu jalankan server)
-   dan buka browser pada lebar jendela 1440 px dengan zoom 110%.
-2. Pastikan ada tugas lewat tenggat (seed menghitung tanggal relatif hari ini).
-3. Buka tab berurutan: `/` (dasbor), `/meetings/new?sample=1`, `/approvals`,
+1. Pastikan data demo bersih dan segar (tidak ada rapat uji sisa atau data
+   pribadi nyata; untuk lokal jalankan `npm run seed`, untuk produksi pastikan
+   seed bersih dan sudah login sebagai akun PM uji bila Auth aktif).
+2. Buka browser pada lebar jendela 1440 px dengan zoom 110% (tanpa bilah
+   bookmark pribadi dan tanpa notifikasi sistem).
+3. Pastikan ada tugas lewat tenggat (seed menghitung tanggal relatif hari ini).
+4. Buka tab berurutan: `/` (dasbor), `/meetings/new?sample=1`, `/approvals`,
    `/tasks`, dan `/audit`.
-4. Siapkan satu tautan anggota `/t/<token>` dari halaman `/tasks` untuk tugas
-   terbuka agar perpindahan tab cepat tanpa mencari saat rekaman berjalan.
-5. Matikan seluruh notifikasi sistem dan sembunyikan bilah bookmark bila berisi
-   data pribadi.
+5. Salin satu tautan anggota `/t/<token>` lewat tombol **Buka tautan anggota**
+   di halaman `/tasks` untuk tugas terbuka dan buka di jendela sempit siap pakai
+   agar perpindahan layar cepat tanpa mencari saat rekaman berjalan.
+6. Bagi peran saat rekaman: Habibi mengoperasikan layar satu take (`H4`),
+   Rafli memantau timer 150 detik, urutan tab, dan checklist elemen wajib (`F4`).
 
 ## Transkrip contoh siap pakai (10 baris)
 
