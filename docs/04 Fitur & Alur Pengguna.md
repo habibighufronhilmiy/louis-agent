@@ -8,10 +8,11 @@
 | `/meetings/new` | PM | Form judul, tanggal, transkrip (contoh `?sample=1`); tautan ke rapat online |
 | `/meetings/online` | PM | Form rapat online: judul, tanggal, jam WIB, durasi, peserta |
 | `/meetings/[id]/ics` | Publik | Unduhan berkas kalender `.ics` untuk rapat online |
-| `/meetings/[id]` | PM | Jejak agen, tombol ekstraksi, gate 1, tugas hasil rapat |
+| `/meetings/[id]` | PM | Ringkasan rapat, jejak agen, tombol ekstraksi, gate 1, tugas hasil rapat |
+| `/meetings/[id]/catat` | Semua anggota (login) | Catat rapat langsung (mikrofon/audio tab), transkrip live yang bisa diedit, simpan + ringkasan |
 | `/tasks` | PM | Filter semua/terbuka/lewat tenggat/selesai, tombol tautan anggota, ekspor CSV (`/tasks/export`) |
 | `/tasks/[id]` | PM | Detail, sunting judul/pemilik/tenggat, dan pembatalan tugas |
-| `/tasks/mine` | Anggota (login) | Daftar tugas milik akun yang sedang masuk (PR #115) |
+| `/tasks/mine` | Anggota (login) | Daftar tugas milik akun yang sedang masuk + daftar rapat workspace untuk dicatat (PR #115) |
 | `/approvals` | PM | Gate 2 (pengingat, eskalasi, perpanjangan), tombol jalankan penjadwal |
 | `/people` | PM | Direktori tim, tambah/ubah/nonaktifkan anggota dan peran |
 | `/audit` | PM | Kronologi kejadian |
@@ -82,9 +83,33 @@ Louis adalah aplikasi publik. Semua halaman pengelola (`/`, `/tasks`,
    rapat untuk dibagikan manual (status undangan jujur ditampilkan).
 4. Peserta bergabung lewat tombol **Buka ruang online** atau kalender masing-masing
    (**Unduh kalender (.ics)**).
-5. Setelah rapat, PM menempel transkrip di halaman rapat, lalu menjalankan
-   ekstraksi seperti biasa. Batasan: Jitsi publik berarti siapa pun yang punya
-   tautan bisa masuk; rekaman tidak otomatis menjadi transkrip.
+5. Setelah rapat, PM dapat mencatat rapat langsung (lihat bagian berikut) atau
+   menempel transkrip di halaman rapat lalu menjalankan ekstraksi. Batasan:
+   Jitsi publik berarti siapa pun yang punya tautan bisa masuk.
+
+## Alur mencatat rapat langsung (semua anggota)
+
+1. Dari halaman rapat (PM) atau bagian **Rapat workspace** di `/tasks/mine`
+   (anggota), buka `/meetings/[id]/catat`. Hanya rapat di workspace sendiri yang
+   bisa dibuka.
+2. Pilih sumber audio:
+   - **Mikrofon (rapat tatap muka)** — menampilkan peringatan wajib memakai
+     speaker, bukan headphone, agar suara peserta rapat online ikut tertangkap.
+   - **Audio tab (rapat online)** — Chrome/Edge desktop meminta berbagi tab;
+     centang **Bagikan audio tab** (video layar tidak direkam).
+3. Tekan **Mulai mencatat**. Browser mengirim audio 16 kHz ke Gemini Transcribe
+   Live 1 lewat token efemeral dari server; transkrip final masuk langsung dan
+   bisa diedit. Sesi disambung ulang otomatis tiap 9 menit (batas 10 menit).
+4. Bila Gemini tidak tersedia, mode mikrofon jatuh ke Web Speech API browser
+   (tetap dengan peringatan speaker); audio tab atau browser tanpa dukungan
+   menampilkan pesan untuk mengetik manual.
+5. **Stop & selesaikan** lalu **Simpan, rangkum & jalankan Louis**: transkrip
+   disimpan, ringkasan otomatis dibuat (Gemini → fallback deterministik), dan
+   untuk rapat yang belum disetujui ekstraksi dijalankan. Semua usulan tetap
+   draft di Gerbang 1 dan hanya PM yang bisa menyetujuinya. Untuk rapat yang
+   sudah `approved`, transkrip/ringkasan diperbarui tanpa mengubah tugas.
+6. Transkrip sebelumnya dimuat di kotak teks; hasil rekaman baru ditambahkan di
+   belakangnya (hapus dulu bila ingin mulai kosong).
 
 ## Alur PM: menagih
 

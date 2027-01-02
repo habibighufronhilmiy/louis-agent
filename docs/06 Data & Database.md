@@ -61,6 +61,7 @@ dan `invited_at` di tabel `people`.
 | `title` | string (≤120) | |
 | `date` | `YYYY-MM-DD` | Tanggal lokal, bukan UTC |
 | `transcript` | string (≤40.000) | Dipotong saat disimpan; kosong untuk rapat online yang belum selesai |
+| `summary` | string \| null | Opsional; ringkasan otomatis dari transkrip (hanya tampilan) |
 | `status` | `drafted` \| `extracted` \| `approved` | |
 | `trace` | `TraceStep[]` | Empat langkah terakhir |
 | `createdAt` | ISO string | |
@@ -71,6 +72,8 @@ dan `invited_at` di tabel `people`.
 
 Migrasi `0006_online_meetings.sql` menambah kolom `start_time`,
 `duration_minutes`, `meeting_url`, dan `attendee_ids` (jsonb) pada `meetings`.
+Migrasi `0009_meeting_summary.sql` menambah kolom `summary` (text) pada
+`meetings`.
 
 ### tasks
 

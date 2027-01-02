@@ -181,6 +181,20 @@ dan janji samar, dan memakai `temperature: 0`. Test kontrak prompt ada di
 recall 1,000, pemilik 1,000, tanggal 1,000, kutipan sah 1,000 pada 15 kasus
 sintetis (26 tugas).
 
+**A-24 Koneksi token efemeral Live API ditolak tanpa pesan setup.**
+Gejala: WebSocket ke `BidiGenerateContentConstrained` dengan token efemeral
+langsung ditutup kode 1007 dengan pesan `setup must be the first message and
+only the first`, walau token sudah membawa `bidiGenerateContentSetup`.
+Penyebab: klien tetap wajib mengirim pesan `setup` sebagai pesan pertama pada
+endpoint constrained. Perbaikan: route `/api/meetings/[id]/transcribe-token`
+mengembalikan `token` + `setup` yang sama; klien mengirim `{ setup }` setelah
+`onopen` dan menunggu `setupComplete` sebelum mengalirkan audio. Diuji lokal
+end-to-end (Playwright + WAV TTS sintetis): transkrip `id-ID` masuk benar dan
+tersimpan bersama ringkasan. Sesi Live dibatasi 10 menit, jadi klien memutar
+sesi baru tiap 9 menit dan menyambung ulang maksimal 3 kali. Shortcut:
+`ScriptProcessorNode` (usang tetapi masih didukung) dipakai untuk menangkap PCM;
+ganti ke `AudioWorklet` bila browser menghentikan dukungannya.
+
 ## Temuan yang belum ditutup
 
 **B-02 `approved` dipakai untuk tugas tanpa pemilik.**

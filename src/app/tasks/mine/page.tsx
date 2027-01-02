@@ -13,6 +13,7 @@ import { filterMyTasks } from '@/features/auth/view';
 import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
+import { fmtDate } from '@/lib/format';
 import { requirePageSession } from '@/lib/guards';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
@@ -157,6 +158,41 @@ export default async function MyTasksPage({
           </Section>
         </>
       )}
+
+      {db.meetings.length > 0 ? (
+        <Section className="mt-10">
+          <SectionHead
+            title="Rapat workspace"
+            hint="semua anggota bisa mencatat isi rapat langsung dari browser"
+          />
+          <ul>
+            {db.meetings.map((meeting) => (
+              <li
+                key={meeting.id}
+                className="flex flex-wrap items-center gap-3 border-t border-line/70 py-3.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-medium">{meeting.title}</p>
+                  <p className="mt-0.5 text-[13px] text-muted">
+                    {fmtDate(meeting.date)} ·{' '}
+                    {meeting.summary
+                      ? 'sudah ada ringkasan'
+                      : meeting.transcript
+                        ? 'sudah ada transkrip'
+                        : 'belum ada catatan'}
+                  </p>
+                </div>
+                <Link
+                  href={`/meetings/${meeting.id}/catat`}
+                  className={cx(btnSecondary, 'min-h-11 shrink-0')}
+                >
+                  {meeting.transcript ? 'Buka catatan' : 'Catat rapat'}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
     </div>
   );
 }

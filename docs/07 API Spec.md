@@ -116,6 +116,17 @@ email kosong). Redirect ke `/meetings/<id>?saved=online&invited=..&failed=..`.
 Masukan: `meetingId`, `transcript` (minimal 40 karakter). Hanya PM. Menyimpan
 transkrip pada rapat (termasuk rapat online) agar ekstraksi bisa dijalankan.
 
+### `saveMeetingNotesAction(formData)`
+
+Masukan: `meetingId`, `transcript` (minimal 40 karakter, dipotong 40.000).
+Untuk semua anggota workspace yang login (PM maupun anggota). Efek: menyimpan
+transkrip, membuat ringkasan otomatis (`summarizeTranscript` → Gemini atau
+fallback deterministik), lalu menjalankan ekstraksi bila status rapat belum
+`approved` (tugas tetap draft untuk Gerbang 1). Rapat `approved` hanya
+diperbarui transkrip + ringkasannya. Redirect PM ke
+`/meetings/<id>?saved=notes`; anggota tetap di `/meetings/<id>/catat?saved=1`.
+Galat validasi → `?err=<pesan>`.
+
 ## Route
 
 ### `createWorkspaceAction(formData)`
@@ -154,6 +165,22 @@ pengguna masuk/daftar dengan email undangan.
 
 Mengunduh berkas kalender `text/calendar` untuk rapat online. Waktu WIB
 dikonversi ke UTC di `DTSTART`/`DTEND`. 404 bila rapat bukan rapat online.
+
+### `POST /api/meetings/[id]/transcribe-token`
+
+Hanya pengguna login dengan workspace; rapat harus ada di scope workspace itu.
+Mengembalikan `{ token, setup }`:
+
+- `token` — token efemeral sekali pakai dari Gemini `auth_tokens` (berlaku untuk
+  satu sesi, kedaluwarsa 15 menit, `newSessionExpireTime` 1 menit), dibatasi ke
+  model `GEMINI_TRANSCRIBE_MODEL` (default `gemini-transcribe-live-1`), mode
+  `TEXT`, `inputAudioTranscription` `id-ID`/`VERBATIM` + `customVocabulary` nama
+  anggota aktif (maks. 1.000). `GEMINI_API_KEY` tidak pernah dikirim ke browser.
+- `setup` — objek setup yang sama; klien mengirimnya sebagai pesan pertama
+  WebSocket `BidiGenerateContentConstrained` (`?access_token=<token>`).
+
+Respons galat: 401 belum login, 404 rapat di luar workspace, 503
+`GEMINI_API_KEY` kosong, 502 token gagal dibuat.
 
 ### `GET|POST /api/cron/remind`
 
@@ -194,7 +221,8 @@ menggandakan.
 | --- | --- |
 | `/` | semua koleksi (ringkasan) |
 | `/meetings/new` | — |
-| `/meetings/[id]` | satu rapat, draftnya, tugas hasilnya, direktori orang |
+| `/meetings/[id]` | satu rapat (termasuk ringkasan), draftnya, tugas hasilnya, direktori orang |
+| `/meetings/[id]/catat` | satu rapat di workspace untuk dicatat semua anggota |
 | `/tasks` | tugas non-draft, filter dari query `status` |
 | `/approvals` | usulan pending dan 5 keputusan terakhir |
 | `/audit` | 80 kejadian terbaru |

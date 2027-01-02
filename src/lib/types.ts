@@ -57,6 +57,8 @@ export type Meeting = {
   title: string;
   date: string;
   transcript: string;
+  /** Ringkasan otomatis dari transkrip (opsional, untuk tampilan). */
+  summary?: string | null;
   status: 'drafted' | 'extracted' | 'approved';
   trace: TraceStep[];
   createdAt: string;
