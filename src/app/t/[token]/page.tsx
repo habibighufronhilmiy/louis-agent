@@ -12,6 +12,7 @@ import {
 import { dueInfo, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
+import { workspaceIdOf } from '@/lib/tenancy';
 import { verifyTaskToken } from '@/lib/token';
 
 const EXTENSION_DAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -29,8 +30,10 @@ export default async function MemberTaskPage({
   const { ok, err } = await searchParams;
   const verified = verifyTaskToken(token.length > 160 ? token : decodeURIComponent(token));
 
-  const db = await getDb();
-  const task = verified ? db.tasks.find((t) => t.id === verified.taskId) : undefined;
+  const raw = await getDb();
+  const found = verified ? raw.tasks.find((t) => t.id === verified.taskId) : undefined;
+  const db = found ? await getDb(workspaceIdOf(found)) : raw;
+  const task = found;
 
   if (!task || !verified) {
     return (

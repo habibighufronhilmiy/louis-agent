@@ -1,6 +1,7 @@
 import { mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export type TaskEditInput = {
   title: string;
@@ -19,7 +20,8 @@ export type EditResult = { ok: true } | { ok: false; error: string };
 export async function editTask(
   taskId: string,
   input: TaskEditInput,
-  actor = currentUser.name
+  actor = currentUser.name,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
 ): Promise<EditResult> {
   return mutate((db) => {
     const task = db.tasks.find((t) => t.id === taskId);
@@ -89,5 +91,5 @@ export async function editTask(
     });
 
     return { ok: true as const };
-  });
+  }, workspaceId);
 }

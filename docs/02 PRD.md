@@ -85,5 +85,7 @@ biaya nol.
 ## Di luar lingkup
 
 Transkripsi audio, sinkronisasi kalender dua arah, bot pesan instan,
-multi-tenant, pembayaran, dan aplikasi mobile. Tautan rapat online ringan
-(ruang Jitsi Meet publik + undangan `.ics` satu arah) termasuk fitur tambahan.
+multi-organisasi dengan admin perusahaan/SSO, pembayaran, dan aplikasi mobile.
+Workspace self-serve (siapa pun bisa mendaftar lalu membuat workspace sendiri
+sebagai PM, datanya terisolasi per workspace) dan tautan rapat online ringan
+(ruang Jitsi Meet publik + undangan `.ics` satu arah) termasuk fitur.

@@ -12,6 +12,8 @@ import {
 import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +32,8 @@ export default async function TasksPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const { status = 'open' } = await searchParams;
-  const db = await getDb();
+  const session = await requirePagePm('/tasks');
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
   const now = new Date();
 
   const rows = db.tasks

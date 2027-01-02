@@ -1,5 +1,11 @@
 export type PersonRole = 'pm' | 'member';
 
+export type Workspace = {
+  id: string;
+  name: string;
+  createdAt: string;
+};
+
 export type Person = {
   id: string;
   name: string;
@@ -7,6 +13,8 @@ export type Person = {
   managerId: string | null;
   role: PersonRole;
   active: boolean;
+  /** Workspace pemilik data; data lama tanpa field ini dianggap workspace demo. */
+  workspaceId?: string;
 };
 
 export type TaskStatus =
@@ -37,6 +45,7 @@ export type Task = {
   escalatedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  workspaceId?: string;
 };
 
 export type TraceStep = { tool: string; input: string; output: string };
@@ -56,6 +65,7 @@ export type Meeting = {
   meetingUrl?: string | null;
   /** Id orang yang diundang lewat email. */
   attendeeIds?: string[];
+  workspaceId?: string;
 };
 
 export const EVENT_TYPES = [
@@ -101,6 +111,7 @@ export type Approval = {
 };
 
 export type Db = {
+  workspaces?: Workspace[];
   people: Person[];
   meetings: Meeting[];
   tasks: Task[];

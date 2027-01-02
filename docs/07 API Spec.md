@@ -118,6 +118,18 @@ transkrip pada rapat (termasuk rapat online) agar ekstraksi bisa dijalankan.
 
 ## Route
 
+### `createWorkspaceAction(formData)`
+
+Masukan: `name`, `workspaceName`. Hanya untuk pengguna yang sudah login (di
+`/onboarding`) dan belum punya workspace. Efek: membuat baris `workspaces` baru
+dan baris `people` untuk email akun tersebut dengan `role: 'pm'`, `active: true`,
+`workspaceId` baru. Email yang sudah terdaftar di workspace mana pun ditolak.
+Berbeda dari aksi PM lain, ini **tidak** memerlukan persetujuan dev.
+
+Semua aksi tulis PM memakai `workspaceId` dari sesi; service memanggil
+`mutate(fn, workspaceId)` sehingga hanya data workspace itu yang berubah.
+`/api/cron/remind` menjalankan penjadwal dan ringkasan untuk semua workspace.
+
 ### `GET /meetings/[id]/ics`
 
 Mengunduh berkas kalender `text/calendar` untuk rapat online. Waktu WIB

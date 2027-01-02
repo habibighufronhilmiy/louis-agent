@@ -97,6 +97,7 @@ describe('server actions PM session guards (F2)', () => {
         role: 'member',
         active: true,
         isDemo: false,
+        workspaceId: 'w_demo',
       },
     },
     {
@@ -108,6 +109,7 @@ describe('server actions PM session guards (F2)', () => {
         role: 'pm',
         active: false,
         isDemo: false,
+        workspaceId: 'w_demo',
       },
     },
   ];
@@ -185,7 +187,8 @@ describe('server actions PM session guards (F2)', () => {
       'm.t_01.sig',
       'done',
       'https://doc.test/ok',
-      3
+      3,
+      'w_demo'
     );
   });
 });

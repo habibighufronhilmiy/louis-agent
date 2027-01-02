@@ -13,6 +13,11 @@
 - **Penyimpanan** — Supabase (Postgres) bila `SUPABASE_URL` dan
   `SUPABASE_SERVICE_ROLE_KEY` diisi; berkas JSON lokal sebagai fallback untuk
   pengembangan dan demo offline. Keduanya di balik satu modul `src/lib/db.ts`.
+- **Workspace** — setiap orang yang mendaftar bisa membuat workspace sendiri
+  dan menjadi PM; `getDb(workspaceId)` / `mutate(fn, workspaceId)` di
+  `src/lib/db.ts` + `src/lib/tenancy.ts` memfilter people, meetings, tasks,
+  events, dan approvals per workspace. Semua halaman pengelola wajib login;
+  `/t/[token]` tetap terbuka dengan token HMAC.
 
 ## Diagram
 

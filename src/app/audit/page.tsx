@@ -8,6 +8,8 @@ import {
 } from '@/features/audit/view';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +20,8 @@ export default async function AuditPage({
 }) {
   const { type: rawType } = await searchParams;
   const activeType = parseAuditTypeFilter(rawType);
-  const db = await getDb();
+  const session = await requirePagePm('/audit');
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
   const titleById = new Map(db.tasks.map((task) => [task.id, task.title]));
   const events = filterAuditEvents(db.events, activeType, 80);
   const tabs = auditFilterTabs(db.events, activeType);
