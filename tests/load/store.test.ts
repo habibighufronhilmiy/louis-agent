@@ -35,6 +35,8 @@ function makeLoadDb(): Db {
     name: `Owner ${index}`,
     email: `owner${index}@load.test`,
     managerId: null,
+    role: 'member',
+    active: true,
   }));
 
   const tasks: Task[] = Array.from({ length: TASK_COUNT }, (_, index) => {

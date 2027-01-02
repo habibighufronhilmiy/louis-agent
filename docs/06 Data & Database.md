@@ -42,10 +42,17 @@ lokal tidak menyentuh database produksi.
 | `id` | string | `m_` |
 | `title` | string (≤120) | |
 | `date` | `YYYY-MM-DD` | Tanggal lokal, bukan UTC |
-| `transcript` | string (≤40.000) | Dipotong saat disimpan |
+| `transcript` | string (≤40.000) | Dipotong saat disimpan; kosong untuk rapat online yang belum selesai |
 | `status` | `drafted` \| `extracted` \| `approved` | |
 | `trace` | `TraceStep[]` | Empat langkah terakhir |
 | `createdAt` | ISO string | |
+| `startTime` | `HH:MM` \| null | Opsional; jam mulai WIB untuk rapat online |
+| `durationMinutes` | number \| null | Opsional; 15–240 menit |
+| `meetingUrl` | string \| null | Opsional; tautan ruang Jitsi `https://meet.jit.si/louis-<acak>` |
+| `attendeeIds` | string[] | Opsional; id orang yang diundang lewat email |
+
+Migrasi `0006_online_meetings.sql` menambah kolom `start_time`,
+`duration_minutes`, `meeting_url`, dan `attendee_ids` (jsonb) pada `meetings`.
 
 ### tasks
 

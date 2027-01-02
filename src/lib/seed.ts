@@ -14,10 +14,10 @@ function dateOnly(offset: number): string {
 }
 
 const people: Person[] = [
-  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'dinda@studio.test', managerId: null },
-  { id: 'p_rani', name: 'Rani Kusuma', email: 'rani@studio.test', managerId: 'p_dinda' },
-  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'bagas@studio.test', managerId: 'p_dinda' },
-  { id: 'p_sinta', name: 'Sinta Maharani', email: 'sinta@studio.test', managerId: 'p_dinda' },
+  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'dinda@studio.test', managerId: null, role: 'pm', active: true },
+  { id: 'p_rani', name: 'Rani Kusuma', email: 'rani@studio.test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'bagas@studio.test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_sinta', name: 'Sinta Maharani', email: 'sinta@studio.test', managerId: 'p_dinda', role: 'member', active: true },
 ];
 
 const TRANSCRIPT_1 = `Rapat mingguan klien Nusa Retail.

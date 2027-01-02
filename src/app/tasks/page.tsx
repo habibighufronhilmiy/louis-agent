@@ -1,5 +1,14 @@
 import Link from 'next/link';
-import { Empty, Initials, PageTitle, Section, SectionHead, StatusText, cx } from '@/components/ui';
+import {
+  Empty,
+  Initials,
+  PageTitle,
+  Section,
+  SectionHead,
+  StatusText,
+  btnSecondary,
+  cx,
+} from '@/components/ui';
 import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
@@ -12,6 +21,8 @@ const FILTERS = [
   { key: 'overdue', label: 'Lewat tenggat' },
   { key: 'done', label: 'Selesai' },
 ];
+
+const EXPORT_FILTERS = new Set(['all', 'open', 'overdue', 'done']);
 
 export default async function TasksPage({
   searchParams,
@@ -38,13 +49,14 @@ export default async function TasksPage({
         Semua yang pernah dijanjikan.
       </PageTitle>
 
-      <nav aria-label="Filter tugas" className="mt-8 flex gap-5 border-b border-line">
+      <nav aria-label="Filter tugas" className="mt-8 flex flex-wrap gap-5 border-b border-line">
         {FILTERS.map((filter) => (
           <Link
             key={filter.key}
             href={`/tasks?status=${filter.key}`}
+            aria-current={status === filter.key ? 'page' : undefined}
             className={cx(
-              '-mb-px border-b-2 pb-2 text-[13px] transition-colors',
+              '-mb-px inline-flex min-h-11 items-center border-b-2 text-[13px] transition-colors',
               status === filter.key
                 ? 'border-brand text-ink'
                 : 'border-transparent text-muted hover:text-ink'
@@ -56,7 +68,19 @@ export default async function TasksPage({
       </nav>
 
       <Section className="border-t-0">
-        <SectionHead title={`${rows.length} tugas`} hint="urut dari tenggat terdekat" />
+        <SectionHead
+          title={`${rows.length} tugas`}
+          hint="urut dari tenggat terdekat"
+          action={
+            <a
+              href={`/tasks/export?status=${EXPORT_FILTERS.has(status) ? status : 'all'}`}
+              download="tugas-louis.csv"
+              className={cx(btnSecondary, 'min-h-11')}
+            >
+              Unduh CSV
+            </a>
+          }
+        />
         {rows.length === 0 ? (
           <Empty>Tidak ada tugas pada filter ini.</Empty>
         ) : (
@@ -69,12 +93,12 @@ export default async function TasksPage({
                   <Initials name={task.ownerName} />
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-medium">
-                      <a
+                      <Link
                         href={`/tasks/${task.id}`}
                         className="transition-colors hover:text-brand"
                       >
                         {task.title}
-                      </a>
+                      </Link>
                     </p>
                     <p className="mt-0.5 text-[13px] text-muted">
                       {task.ownerName}

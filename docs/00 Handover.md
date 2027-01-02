@@ -1,22 +1,29 @@
 # 00 Handover
 
-## Status (8 Desember 2026)
+## Status (28 Desember 2026)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
-- Scaffold selesai dan berjalan lokal: 8 route, semua check hijau. Jumlah test
-  sengaja tidak dicatat di sini; lihat status CI agar tidak usang.
-- Aplikasi live di https://louis-agent.vercel.app (8 Des 2026). Env produksi
-  terpasang: Supabase prod, Gemini, `TOKEN_SECRET`, `NEXT_PUBLIC_SITE_URL`,
-  `CRON_SECRET`. Cron dengan Bearer balas 200 dan mengusulkan 4 pengingat; tanpa
-  auth 401. Halaman anggota dengan token produksi balas 200.
-- `GEMINI_API_KEY` sudah diisi dan evaluasi model sudah dijalankan (8 Des 2026):
-  presisi 0,941, recall 0,941, kutipan sah 1,000 pada 10 transkrip sintetis;
-  rincian di `docs/16`.
+- **Kode terbaru ada di `dev`** dan semua PR fitur sudah di-merge (#107–#125):
+  Brevo, auth Supabase + peran + tim, error boundary, ringkasan mingguan,
+  ekspor CSV, PWA, rapat online Jitsi, UI tim, UI perpanjangan/audit/CSV, dan
+  poster 1080×1350. Jumlah test sengaja tidak dicatat di sini; lihat CI.
+- **Produksi masih versi 22 Des (`main` = `96e787c`)** di
+  https://louis-agent.vercel.app. Rilis `dev` → `main` menunggu:
+  1. migrasi `0005_people_role.sql` dan `0006_online_meetings.sql` di Supabase;
+  2. env Vercel Production: `NEXT_PUBLIC_SUPABASE_URL`,
+     `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `DEMO_PM_EMAIL`, `DEMO_PM_PASSWORD`,
+     `BREVO_API_KEY`, `BREVO_FROM`, `DIGEST_EMAIL` (opsional);
+  3. provider Email/Password (dan Google bila perlu) di Supabase Auth;
+  4. `npm run setup:auth` dan verifikasi pengirim Brevo.
+- Evaluasi model 17 Des 2026 pada 15 transkrip sintetis: presisi, recall,
+  pemilik, tanggal, kutipan sah semuanya 1,000 (`docs/16`).
 - Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
-  produksi; berkas JSON tetap untuk lokal. Jalur Supabase sudah diuji pada
-  proyek nyata (8 Des 2026): migrasi, seed, CRUD, cron, gerbang 2, halaman
-  token, dan reset berjalan.
-- Autentikasi belum ada; pengambil keputusan tetap di `src/lib/session.ts`.
+  produksi; berkas JSON tetap untuk lokal. Auth Supabase + peran `pm`/`member`
+  ada di `dev`; tanpa `NEXT_PUBLIC_SUPABASE_ANON_KEY` aplikasi tetap mode demo
+  terbuka.
+- Verifikasi lokal terakhir: lint, typecheck, test, build hijau; alur UI
+  (login demo, rapat online + ICS + tempel transkrip) diuji dengan Playwright
+  pada store file.
 
 ## Keputusan
 
@@ -29,8 +36,8 @@
   pengingat/eskalasi (gate 2).
 - Penyimpanan: Supabase (Postgres) untuk produksi, JSON untuk lokal.
 - Penjadwalan: cron harian memanggil `/api/cron/remind`, hasilnya hanya usulan.
-- Email: Resend opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
-  inbox aplikasi.
+- Email: Brevo opsional. Tanpa kunci, keputusan tetap tercatat di audit dan
+  halaman Persetujuan.
 - Branch protection aktif di `main` dan `dev`: wajib PR, wajib check `verify`,
   tanpa force push, tanpa hapus branch. Admin masih bisa bypass (disengaja agar
   tidak terkunci saat tenggat).
@@ -39,26 +46,34 @@
 
 ## Risiko terbuka
 
-- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance (produksi
-  sudah memakai Supabase, tetapi masih menulis seluruh snapshot).
-- Belum ada autentikasi dan otorisasi per peran.
-- Evaluasi model baru diuji pada transkrip sintetis (`docs/16`); kasus nama
-  ambigu masih perlu diperbaiki dan belum diuji pada transkrip nyata.
-- Tenggat kompetisi 6 Januari 2027; proposal, poster, dan video belum dibuat.
+- Produksi belum dirilis dengan kode `dev`; migrasi `0005`/`0006` dan env
+  Vercel belum terpasang. Jangan merge `dev` → `main` sebelum keduanya beres.
+- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance; adaptor
+  Supabase masih menulis seluruh snapshot (belum atomik per entitas).
+- Google OAuth, pendaftaran email/password, Brevo, ringkasan Senin, CSV, PWA,
+  dan rapat online belum diuji end-to-end di produksi (baru unit test + lokal).
+- Ruang Jitsi publik bisa dimasuki siapa pun yang punya tautan; rekaman rapat
+  tidak otomatis menjadi transkrip. Undangan email otomatis saat menambah
+  anggota di `/people` belum ada (hanya catatan di UI).
+- Belum ada rate limit ekstraksi, retensi transkrip 90 hari, penyamaran PII,
+  atau kedaluwarsa/pencabutan token `/t/*`.
+- Tenggat kompetisi 6 Januari 2027: video belum direkam, proposal final belum
+  dirakit, latihan Q&A belum dilakukan; poster PNG sudah ada di
+  `docs/poster/poster-louis-1080x1350.png`.
 
 ## Langkah berikutnya
 
-1. Evaluasi model sudah dijalankan dan tercatat di `docs/16`; sisa: perluas
-   dataset uji dan perbaiki kasus nama ambigu.
-2. Deploy produksi sudah berjalan di https://louis-agent.vercel.app dengan env
-   Supabase terpasang; sisa: uji interaksi UI (setujui pengingat) langsung dari
-   URL publik.
-3. Susun proposal (kerangka di `docs/20`), poster, dan rekam video (`docs/21`).
-4. Latihan tanya jawab memakai `docs/15`.
-5. Opsional Bryant, dikerjakan nanti: uji 50/200 ke Supabase disposable;
-   store parity test file vs Supabase; B-03 optimasi hitung pengingat
-   (`last_nudge_at` + index); rate limit ekstraksi dan retensi transkrip 90
-   hari (pasca-lomba).
+1. Jalankan migrasi `0005_people_role.sql` dan `0006_online_meetings.sql`, isi
+   env Vercel, aktifkan provider Auth, jalankan `npm run setup:auth`, verifikasi
+   pengirim Brevo.
+2. Merge `dev` → `main`, tunggu deploy, verifikasi produksi: login akun uji,
+   kirim undangan/rapat online, gate 2 `sent`, ringkasan Senin, CSV, PWA, ambil
+   ulang screenshot.
+3. Jalankan QA matrix `docs/qa/qa-matrix.md` di produksi dan catat temuan.
+4. Rekam video (`docs/21`), rakit proposal final (`docs/20`), latihan Q&A
+   (`docs/15`), unggah sebelum 6 Jan 2027.
+5. Pasca-lomba: RPC/penulisan atomik Supabase, rate limit, retensi transkrip,
+   penyamaran PII, undangan email otomatis `/people`.
 
 
 ## Catatan sesi
@@ -111,3 +126,21 @@
   produksi. Alur perpanjangan diuji nyata di produksi: usulan dibuat, disetujui,
   tenggat `t_03` berubah ke `2026-12-11`, kejadian `extension_approved` tercatat,
   dan tautan atasan terbukti hanya baca. Screenshot diambil ulang dari produksi.
+- 2026-12-17: fondasi Supabase Auth ditambahkan (`0005_people_role.sql`,
+  `@supabase/ssr`, `src/proxy.ts`, `/auth/callback`, `requirePm()` di aksi
+  tulis, `scripts/setup-auth.mjs`); mode demo terbuka tetap aktif bila
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong.
+- 2026-12-17: email transaksional diganti dari Resend ke Brevo (`BREVO_API_KEY`,
+  `BREVO_FROM`) lewat `src/lib/email.ts`.
+- 2026-12-18: ringkasan mingguan deterministik hari Senin WIB ditambahkan di
+  `src/features/agent/digest.ts` dan dihubungkan ke `/api/cron/remind`
+  (`DIGEST_EMAIL` opsional, melewati domain `.test`).
+- 2026-12-25: rapat online ringan ditambahkan: `/meetings/online` membuat ruang
+  Jitsi acak, mengirim undangan Brevo + tautan unduhan `.ics`
+  (`/meetings/[id]/ics`), dan halaman rapat bisa diisi transkrip setelah rapat.
+  Migrasi `0006_online_meetings.sql` wajib dijalankan sebelum rilis.
+- 2026-12-27: UI autentikasi (R1: `/login`, `/register`, `/tasks/mine`, header
+  Masuk/Keluar + nama, bottom nav "Saya" untuk anggota) disiapkan; `redirectTo`
+  OAuth dan pendaftaran memakai `NEXT_PUBLIC_SITE_URL` (`resolveAuthOrigin`),
+  serta `npm run setup:auth` membuat/memperbarui akun uji juri PM dari
+  `DEMO_PM_EMAIL` dan `DEMO_PM_PASSWORD`.

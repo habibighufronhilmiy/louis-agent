@@ -58,9 +58,12 @@ export default async function DashboardPage() {
         {headline}
       </PageTitle>
 
-      <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
+      <nav
+        aria-label="Ringkasan alur tindak lanjut"
+        className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-4"
+      >
         {steps.map((step) => (
-          <Link key={step.label} href={step.href} className="group">
+          <Link key={step.label} href={step.href} className="group inline-block min-h-11 py-1">
             <span
               className={cx(
                 'block font-mono text-2xl tnum transition-colors',
@@ -79,7 +82,7 @@ export default async function DashboardPage() {
             </span>
           </Link>
         ))}
-      </div>
+      </nav>
 
       <Section className="mt-10">
         <SectionHead
@@ -105,12 +108,12 @@ export default async function DashboardPage() {
                   <Initials name={task.ownerName} />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-[15px] font-medium sm:truncate">
-                      <a
+                      <Link
                         href={`/tasks/${task.id}`}
                         className="transition-colors hover:text-brand"
                       >
                         {task.title}
-                      </a>
+                      </Link>
                     </p>
                     <p className="mt-0.5 text-[13px] text-muted">
                       {task.ownerName}, {statusWord(task)}

@@ -26,8 +26,8 @@ function makeDb(overrides: Partial<Task> = {}): Db {
 
   return {
     people: [
-      { id: 'p1', name: 'Rani Kusuma', email: 'rani@test', managerId: 'p2' },
-      { id: 'p2', name: 'Dinda Pratiwi', email: 'dinda@test', managerId: null },
+      { id: 'p1', name: 'Rani Kusuma', email: 'rani@test', managerId: 'p2', role: 'member', active: true },
+      { id: 'p2', name: 'Dinda Pratiwi', email: 'dinda@test', managerId: null, role: 'pm', active: true },
     ],
     meetings: [],
     tasks: [task],

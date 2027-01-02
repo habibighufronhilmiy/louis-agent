@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runExtraction, similarity } from '@/features/agent/extract';
-import type { Meeting, Task } from '@/lib/types';
+import type { Meeting, Person, Task } from '@/lib/types';
 
 describe('similarity', () => {
   it('mengenali tugas berulang yang mirip', () => {
@@ -33,11 +33,11 @@ Dinda: Rani, invoice klien Nusa tolong di-update sebelum akhir bulan.`,
   createdAt: '2026-12-07T03:00:00.000Z',
 };
 
-const people = [
-  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'd@test', managerId: null },
-  { id: 'p_rani', name: 'Rani Kusuma', email: 'r@test', managerId: 'p_dinda' },
-  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'b@test', managerId: 'p_dinda' },
-  { id: 'p_sinta', name: 'Sinta Maharani', email: 's@test', managerId: 'p_dinda' },
+const people: Person[] = [
+  { id: 'p_dinda', name: 'Dinda Pratiwi', email: 'd@test', managerId: null, role: 'pm', active: true },
+  { id: 'p_rani', name: 'Rani Kusuma', email: 'r@test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_bagas', name: 'Bagas Nugroho', email: 'b@test', managerId: 'p_dinda', role: 'member', active: true },
+  { id: 'p_sinta', name: 'Sinta Maharani', email: 's@test', managerId: 'p_dinda', role: 'member', active: true },
 ];
 
 const openTask: Task = {

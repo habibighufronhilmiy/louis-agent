@@ -18,7 +18,14 @@ type Table = (typeof TABLES)[number];
 type StoreError = Error & { code?: string; table?: Table };
 
 function personToRow(p: Person): Row {
-  return { id: p.id, name: p.name, email: p.email, manager_id: p.managerId };
+  return {
+    id: p.id,
+    name: p.name,
+    email: p.email,
+    manager_id: p.managerId,
+    role: p.role,
+    active: p.active,
+  };
 }
 
 function personFromRow(r: Row): Person {
@@ -27,6 +34,8 @@ function personFromRow(r: Row): Person {
     name: String(r.name),
     email: String(r.email),
     managerId: (r.manager_id as string | null) ?? null,
+    role: r.role === 'pm' ? 'pm' : 'member',
+    active: r.active === undefined ? true : Boolean(r.active),
   };
 }
 
@@ -39,6 +48,10 @@ function meetingToRow(m: Meeting): Row {
     status: m.status,
     trace: m.trace,
     created_at: m.createdAt,
+    start_time: m.startTime ?? null,
+    duration_minutes: m.durationMinutes ?? null,
+    meeting_url: m.meetingUrl ?? null,
+    attendee_ids: m.attendeeIds ?? [],
   };
 }
 
@@ -51,6 +64,13 @@ function meetingFromRow(r: Row): Meeting {
     status: r.status as Meeting['status'],
     trace: (r.trace as TraceStep[]) ?? [],
     createdAt: String(r.created_at),
+    startTime: (r.start_time as string | null) ?? null,
+    durationMinutes:
+      r.duration_minutes === null || r.duration_minutes === undefined
+        ? null
+        : Number(r.duration_minutes),
+    meetingUrl: (r.meeting_url as string | null) ?? null,
+    attendeeIds: Array.isArray(r.attendee_ids) ? r.attendee_ids.map(String) : [],
   };
 }
 

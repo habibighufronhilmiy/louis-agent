@@ -16,5 +16,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Smoke check built app
+        env:
+          TOKEN_SECRET: ci-smoke-secret-not-for-prod
+        run: |
+          npm run start &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:3000 >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          npm run smoke

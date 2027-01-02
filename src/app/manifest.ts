@@ -1,0 +1,30 @@
+import type { MetadataRoute } from 'next';
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: 'Louis, agen tindak lanjut rapat',
+    short_name: 'Louis',
+    description:
+      'Rapat selesai, tindak lanjut jalan. Ubah transkrip rapat menjadi tugas berpemilik dan bertenggat dengan persetujuan manusia.',
+    lang: 'id',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    background_color: '#f2f3f0',
+    theme_color: '#0e3b2e',
+    icons: [
+      {
+        src: '/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+        purpose: 'any',
+      },
+    ],
+  };
+}
