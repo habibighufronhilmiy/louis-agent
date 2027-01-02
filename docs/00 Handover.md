@@ -134,3 +134,7 @@
   semua data (people/meetings/tasks/events/approvals) terfilter per
   `workspaceId`; halaman pengelola wajib login, anggota hanya `/tasks/mine` dan
   `/t/*`. Migrasi `0007_workspaces.sql` wajib dijalankan sebelum rilis.
+- 2027-01-03: lupa/reset kata sandi, undangan bertoken `/invite/<token>` +
+  status undangan di `/people`, dan `/settings` (ganti nama/hapus workspace;
+  `w_demo` dilindungi) ditambahkan. Migrasi `0008_people_invite.sql` wajib
+  dijalankan sebelum rilis.

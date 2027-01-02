@@ -15,6 +15,8 @@ export type Person = {
   active: boolean;
   /** Workspace pemilik data; data lama tanpa field ini dianggap workspace demo. */
   workspaceId?: string;
+  inviteStatus?: 'sent' | 'failed' | 'skipped' | 'none';
+  invitedAt?: string | null;
 };
 
 export type TaskStatus =
