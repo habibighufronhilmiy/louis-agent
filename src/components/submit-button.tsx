@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
 import { cx } from '@/components/ui';
 
@@ -10,12 +11,14 @@ import { cx } from '@/components/ui';
 export function SubmitButton({
   label,
   pendingLabel,
+  icon,
   name,
   value,
   className,
 }: {
   label: string;
   pendingLabel: string;
+  icon?: ReactNode;
   name?: string;
   value?: string;
   className?: string;
@@ -30,6 +33,7 @@ export function SubmitButton({
       aria-busy={pending}
       className={cx(className, pending && 'cursor-not-allowed opacity-60')}
     >
+      {!pending ? icon : null}
       {pending ? pendingLabel : label}
     </button>
   );

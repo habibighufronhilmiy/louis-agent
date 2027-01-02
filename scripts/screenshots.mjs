@@ -6,11 +6,12 @@ import { chromium } from 'playwright';
 const base = process.env.SMOKE_BASE_URL || 'http://localhost:3000';
 const outDir = path.join(process.cwd(), 'docs', 'screenshots');
 
-// Token demo: algoritme sama dengan src/lib/token.ts, memakai secret pengembangan.
+// Token demo: algoritme sama dengan src/lib/token.ts (peran member 'm'), memakai secret pengembangan.
 function taskToken(taskId) {
   const secret = process.env.TOKEN_SECRET || 'dev-only-secret';
-  const signature = createHmac('sha256', secret).update(taskId).digest('base64url').slice(0, 32);
-  return `${taskId}.${signature}`;
+  const payload = `m.${taskId}`;
+  const signature = createHmac('sha256', secret).update(payload).digest('base64url').slice(0, 32);
+  return `${payload}.${signature}`;
 }
 
 await mkdir(outDir, { recursive: true });
