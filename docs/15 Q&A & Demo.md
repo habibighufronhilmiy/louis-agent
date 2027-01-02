@@ -28,8 +28,9 @@ lain harus bisa ditunjukkan alasannya. Karena itu ada gate 2 dan audit.
 
 **Bagaimana mencegah agen menagih terus-menerus?**
 Aturan frekuensi ada di kode: maksimal dua pengingat per tugas per tujuh hari,
-hanya pada jam kerja, dan eskalasi hanya setelah lewat dua hari dan sudah
-diingatkan. Ada test untuk tiap aturan itu.
+hanya pada jam kerja `Asia/Jakarta` (09.00–17.00 WIB), eskalasi hanya setelah
+lewat dua hari dan sudah diingatkan, serta ringkasan mingguan deterministik
+setiap Senin WIB. Ada unit test untuk tiap aturan itu.
 
 **Apa bedanya dengan Notion, ClickUp, atau Trello?**
 Ketiganya menyimpan tugas. Tidak ada yang membaca transkrip, menolak usulan
@@ -57,20 +58,41 @@ Ekstraksi memakai aturan deterministik, keyakinan dibatasi 0,7, dan semua
 gerbang tetap berjalan. Kami sengaja mendesain jalur ini supaya demo tidak
 bergantung pada satu layanan.
 
-**Bagaimana keamanan tautan anggota?**
-Token adalah HMAC-SHA256 atas id tugas, dipotong 32 karakter. Mengubah satu huruf
-membuat token tidak valid. Tautan hanya bisa mengubah satu tugas, dan penutupan
-wajib disertai bukti.
+**Kenapa skor evaluasi bisa 1,000 semua?**
+Kami terbuka bahwa 15 transkrip (26 tugas berlabel, 24 tenggat diharapkan) pada
+`docs/16` adalah dataset sintetis untuk menghindari eksposur data klien nyata,
+bukan klaim sempurna pada semua rapat nyata. Pada pengujian awal 8 Desember
+(10 kasus), presisi dan recall masih `0,941` karena kasus pemilik ambigu dan
+tanggal relatif; setelah perbaikan prompt dan penguncian `temperature: 0`,
+seluruh metrik naik menjadi `1,000` pada pengujian 17 Desember. Evaluasi pada
+transkrip nyata berizin dicatat terbuka sebagai pekerjaan pasca-lomba.
+
+**Bagaimana keamanan tautan anggota dan akses pengelola?**
+Token `/t/[token]` memakai HMAC-SHA256 (32 karakter, verifikasi
+`timingSafeEqual`) dengan dua peran terpisah: `m` untuk pemilik tugas (hanya
+boleh mengubah satu tugas terkait — tutup wajib bukti minimal 3 karakter,
+lapor terhambat, atau minta perpanjangan 1–7 hari ke Gerbang 2) dan `v` untuk
+atasan pada email eskalasi yang bersifat hanya-baca dan ditolak server bila
+dipakai mengubah data. Mengubah satu karakter membuat token tidak valid. Untuk
+halaman pengelola, autentikasi Supabase (Google & Email/Password) membedakan
+peran `pm` dan `member`; seluruh aksi tulis dijaga `requirePmOrRedirect` dan
+tetap menyediakan mode demo terbuka saat `NEXT_PUBLIC_SUPABASE_ANON_KEY` kosong.
 
 **Apa yang belum selesai?**
-Autentikasi dan otorisasi per peran, penulisan Supabase yang atomik per
-perubahan, transkripsi audio, serta evaluasi model pada transkrip nyata (di luar
-dataset sintetis di `docs/16`). Semuanya tercatat di `docs/13` dan `docs/17`.
+Autentikasi Supabase, peran `pm`/`member`, pengiriman Brevo, ekspor CSV, PWA,
+dan rapat online Jitsi sudah selesai di `dev` (menunggu rilis `dev` → `main`
+dan verifikasi produksi). Yang belum dikerjakan untuk versi kompetisi ini
+adalah penulisan Supabase yang atomik per entitas, isolasi multi-organisasi per
+rapat, rate limit ekstraksi, retensi transkrip 90 hari, penyamaran PII,
+transkripsi audio otomatis, kalender hari libur nasional, serta evaluasi model
+pada transkrip nyata berizin (di luar dataset sintetis di `docs/16`). Semuanya
+tercatat terbuka di `docs/00`, `docs/11`, `docs/13`, dan `docs/17`.
 
 **Apa rencana setelah lomba?**
-Login PM dan otorisasi per rapat, penyimpanan Postgres yang atomik, lalu
+Isolasi multi-organisasi (otorisasi per rapat), penyimpanan Postgres yang
+atomik per entitas, penyaringan PII dan retensi transkrip 90 hari, lalu
 transkripsi audio otomatis dari rekaman rapat. Setelah itu baru integrasi
-kalender untuk memeriksa hari libur.
+kalender untuk memeriksa hari libur nasional.
 
 **Bagian mana yang paling sulit kalian kerjakan?**
 Menentukan batas antara yang boleh diputuskan model dan yang harus kode. Awalnya
@@ -90,7 +112,9 @@ sekarang memindahkan semua keputusan itu ke fungsi murni.
 ## Rencana cadangan
 
 - Model gagal: lanjut dengan fallback, jangan minta waktu tambahan.
-- Email gagal: tunjukkan inbox aplikasi dan audit.
+- Email gagal: tunjukkan banner galat jujur di halaman Persetujuan
+  (`/approvals`) dan kejadian `send_failed` di `/audit` (usulan tetap `pending`
+  dan status tugas tidak maju sehingga bisa dicoba ulang).
 - Halaman lambat: pindah ke tab yang sudah dibuka sebelumnya.
 - Semua gagal: putar video demo, lalu jawab pertanyaan dengan dokumen ini.
 
