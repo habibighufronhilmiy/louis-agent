@@ -10,6 +10,7 @@ import {
   approveDrafts,
   createMeeting,
   extractMeeting,
+  saveMeetingNotes,
   type DraftEdit,
 } from '@/features/meetings/service';
 import {
@@ -463,6 +464,31 @@ export async function attachTranscriptAction(formData: FormData): Promise<void> 
     redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
   }
   redirect(`/meetings/${meetingId}?saved=transcript`);
+}
+
+export async function saveMeetingNotesAction(formData: FormData): Promise<void> {
+  const meetingId = text(formData, 'meetingId');
+  const session = await getSession();
+  const back = `/meetings/${meetingId}/catat`;
+  if (!session) redirect(`/login?next=${encodeURIComponent(back)}`);
+  if (!session.workspaceId) redirect('/onboarding');
+  if (!session.active) redirect(`/login?next=${encodeURIComponent(back)}`);
+
+  const result = await saveMeetingNotes(
+    meetingId,
+    text(formData, 'transcript'),
+    workspaceOf(session)
+  );
+  revalidateAll();
+  revalidatePath(`/meetings/${meetingId}`);
+  revalidatePath(back);
+  if (!result.ok) {
+    redirect(`${back}?err=${encodeURIComponent(result.error)}`);
+  }
+  if (session.role === 'pm') {
+    redirect(`/meetings/${meetingId}?saved=notes`);
+  }
+  redirect(`${back}?saved=1`);
 }
 
 export async function createWorkspaceAction(formData: FormData): Promise<void> {

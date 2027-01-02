@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractionPrompt } from '@/lib/ai/router';
+import { extractionPrompt, summaryPrompt } from '@/lib/ai/router';
 import { defaultSeed } from '@/lib/seed';
 
 describe('extractionPrompt', () => {
@@ -22,6 +22,15 @@ describe('extractionPrompt', () => {
   it('excludes questions and vague promises and truncates long transcripts', () => {
     const text = extractionPrompt('x'.repeat(20_000), people, '2026-12-17');
     expect(text).toContain('bukan komitmen');
+    expect(text.length).toBeLessThan(13_500);
+  });
+});
+
+describe('summaryPrompt', () => {
+  it('asks for a grounded Indonesian bullet summary and truncates long transcripts', () => {
+    const text = summaryPrompt('x'.repeat(20_000));
+    expect(text).toContain('Jangan menambah fakta');
+    expect(text).toContain('"- "');
     expect(text.length).toBeLessThan(13_500);
   });
 });

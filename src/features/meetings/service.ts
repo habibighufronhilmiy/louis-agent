@@ -1,5 +1,6 @@
 import { runExtraction } from '@/features/agent/extract';
 import { decideDraft } from '@/features/meetings/gate1';
+import { summarizeTranscript } from '@/features/meetings/summary';
 import { getDb, mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
@@ -88,6 +89,46 @@ export async function extractMeeting(
     target.status = 'extracted';
     return result.drafts.length;
   }, workspaceId);
+}
+
+export type SaveNotesResult =
+  | { ok: true; extracted: boolean; summary: string }
+  | { ok: false; error: string };
+
+/**
+ * Menyimpan transkrip dari pencatatan langsung, membuat ringkasan, lalu
+ * menjalankan ekstraksi selama rapat belum disetujui. Tugas tetap draft
+ * sampai PM menyetujuinya di Gerbang 1.
+ */
+export async function saveMeetingNotes(
+  meetingId: string,
+  rawTranscript: string,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<SaveNotesResult> {
+  const transcript = rawTranscript.trim().slice(0, 40_000);
+  if (transcript.length < 40) {
+    return {
+      ok: false,
+      error: 'Transkrip minimal 40 karakter supaya Louis bisa menyaring komitmen',
+    };
+  }
+  const db = await getDb(workspaceId);
+  const existing = db.meetings.find((m) => m.id === meetingId);
+  if (!existing) return { ok: false, error: 'Rapat tidak ditemukan' };
+
+  const summary = await summarizeTranscript(transcript);
+  const shouldExtract = existing.status !== 'approved';
+  await mutate((draft) => {
+    const meeting = draft.meetings.find((m) => m.id === meetingId);
+    if (!meeting) return;
+    meeting.transcript = transcript;
+    meeting.summary = summary;
+  }, workspaceId);
+
+  if (shouldExtract) {
+    await extractMeeting(meetingId, workspaceId);
+  }
+  return { ok: true, extracted: shouldExtract, summary };
 }
 
 export type DraftEdit = {
