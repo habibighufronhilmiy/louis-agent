@@ -27,10 +27,10 @@ const JAKARTA_WEEKDAY = new Intl.DateTimeFormat('en-US', {
 
 // shortcut: penjaga idempotensi per proses memori; untuk jaminan lintas instance/cold-start
 // serverless, simpan tanggal kirim terakhir di tabel/kolom database.
-let lastSentWibDate: string | null = null;
+const lastSentByWorkspace = new Map<string, string>();
 
 export function resetDigestGuard(): void {
-  lastSentWibDate = null;
+  lastSentByWorkspace.clear();
 }
 
 export function isMondayInJakarta(now: Date): boolean {
@@ -134,7 +134,7 @@ export function buildWeeklyDigest(db: Db, now: Date): {
  */
 export async function runWeeklyDigest(
   db: Db,
-  options: { now?: Date; digestEmail?: string } = {}
+  options: { now?: Date; digestEmail?: string; workspaceId?: string } = {}
 ): Promise<DigestResult> {
   const now = options.now ?? new Date();
   const counts = countDigest(db, now);
@@ -144,7 +144,8 @@ export async function runWeeklyDigest(
   }
 
   const wibDate = toDateOnlyInJakarta(now);
-  if (lastSentWibDate === wibDate) {
+  const guardKey = options.workspaceId ?? 'default';
+  if (lastSentByWorkspace.get(guardKey) === wibDate) {
     return { sent: 0, skipped: 'sudah dikirim hari ini', recipients: [], counts };
   }
 
@@ -161,7 +162,7 @@ export async function runWeeklyDigest(
   }
 
   if (sent > 0) {
-    lastSentWibDate = wibDate;
+    lastSentByWorkspace.set(guardKey, wibDate);
   }
 
   return {

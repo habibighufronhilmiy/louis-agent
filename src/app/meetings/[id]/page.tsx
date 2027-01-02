@@ -12,14 +12,14 @@ import {
   btnPrimary,
   btnSecondary,
 } from '@/components/ui';
-import { isPmSession } from '@/features/auth/guard';
 import { Gate1Form } from '@/features/meetings/gate1-form';
 import { isLowConfidence } from '@/features/meetings/gate1';
 import { formatMeetingDate } from '@/features/meetings/online';
 import { dueInfo } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDate, fmtDateTime } from '@/lib/format';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,8 +38,9 @@ export default async function MeetingDetailPage({
 }) {
   const { id } = await params;
   const { saved, err, invited, failed, reason } = await searchParams;
-  const [db, session] = await Promise.all([getDb(), getSession()]);
-  const canWrite = isPmSession(session);
+  const session = await requirePagePm(`/meetings/${id}`);
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  const canWrite = true;
   const meeting = db.meetings.find((m) => m.id === id);
   if (!meeting) notFound();
 

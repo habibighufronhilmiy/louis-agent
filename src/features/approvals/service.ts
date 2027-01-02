@@ -3,6 +3,7 @@ import { sendMail } from '@/lib/email';
 import { env } from '@/lib/env';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import { OPEN_STATUSES } from '@/lib/types';
 
 export type DecisionOutcome =
@@ -26,10 +27,11 @@ export type DecisionResult = { outcome: DecisionOutcome; reason: string };
 export async function decideApproval(
   approvalId: string,
   decision: 'approve' | 'reject',
-  edits?: { subject?: string; body?: string; actor?: string }
+  edits?: { subject?: string; body?: string; actor?: string },
+  workspaceId: string = DEFAULT_WORKSPACE_ID
 ): Promise<DecisionResult> {
   const actor = edits?.actor?.trim() || currentUser.name;
-  const snapshot = await getDb();
+  const snapshot = await getDb(workspaceId);
   const found = snapshot.approvals.find((a) => a.id === approvalId);
   if (!found || found.status !== 'pending') {
     return { outcome: 'stale', reason: 'Persetujuan sudah diproses' };
@@ -63,7 +65,7 @@ export async function decideApproval(
         note: `${label(approval.kind)} ditolak`,
         at: nowIso(),
       });
-    });
+    }, workspaceId);
     return { outcome: 'rejected', reason: 'Ditolak, tidak ada yang dikirim' };
   }
 
@@ -83,7 +85,7 @@ export async function decideApproval(
           note: `Gagal kirim: ${sent.reason}. Usulan tetap menunggu dan tugas tidak berubah.`,
           at: nowIso(),
         });
-      });
+      }, workspaceId);
       return { outcome: 'failed', reason: sent.reason };
     }
   }
@@ -136,7 +138,7 @@ export async function decideApproval(
     }
 
     task.updatedAt = nowIso();
-  });
+  }, workspaceId);
 
   if (isExtension) return { outcome: 'updated', reason: 'Tenggat diperbarui' };
   return mail?.delivered

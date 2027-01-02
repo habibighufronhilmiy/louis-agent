@@ -3,14 +3,18 @@ import { decideDraft } from '@/features/meetings/gate1';
 import { getDb, mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import type { Meeting, Task } from '@/lib/types';
 import { OPEN_STATUSES } from '@/lib/types';
 
-export async function createMeeting(input: {
-  title: string;
-  date: string;
-  transcript: string;
-}): Promise<string> {
+export async function createMeeting(
+  input: {
+    title: string;
+    date: string;
+    transcript: string;
+  },
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<string> {
   return mutate((db) => {
     const meeting: Meeting = {
       id: newId('m'),
@@ -20,14 +24,18 @@ export async function createMeeting(input: {
       status: 'drafted',
       trace: [],
       createdAt: nowIso(),
+      workspaceId,
     };
     db.meetings.unshift(meeting);
     return meeting.id;
-  });
+  }, workspaceId);
 }
 
-export async function extractMeeting(meetingId: string): Promise<number> {
-  const db = await getDb();
+export async function extractMeeting(
+  meetingId: string,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<number> {
+  const db = await getDb(workspaceId);
   const meeting = db.meetings.find((m) => m.id === meetingId);
   if (!meeting) throw new Error('Rapat tidak ditemukan');
 
@@ -48,6 +56,7 @@ export async function extractMeeting(meetingId: string): Promise<number> {
       const task: Task = {
         id: newId('t'),
         meetingId,
+        workspaceId,
         title: d.title,
         ownerId: d.ownerId,
         ownerName: d.ownerName,
@@ -78,7 +87,7 @@ export async function extractMeeting(meetingId: string): Promise<number> {
     target.trace = result.trace;
     target.status = 'extracted';
     return result.drafts.length;
-  });
+  }, workspaceId);
 }
 
 export type DraftEdit = {
@@ -103,7 +112,8 @@ export type ApproveResult = { ok: true; approved: number } | { ok: false; error:
 export async function approveDrafts(
   meetingId: string,
   edits: DraftEdit[],
-  actor = currentUser.name
+  actor = currentUser.name,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
 ): Promise<ApproveResult> {
   return mutate((db) => {
     const targets = edits.flatMap((edit) => {
@@ -153,5 +163,5 @@ export async function approveDrafts(
     const meeting = db.meetings.find((m) => m.id === meetingId);
     if (meeting) meeting.status = 'approved';
     return { ok: true as const, approved };
-  });
+  }, workspaceId);
 }

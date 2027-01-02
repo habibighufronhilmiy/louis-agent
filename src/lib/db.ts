@@ -1,6 +1,7 @@
 import { createFileStore } from './db/file-store';
 import { createSupabaseStore } from './db/supabase-store';
 import type { Store } from './db/types';
+import { mergeScoped, scopeDb } from './tenancy';
 import type { Db } from './types';
 
 /**
@@ -22,16 +23,36 @@ export function usingSupabase(): boolean {
   return useSupabase;
 }
 
-export async function getDb(): Promise<Db> {
-  return store.get();
+/**
+ * Tanpa `workspaceId`: snapshot penuh (dipakai auth, cron, token publik).
+ * Dengan `workspaceId`: hanya data workspace itu.
+ */
+export async function getDb(workspaceId?: string): Promise<Db> {
+  const raw = await store.get();
+  return workspaceId ? scopeDb(raw, workspaceId) : raw;
 }
 
-/** Semua tulisan diserialkan dalam satu proses. */
-export async function mutate<T>(fn: (db: Db) => T | Promise<T>): Promise<T> {
+/**
+ * Semua tulisan diserialkan dalam satu proses. Bila `workspaceId` diberikan,
+ * callback hanya melihat data workspace itu dan perubahannya digabung kembali
+ * ke snapshot penuh tanpa menghapus workspace lain.
+ */
+export async function mutate<T>(
+  fn: (db: Db) => T | Promise<T>,
+  workspaceId?: string
+): Promise<T> {
   const run = queue.then(async () => {
-    const db = await store.get();
-    const result = await fn(db);
-    await store.save(db);
+    if (!workspaceId) {
+      const db = await store.get();
+      const result = await fn(db);
+      await store.save(db);
+      return result;
+    }
+    const raw = await store.get();
+    const scoped = scopeDb(raw, workspaceId);
+    const result = await fn(scoped);
+    mergeScoped(raw, scoped, workspaceId);
+    await store.save(raw);
     return result;
   });
   queue = run.catch(() => undefined);

@@ -1,4 +1,5 @@
 import { getDb } from '@/lib/db';
+import { DEFAULT_WORKSPACE_ID, workspaceIdOf } from '@/lib/tenancy';
 import type { Person, PersonRole } from '@/lib/types';
 
 /** Pengguna demo saat auth belum dikonfigurasi. */
@@ -14,6 +15,7 @@ export type SessionUser = {
   role: PersonRole;
   active: boolean;
   isDemo: boolean;
+  workspaceId: string | null;
 };
 
 export function resolveSessionPerson(
@@ -34,6 +36,7 @@ export function resolveSessionPerson(
       role: person.role,
       active: person.active,
       isDemo: false,
+      workspaceId: workspaceIdOf(person),
     };
   }
 
@@ -44,6 +47,7 @@ export function resolveSessionPerson(
     role: 'member',
     active: true,
     isDemo: false,
+    workspaceId: null,
   };
 }
 
@@ -57,6 +61,7 @@ export async function getSession(): Promise<SessionUser | null> {
       role: 'pm',
       active: true,
       isDemo: true,
+      workspaceId: DEFAULT_WORKSPACE_ID,
     };
   }
 

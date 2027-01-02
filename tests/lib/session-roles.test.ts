@@ -47,6 +47,7 @@ describe('session role resolution edge cases (F2)', () => {
       role: 'member',
       active: true,
       isDemo: false,
+      workspaceId: null,
     });
   });
 
@@ -72,6 +73,7 @@ describe('session role resolution edge cases (F2)', () => {
       role: 'member',
       active: true,
       isDemo: false,
+      workspaceId: null,
     });
     await expect(requirePm()).rejects.toThrow('Masuk sebagai PM');
 
@@ -83,6 +85,7 @@ describe('session role resolution edge cases (F2)', () => {
       role: 'pm',
       active: true,
       isDemo: true,
+      workspaceId: 'w_demo',
     });
   });
 });

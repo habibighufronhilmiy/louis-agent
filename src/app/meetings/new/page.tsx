@@ -3,9 +3,8 @@ import { createMeetingAction } from '@/app/actions';
 import { PmOnlyNotice } from '@/components/pm-only-notice';
 import { SubmitButton } from '@/components/submit-button';
 import { PageTitle, Section, SectionHead, btnPrimary, inputCls } from '@/components/ui';
-import { isPmSession } from '@/features/auth/guard';
 import { today } from '@/lib/date';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +25,8 @@ export default async function NewMeetingPage({
   searchParams: Promise<{ err?: string; sample?: string }>;
 }) {
   const params = await searchParams;
-  const canWrite = isPmSession(await getSession());
+  await requirePagePm('/meetings/new');
+  const canWrite = true;
   const transcript = params.sample ? SAMPLE : '';
   const dateDefault = today();
   const errorMessage =

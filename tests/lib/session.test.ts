@@ -47,6 +47,7 @@ describe('session and requirePm', () => {
       role: 'member',
       active: true,
       isDemo: false,
+      workspaceId: null,
     });
     expect(resolveSessionPerson('', memoryDb.people)).toBeNull();
   });

@@ -197,6 +197,7 @@ const events: TaskEvent[] = tasks.flatMap((t) => {
 
 export function defaultSeed(): Db {
   return {
+    workspaces: [{ id: 'w_demo', name: 'Studio Demo', createdAt: day(-30) }],
     people,
     meetings: [
       {

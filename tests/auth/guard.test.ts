@@ -9,6 +9,7 @@ const basePm: SessionUser = {
   role: 'pm',
   active: true,
   isDemo: false,
+  workspaceId: 'w_demo',
 };
 
 describe('guard tampilan aksi tulis PM (R3)', () => {

@@ -4,7 +4,8 @@ import { SubmitButton } from '@/components/submit-button';
 import { PageTitle, Section, SectionHead, btnPrimary, btnSecondary, inputCls } from '@/components/ui';
 import { getDb } from '@/lib/db';
 import { today } from '@/lib/date';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,9 +15,9 @@ export default async function OnlineMeetingPage({
   searchParams: Promise<{ err?: string }>;
 }) {
   const params = await searchParams;
-  const session = await getSession();
-  const canWrite = Boolean(session && session.active && session.role === 'pm');
-  const db = await getDb();
+  const session = await requirePagePm('/meetings/online');
+  const canWrite = true;
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
   const people = db.people.filter((p) => p.active);
   const dateDefault = today();
 

@@ -13,11 +13,11 @@ import {
   btnSecondary,
   inputCls,
 } from '@/components/ui';
-import { isPmSession } from '@/features/auth/guard';
 import { dueInfo, statusWord } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
 import { fmtDateTime } from '@/lib/format';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,8 +30,9 @@ export default async function TaskDetailPage({
 }) {
   const { id } = await params;
   const { saved, err } = await searchParams;
-  const [db, session] = await Promise.all([getDb(), getSession()]);
-  const canWrite = isPmSession(session);
+  const session = await requirePagePm(`/tasks/${id}`);
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  const canWrite = true;
   const task = db.tasks.find((t) => t.id === id);
   if (!task) notFound();
 

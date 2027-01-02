@@ -20,11 +20,15 @@ import {
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
 import { editTask } from '@/features/tasks/edit';
 import { createPerson, setPersonActive, updatePerson } from '@/features/people/service';
+import { createWorkspaceForEmail } from '@/features/workspaces/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
+import { sendMail } from '@/lib/email';
 import { env } from '@/lib/env';
 import { getSession, type SessionUser } from '@/lib/session';
 import { createServerAuthClient, isAuthEnabled } from '@/lib/supabase/auth';
+import { DEFAULT_WORKSPACE_ID, workspaceIdOf } from '@/lib/tenancy';
+import { verifyTaskToken } from '@/lib/token';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -37,36 +41,45 @@ function revalidateAll(): void {
   }
 }
 
+function workspaceOf(session: SessionUser): string {
+  return session.workspaceId ?? DEFAULT_WORKSPACE_ID;
+}
+
 async function requirePmOrRedirect(errorUrl: string): Promise<SessionUser> {
   const session = await getSession();
-  if (!session || !session.active || session.role !== 'pm') {
+  if (!session) redirect(errorUrl);
+  if (!session.workspaceId) redirect('/onboarding');
+  if (!session.active || session.role !== 'pm') {
     redirect(errorUrl);
   }
   return session;
 }
 
 export async function createMeetingAction(formData: FormData): Promise<void> {
-  await requirePmOrRedirect(`/meetings/new?err=${encodeURIComponent('Masuk sebagai PM untuk membuat rapat')}`);
+  const session = await requirePmOrRedirect(`/meetings/new?err=${encodeURIComponent('Masuk sebagai PM untuk membuat rapat')}`);
   const title = text(formData, 'title').trim();
   const transcript = text(formData, 'transcript').trim();
   if (!title || transcript.length < 40) {
     redirect('/meetings/new?err=1');
   }
-  const id = await createMeeting({
-    title,
-    date: text(formData, 'date') || today(),
-    transcript,
-  });
+  const id = await createMeeting(
+    {
+      title,
+      date: text(formData, 'date') || today(),
+      transcript,
+    },
+    workspaceOf(session)
+  );
   revalidateAll();
   redirect(`/meetings/${id}`);
 }
 
 export async function extractMeetingAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menjalankan Louis')}`
   );
-  await extractMeeting(meetingId);
+  await extractMeeting(meetingId, workspaceOf(session));
   revalidateAll();
   revalidatePath(`/meetings/${meetingId}`);
   redirect(`/meetings/${meetingId}`);
@@ -77,7 +90,8 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
   const session = await requirePmOrRedirect(
     `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menyetujui usulan')}`
   );
-  const db = await getDb();
+  const workspaceId = workspaceOf(session);
+  const db = await getDb(workspaceId);
   const drafts = db.tasks.filter((t) => t.meetingId === meetingId && t.status === 'draft');
 
   const edits: DraftEdit[] = drafts.map((task) => ({
@@ -89,7 +103,7 @@ export async function approveDraftsAction(formData: FormData): Promise<void> {
     dueDate: text(formData, `due_${task.id}`, task.dueDate ?? ''),
   }));
 
-  const result = await approveDrafts(meetingId, edits, session.name);
+  const result = await approveDrafts(meetingId, edits, session.name, workspaceId);
   if (!result.ok) {
     redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
   }
@@ -111,7 +125,8 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
       subject: hasSubject ? text(formData, 'subject') : undefined,
       body: hasBody ? text(formData, 'body') : undefined,
       actor: session.name,
-    }
+    },
+    workspaceOf(session)
   );
   revalidateAll();
 
@@ -120,12 +135,12 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
 }
 
 export async function runChaseAction(formData: FormData): Promise<void> {
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/approvals?failed=1&reason=${encodeURIComponent('Masuk sebagai PM untuk menjalankan penjadwal')}`
   );
   const force = formData.get('force') === 'on';
   const policy = force ? { ...POLICY, workStartHour: 0, workEndHour: 24 } : POLICY;
-  const summary = await mutate((db) => runChase(db, { policy }));
+  const summary = await mutate((db) => runChase(db, { policy }), workspaceOf(session));
   revalidateAll();
   redirect(`/approvals?chase=${summary.proposed}`);
 }
@@ -135,7 +150,20 @@ export async function submitTaskStatusAction(formData: FormData): Promise<void> 
   const action = (text(formData, 'action') || 'done') as TaskAction;
   const rawDays = text(formData, 'days').trim();
   const days = rawDays ? Number(rawDays) : 3;
-  const result = await submitTaskStatus(token, action, text(formData, 'evidence'), days);
+  const verified = verifyTaskToken(token);
+  let workspaceId = DEFAULT_WORKSPACE_ID;
+  if (verified) {
+    const raw = await getDb();
+    const task = raw.tasks.find((t) => t.id === verified.taskId);
+    if (task) workspaceId = workspaceIdOf(task);
+  }
+  const result = await submitTaskStatus(
+    token,
+    action,
+    text(formData, 'evidence'),
+    days,
+    workspaceId
+  );
   revalidateAll();
   if (!result.ok) {
     redirect(`/t/${token}?err=${encodeURIComponent(result.error)}`);
@@ -156,7 +184,8 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
       dueDate: text(formData, 'dueDate'),
       cancel: text(formData, 'intent') === 'cancel',
     },
-    session.name
+    session.name,
+    workspaceOf(session)
   );
   revalidateAll();
   revalidatePath(`/tasks/${taskId}`);
@@ -167,36 +196,75 @@ export async function updateTaskAction(formData: FormData): Promise<void> {
 }
 
 export async function createPersonAction(formData: FormData): Promise<void> {
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/people?err=${encodeURIComponent('Masuk sebagai PM untuk menambah anggota')}`
   );
+  const workspaceId = workspaceOf(session);
+  const name = text(formData, 'name');
+  const email = text(formData, 'email').trim().toLowerCase();
+  const all = await getDb();
+  if (all.people.some((p) => p.email.trim().toLowerCase() === email)) {
+    redirect(`/people?err=${encodeURIComponent('Email ini sudah terdaftar di workspace lain')}`);
+  }
   const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
-  const result = await createPerson({
-    name: text(formData, 'name'),
-    email: text(formData, 'email'),
-    managerId: text(formData, 'managerId'),
-    role,
-  });
+  const result = await createPerson(
+    {
+      name,
+      email,
+      managerId: text(formData, 'managerId'),
+      role,
+    },
+    workspaceId
+  );
   revalidateAll();
   revalidatePath('/people');
   if (!result.ok) {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
+  if (env.brevoKey) {
+    const base = env.siteUrl.replace(/\/$/, '');
+    await sendMail({
+      to: email,
+      subject: 'Undangan memakai Louis',
+      body: [
+        `Halo ${name || email},`,
+        '',
+        `${session.name} menambahkan email ini ke tim di Louis.`,
+        `Masuk dengan Google atau daftar di ${base}/register memakai alamat email ini.`,
+        'Setelah masuk, tugas Anda ada di halaman Tugas saya.',
+        '',
+        '— Louis',
+      ].join('\n'),
+    });
+  }
   redirect('/people?saved=created');
 }
 
 export async function updatePersonAction(formData: FormData): Promise<void> {
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah data anggota')}`
   );
   const personId = text(formData, 'personId');
+  const email = text(formData, 'email').trim().toLowerCase();
+  const all = await getDb();
+  if (
+    all.people.some(
+      (p) => p.id !== personId && p.email.trim().toLowerCase() === email
+    )
+  ) {
+    redirect(`/people?err=${encodeURIComponent('Email ini sudah dipakai anggota lain')}`);
+  }
   const role = text(formData, 'role') === 'pm' ? 'pm' : 'member';
-  const result = await updatePerson(personId, {
-    name: text(formData, 'name'),
-    email: text(formData, 'email'),
-    managerId: text(formData, 'managerId'),
-    role,
-  });
+  const result = await updatePerson(
+    personId,
+    {
+      name: text(formData, 'name'),
+      email,
+      managerId: text(formData, 'managerId'),
+      role,
+    },
+    workspaceOf(session)
+  );
   revalidateAll();
   revalidatePath('/people');
   if (!result.ok) {
@@ -206,12 +274,12 @@ export async function updatePersonAction(formData: FormData): Promise<void> {
 }
 
 export async function setPersonActiveAction(formData: FormData): Promise<void> {
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/people?err=${encodeURIComponent('Masuk sebagai PM untuk mengubah status anggota')}`
   );
   const personId = text(formData, 'personId');
   const active = text(formData, 'active') === 'true';
-  const result = await setPersonActive(personId, active);
+  const result = await setPersonActive(personId, active, workspaceOf(session));
   revalidateAll();
   revalidatePath('/people');
   if (!result.ok) {
@@ -249,6 +317,9 @@ export async function loginAction(formData: FormData): Promise<void> {
   }
 
   revalidateAll();
+  if (!session.workspaceId) {
+    redirect('/onboarding');
+  }
   if (session.role === 'member' && next === '/') {
     redirect('/tasks/mine');
   }
@@ -316,7 +387,7 @@ export async function registerAction(formData: FormData): Promise<void> {
 
   revalidateAll();
   if (data.session) {
-    redirect('/tasks/mine');
+    redirect('/onboarding');
   }
   redirect(`/login?msg=registered&email=${encodeURIComponent(email)}`);
 }
@@ -338,18 +409,22 @@ export async function createOnlineMeetingAction(formData: FormData): Promise<voi
     .getAll('attendees')
     .filter((value): value is string => typeof value === 'string');
 
-  const result = await createOnlineMeeting({
-    title: text(formData, 'title'),
-    date: text(formData, 'date'),
-    startTime: text(formData, 'startTime'),
-    durationMinutes: Number(text(formData, 'durationMinutes') || '60'),
-    attendeeIds,
-  });
+  const workspaceId = workspaceOf(session);
+  const result = await createOnlineMeeting(
+    {
+      title: text(formData, 'title'),
+      date: text(formData, 'date'),
+      startTime: text(formData, 'startTime'),
+      durationMinutes: Number(text(formData, 'durationMinutes') || '60'),
+      attendeeIds,
+    },
+    workspaceId
+  );
   if (!result.ok) {
     redirect(`/meetings/online?err=${encodeURIComponent(result.error)}`);
   }
 
-  const db = await getDb();
+  const db = await getDb(workspaceId);
   const invites = await sendOnlineInvites(result.meeting, db.people, session.name);
   revalidateAll();
   revalidatePath(`/meetings/${result.meeting.id}`);
@@ -365,14 +440,37 @@ export async function createOnlineMeetingAction(formData: FormData): Promise<voi
 
 export async function attachTranscriptAction(formData: FormData): Promise<void> {
   const meetingId = text(formData, 'meetingId');
-  await requirePmOrRedirect(
+  const session = await requirePmOrRedirect(
     `/meetings/${meetingId}?err=${encodeURIComponent('Masuk sebagai PM untuk menyimpan transkrip')}`
   );
-  const result = await attachTranscript(meetingId, text(formData, 'transcript'));
+  const result = await attachTranscript(
+    meetingId,
+    text(formData, 'transcript'),
+    workspaceOf(session)
+  );
   revalidateAll();
   revalidatePath(`/meetings/${meetingId}`);
   if (!result.ok) {
     redirect(`/meetings/${meetingId}?err=${encodeURIComponent(result.error)}`);
   }
   redirect(`/meetings/${meetingId}?saved=transcript`);
+}
+
+export async function createWorkspaceAction(formData: FormData): Promise<void> {
+  if (!isAuthEnabled()) redirect('/');
+  const session = await getSession();
+  if (!session?.email) redirect('/login?next=/onboarding');
+  if (session.workspaceId) redirect(session.role === 'pm' ? '/' : '/tasks/mine');
+
+  const result = await createWorkspaceForEmail({
+    email: session.email,
+    name: text(formData, 'name') || session.name,
+    workspaceName: text(formData, 'workspaceName'),
+  });
+  if (!result.ok) {
+    redirect(`/onboarding?err=${encodeURIComponent(result.error)}`);
+  }
+  revalidateAll();
+  revalidatePath('/onboarding');
+  redirect('/');
 }

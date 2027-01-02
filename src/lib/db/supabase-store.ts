@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { defaultSeed } from '../seed';
+import { defaultWorkspace, workspaceIdOf } from '../tenancy';
 import type {
   Approval,
   Db,
@@ -8,14 +9,23 @@ import type {
   Task,
   TaskEvent,
   TraceStep,
+  Workspace,
 } from '../types';
 import type { Store } from './types';
 
 type Row = Record<string, unknown>;
 
-const TABLES = ['people', 'meetings', 'tasks', 'events', 'approvals'] as const;
+const TABLES = ['workspaces', 'people', 'meetings', 'tasks', 'events', 'approvals'] as const;
 type Table = (typeof TABLES)[number];
 type StoreError = Error & { code?: string; table?: Table };
+
+function workspaceToRow(w: Workspace): Row {
+  return { id: w.id, name: w.name, created_at: w.createdAt };
+}
+
+function workspaceFromRow(r: Row): Workspace {
+  return { id: String(r.id), name: String(r.name), createdAt: String(r.created_at) };
+}
 
 function personToRow(p: Person): Row {
   return {
@@ -25,6 +35,7 @@ function personToRow(p: Person): Row {
     manager_id: p.managerId,
     role: p.role,
     active: p.active,
+    workspace_id: workspaceIdOf(p),
   };
 }
 
@@ -36,6 +47,7 @@ function personFromRow(r: Row): Person {
     managerId: (r.manager_id as string | null) ?? null,
     role: r.role === 'pm' ? 'pm' : 'member',
     active: r.active === undefined ? true : Boolean(r.active),
+    workspaceId: typeof r.workspace_id === 'string' ? r.workspace_id : 'w_demo',
   };
 }
 
@@ -52,6 +64,7 @@ function meetingToRow(m: Meeting): Row {
     duration_minutes: m.durationMinutes ?? null,
     meeting_url: m.meetingUrl ?? null,
     attendee_ids: m.attendeeIds ?? [],
+    workspace_id: workspaceIdOf(m),
   };
 }
 
@@ -71,6 +84,7 @@ function meetingFromRow(r: Row): Meeting {
         : Number(r.duration_minutes),
     meetingUrl: (r.meeting_url as string | null) ?? null,
     attendeeIds: Array.isArray(r.attendee_ids) ? r.attendee_ids.map(String) : [],
+    workspaceId: typeof r.workspace_id === 'string' ? r.workspace_id : 'w_demo',
   };
 }
 
@@ -93,6 +107,7 @@ function taskToRow(t: Task): Row {
     escalated_at: t.escalatedAt,
     created_at: t.createdAt,
     updated_at: t.updatedAt,
+    workspace_id: workspaceIdOf(t),
   };
 }
 
@@ -115,6 +130,7 @@ function taskFromRow(r: Row): Task {
     escalatedAt: (r.escalated_at as string | null) ?? null,
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
+    workspaceId: typeof r.workspace_id === 'string' ? r.workspace_id : 'w_demo',
   };
 }
 
@@ -238,7 +254,8 @@ export function createSupabaseStore(
   )
 ): Store {
   async function readAll(): Promise<Db> {
-    const [people, meetings, tasks, events, approvals] = await Promise.all([
+    const [workspaces, people, meetings, tasks, events, approvals] = await Promise.all([
+      client.from('workspaces').select('*').order('created_at', { ascending: true }),
       client.from('people').select('*'),
       client.from('meetings').select('*').order('created_at', { ascending: false }),
       client.from('tasks').select('*').order('created_at', { ascending: false }),
@@ -246,11 +263,12 @@ export function createSupabaseStore(
       client.from('approvals').select('*').order('created_at', { ascending: true }),
     ]);
 
-    for (const result of [people, meetings, tasks, events, approvals]) {
+    for (const result of [workspaces, people, meetings, tasks, events, approvals]) {
       if (result.error) throw new Error(`[db] ${result.error.message}`);
     }
 
     return {
+      workspaces: (workspaces.data ?? []).map(workspaceFromRow),
       people: (people.data ?? []).map(personFromRow),
       meetings: (meetings.data ?? []).map(meetingFromRow),
       tasks: (tasks.data ?? []).map(taskFromRow),
@@ -340,11 +358,15 @@ export function createSupabaseStore(
     },
 
     async save(db: Db) {
+      const workspaceRows = (db.workspaces ?? [defaultWorkspace()]).map(workspaceToRow);
+      await upsertRows('workspaces', workspaceRows);
       await replace('people', db.people.map(personToRow));
       await replace('meetings', db.meetings.map(meetingToRow));
       await replace('tasks', db.tasks.map(taskToRow));
       await replace('events', db.events.map(eventToRow));
       await saveApprovals(db.approvals);
+      // Prune workspaces last so FK dari people/meetings/tasks sudah bersih.
+      await pruneRows('workspaces', workspaceRows.map((row) => String(row.id)));
     },
 
     async reset() {

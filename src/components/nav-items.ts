@@ -17,13 +17,7 @@ const PM_NAV: NavItem[] = [
   { href: '/audit', label: 'Audit' },
 ];
 
-const MEMBER_NAV: NavItem[] = [
-  { href: '/', label: 'Dasbor' },
-  { href: '/tasks/mine', label: 'Saya' },
-  { href: '/tasks', label: 'Tugas' },
-  { href: '/people', label: 'Tim' },
-  { href: '/audit', label: 'Audit' },
-];
+const MEMBER_NAV: NavItem[] = [{ href: '/tasks/mine', label: 'Tugas saya' }];
 
 const PM_BOTTOM_NAV: BottomNavItem[] = [
   { href: '/', label: 'Dasbor', icon: 'M4 10.5 12 4l8 6.5V20H4z' },
@@ -38,19 +32,11 @@ const PM_BOTTOM_NAV: BottomNavItem[] = [
 ];
 
 const MEMBER_BOTTOM_NAV: BottomNavItem[] = [
-  { href: '/', label: 'Dasbor', icon: 'M4 10.5 12 4l8 6.5V20H4z' },
   {
     href: '/tasks/mine',
     label: 'Saya',
     icon: 'M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5',
   },
-  { href: '/tasks', label: 'Tugas', icon: 'M5 7h14M5 12h14M5 17h9' },
-  {
-    href: '/people',
-    label: 'Tim',
-    icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3 2.7-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M17.5 15c2 .6 3.5 2.3 3.5 5',
-  },
-  { href: '/audit', label: 'Audit', icon: 'M12 7v5l3 2M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z' },
 ];
 
 export function getNavItems(role?: PersonRole | null): NavItem[] {

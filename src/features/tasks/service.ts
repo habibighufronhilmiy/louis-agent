@@ -2,6 +2,7 @@ import { addDays, today } from '@/lib/date';
 import { mutate } from '@/lib/db';
 import { newId, nowIso } from '@/lib/ids';
 import { currentUser } from '@/lib/session';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import { verifyTaskToken } from '@/lib/token';
 import { OPEN_STATUSES } from '@/lib/types';
 
@@ -17,7 +18,8 @@ export async function submitTaskStatus(
   token: string,
   action: TaskAction,
   evidence: string,
-  days = 3
+  days = 3,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
 ): Promise<SubmitResult> {
   const verified = verifyTaskToken(token);
   if (!verified || verified.role !== 'member') {
@@ -111,5 +113,5 @@ export async function submitTaskStatus(
 
     task.updatedAt = nowIso();
     return { ok: true as const };
-  });
+  }, workspaceId);
 }
