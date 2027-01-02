@@ -82,6 +82,12 @@ export default async function MeetingDetailPage({
         {dropped > 0 ? `, ${dropped} usulan dibuang` : ''}
       </p>
 
+      <div className="mt-4">
+        <Link href={`/meetings/${meeting.id}/catat`} className={btnSecondary}>
+          Catat rapat langsung
+        </Link>
+      </div>
+
       {saved === '1' ? (
         <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
           Tugas aktif. Louis akan menagih mengikuti aturan, dan setiap pengingat tetap menunggu
@@ -104,6 +110,12 @@ export default async function MeetingDetailPage({
         </p>
       ) : null}
 
+      {saved === 'notes' ? (
+        <p className="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
+          Transkrip dan ringkasan tersimpan. Usulan tugas ada di Gerbang 1 di bawah.
+        </p>
+      ) : null}
+
       {err ? (
         <p
           role="alert"
@@ -111,6 +123,13 @@ export default async function MeetingDetailPage({
         >
           {err}
         </p>
+      ) : null}
+
+      {meeting.summary ? (
+        <Section className="mt-8">
+          <SectionHead title="Ringkasan rapat" hint="dibuat otomatis dari transkrip" />
+          <p className="whitespace-pre-line pb-5 text-sm leading-relaxed">{meeting.summary}</p>
+        </Section>
       ) : null}
 
       {online ? (

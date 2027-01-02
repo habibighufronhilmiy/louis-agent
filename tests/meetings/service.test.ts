@@ -12,9 +12,10 @@ vi.mock('@/lib/db', () => ({
 
 vi.mock('@/lib/ai/router', () => ({
   extractWithModel: async () => null,
+  summarizeWithModel: async () => null,
 }));
 
-const { approveDrafts, createMeeting, extractMeeting } = await import(
+const { approveDrafts, createMeeting, extractMeeting, saveMeetingNotes } = await import(
   '@/features/meetings/service'
 );
 
@@ -42,6 +43,30 @@ function makeDraftTask(overrides: Partial<Task> & Pick<Task, 'id' | 'meetingId'>
 describe('meetings service', () => {
   beforeEach(() => {
     memoryDb = structuredClone(defaultSeed());
+  });
+
+  it('saves live notes with fallback summary and extracts unapproved meetings', async () => {
+    const id = await createMeeting({ title: 'Sync', date: '2026-12-09', transcript: '' });
+    const transcript =
+      'Rani tolong kirim laporan penjualan sebelum Jumat. Budi siapkan slide demo.';
+    const result = await saveMeetingNotes(id, `  ${transcript}  `);
+
+    expect(result.ok).toBe(true);
+    const meeting = memoryDb.meetings.find((m) => m.id === id)!;
+    expect(meeting.transcript).toBe(transcript);
+    expect(meeting.summary).toContain('Ringkasan otomatis (tanpa model)');
+    expect(meeting.status).toBe('extracted');
+  });
+
+  it('rejects short notes and leaves approved meetings untouched', async () => {
+    const id = await createMeeting({ title: 'Sync', date: '2026-12-09', transcript: '' });
+    expect((await saveMeetingNotes(id, 'terlalu pendek')).ok).toBe(false);
+
+    const meeting = memoryDb.meetings.find((m) => m.id === id)!;
+    meeting.status = 'approved';
+    const result = await saveMeetingNotes(id, 'Rani tolong kirim laporan penjualan sebelum Jumat.');
+    expect(result.ok).toBe(true);
+    expect(memoryDb.meetings.find((m) => m.id === id)!.status).toBe('approved');
   });
 
   it('creates a drafted meeting at the front of the list and enforces length caps', async () => {

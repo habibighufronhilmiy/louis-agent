@@ -2,6 +2,7 @@ export const env = {
   geminiKey: process.env.GEMINI_API_KEY || '',
   geminiPrimary: process.env.GEMINI_MODEL_PRIMARY || 'gemini-3.5-flash-lite',
   geminiFallback: process.env.GEMINI_MODEL_FALLBACK || 'gemini-3.5-flash',
+  geminiTranscribeModel: process.env.GEMINI_TRANSCRIBE_MODEL || 'gemini-transcribe-live-1',
   brevoKey: process.env.BREVO_API_KEY || '',
   brevoFrom: process.env.BREVO_FROM || 'Louis <louis@example.com>',
   cronSecret: process.env.CRON_SECRET || '',

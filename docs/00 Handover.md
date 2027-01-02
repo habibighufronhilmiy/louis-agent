@@ -3,15 +3,21 @@
 ## Status (3 Januari 2027)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
-- **Produksi live** di https://louis-agent.vercel.app (`main` = `eb44089`):
+- **Produksi live** di https://louis-agent.vercel.app (`main` = `8d79738`):
   Brevo, auth Supabase (Email/Password + Google), peran PM/anggota, error
   boundary, ringkasan mingguan, ekspor CSV, PWA, rapat online Jitsi + ICS,
-  edit tim, perpanjangan 1–7 hari, filter audit, dan workspace self-serve dengan
-  isolasi data per workspace (PR #107–#136). Jumlah test lihat status CI.
-- Migrasi Supabase `0001`–`0007` sudah dijalankan (termasuk
-  `0007_workspaces.sql`). Env Vercel Production: Supabase URL + anon key,
-  `BREVO_API_KEY`/`BREVO_FROM`, `DEMO_PM_EMAIL`/`DEMO_PM_PASSWORD`,
-  `DIGEST_EMAIL`, Gemini, `TOKEN_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`.
+  edit tim, perpanjangan 1–7 hari, filter audit, workspace self-serve dengan
+  isolasi data per workspace, lupa/reset kata sandi, undangan bertoken, dan
+  `/settings` (PR #107–#142). Jumlah test lihat status CI.
+- Sedang ditinjau (belum rilis): pencatatan rapat langsung lewat Gemini
+  Transcribe Live 1 + ringkasan otomatis di `/meetings/[id]/catat` untuk semua
+  anggota workspace. Wajib menjalankan migrasi `0009_meeting_summary.sql`
+  sebelum rilis ke `main`.
+- Migrasi Supabase `0001`–`0008` sudah dijalankan (termasuk
+  `0007_workspaces.sql` dan `0008_people_invite.sql`). Env Vercel Production:
+  Supabase URL + anon key, `BREVO_API_KEY`/`BREVO_FROM`,
+  `DEMO_PM_EMAIL`/`DEMO_PM_PASSWORD`, `DIGEST_EMAIL`, Gemini,
+  `TOKEN_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`.
 - Akun uji juri: `juri@louis.test` / `LouisJuri2026` (PM, workspace
   `Studio Demo`). Pengguna baru login Google/email → `/onboarding` → membuat
   workspace sendiri dan otomatis jadi PM.
@@ -45,9 +51,13 @@
   berkas JSON lokal hanya aman untuk satu proses.
 - Satu email hanya untuk satu workspace (belum multi-workspace membership) dan
   belum ada admin perusahaan/SSO; pemilihan PM sepenuhnya self-serve.
-- Ruang Jitsi publik bisa dimasuki siapa pun yang punya tautan; rekaman rapat
-  tidak otomatis menjadi transkrip. Token `/t/*` belum punya kedaluwarsa/cabut.
-- Belum ada rate limit ekstraksi, retensi transkrip 90 hari, atau penyamaran PII.
+- Ruang Jitsi publik bisa dimasuki siapa pun yang punya tautan. Pencatatan
+  langsung memakai Gemini Transcribe Live 1 (gratis, kuota 50.000 TPM); sesi
+  diputar ulang tiap 9 menit karena batas 10 menit per sesi. Audio tab hanya
+  Chrome/Edge desktop; fallback Web Speech API hanya untuk mikrofon; belum ada
+  pemisahan pembicara otomatis. Token `/t/*` belum punya kedaluwarsa/cabut.
+- Belum ada rate limit ekstraksi/transkripsi, retensi transkrip 90 hari, atau
+  penyamaran PII.
 - Tenggat kompetisi 6 Januari 2027: video belum direkam, proposal belum
   dikonversi ke Word/PDF + sampul resmi, latihan Q&A belum dilakukan; poster PNG
   sudah ada di `docs/poster/poster-louis-1080x1350.png`.
@@ -138,3 +148,10 @@
   status undangan di `/people`, dan `/settings` (ganti nama/hapus workspace;
   `w_demo` dilindungi) ditambahkan. Migrasi `0008_people_invite.sql` wajib
   dijalankan sebelum rilis.
+- 2027-01-03: pencatatan rapat langsung ditambahkan untuk semua anggota
+  workspace di `/meetings/[id]/catat`: mikrofon (wajib speaker) atau audio tab
+  (Chrome/Edge desktop), transkrip live via `gemini-transcribe-live-1` +
+  token efemeral dari server, fallback Web Speech API untuk mikrofon, jeda
+  putar ulang sesi 9 menit, simpan → ringkasan Gemini (fallback deterministik)
+  → ekstraksi Louis. Migrasi `0009_meeting_summary.sql` wajib dijalankan
+  sebelum rilis. Diuji lokal end-to-end (Playwright + audio TTS sintetis).

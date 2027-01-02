@@ -86,3 +86,52 @@ export async function extractWithModel(
   }
   return { proposals: [], source: 'fallback', model: 'none', error: 'semua model gagal' };
 }
+
+export function summaryPrompt(transcript: string): string {
+  return [
+    'Kamu notulis rapat. Ringkas transkrip berikut dalam Bahasa Indonesia, maksimal 6 poin.',
+    'Ambil hanya keputusan, pokok bahasan, dan tindak lanjut yang benar-benar disebut.',
+    'Jangan menambah fakta, angka, nama, atau tanggal yang tidak ada di transkrip.',
+    'Format: setiap poin satu baris diawali "- ", tanpa judul.',
+    'Transkrip:',
+    transcript.slice(0, 12_000),
+  ].join('\n');
+}
+
+async function trySummary(
+  modelId: string,
+  model: LanguageModel,
+  transcript: string
+): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
+  try {
+    const { text } = await generateText({
+      model,
+      temperature: 0,
+      abortSignal: controller.signal,
+      messages: [{ role: 'user', content: summaryPrompt(transcript) }],
+    });
+    const summary = text.trim().slice(0, 2_000);
+    return summary.length >= 10 ? summary : null;
+  } catch (error) {
+    console.error(
+      `[ai] ringkasan ${modelId} gagal:`,
+      error instanceof Error ? error.message : error
+    );
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+/** Ringkasan hanya untuk tampilan; tidak pernah mengubah tugas atau aturan agen. */
+export async function summarizeWithModel(transcript: string): Promise<string | null> {
+  if (!env.geminiKey || transcript.trim().length < 40) return null;
+  const provider = createGoogleGenerativeAI({ apiKey: env.geminiKey });
+  for (const modelId of [env.geminiPrimary, env.geminiFallback]) {
+    const summary = await trySummary(modelId, provider(modelId), transcript);
+    if (summary) return summary;
+  }
+  return null;
+}
