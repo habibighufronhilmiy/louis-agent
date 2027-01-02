@@ -1,30 +1,25 @@
 # 00 Handover
 
-## Status (28 Desember 2026)
+## Status (3 Januari 2027)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
-- **Kode terbaru ada di `dev`** dan semua PR fitur sudah di-merge (#107–#125):
-  Brevo, auth Supabase + peran + tim, error boundary, ringkasan mingguan,
-  ekspor CSV, PWA, rapat online Jitsi, UI tim, UI perpanjangan/audit/CSV, dan
-  poster 1080×1350. Jumlah test sengaja tidak dicatat di sini; lihat CI.
-- **Produksi masih versi 22 Des (`main` = `96e787c`)** di
-  https://louis-agent.vercel.app. Rilis `dev` → `main` menunggu:
-  1. migrasi `0005_people_role.sql` dan `0006_online_meetings.sql` di Supabase;
-  2. env Vercel Production: `NEXT_PUBLIC_SUPABASE_URL`,
-     `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `DEMO_PM_EMAIL`, `DEMO_PM_PASSWORD`,
-     `BREVO_API_KEY`, `BREVO_FROM`, `DIGEST_EMAIL` (opsional);
-  3. provider Email/Password (dan Google bila perlu) di Supabase Auth;
-  4. `npm run setup:auth` dan verifikasi pengirim Brevo.
+- **Produksi live** di https://louis-agent.vercel.app (`main` = `eb44089`):
+  Brevo, auth Supabase (Email/Password + Google), peran PM/anggota, error
+  boundary, ringkasan mingguan, ekspor CSV, PWA, rapat online Jitsi + ICS,
+  edit tim, perpanjangan 1–7 hari, filter audit, dan workspace self-serve dengan
+  isolasi data per workspace (PR #107–#136). Jumlah test lihat status CI.
+- Migrasi Supabase `0001`–`0007` sudah dijalankan (termasuk
+  `0007_workspaces.sql`). Env Vercel Production: Supabase URL + anon key,
+  `BREVO_API_KEY`/`BREVO_FROM`, `DEMO_PM_EMAIL`/`DEMO_PM_PASSWORD`,
+  `DIGEST_EMAIL`, Gemini, `TOKEN_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`.
+- Akun uji juri: `juri@louis.test` / `LouisJuri2026` (PM, workspace
+  `Studio Demo`). Pengguna baru login Google/email → `/onboarding` → membuat
+  workspace sendiri dan otomatis jadi PM.
+- Verifikasi produksi 2 Jan 2027: login PM demo, login akun baru → onboarding →
+  workspace baru, isolasi data (0 tugas, tim hanya diri sendiri), buat rapat,
+  `/t/*` tetap terbuka, undangan Brevo rapat online terkirim, ICS benar.
 - Evaluasi model 17 Des 2026 pada 15 transkrip sintetis: presisi, recall,
   pemilik, tanggal, kutipan sah semuanya 1,000 (`docs/16`).
-- Penyimpanan: adapter Supabase (tabel penuh + RLS) dipakai sebagai jalur
-  produksi; berkas JSON tetap untuk lokal. Auth Supabase + peran `pm`/`member`
-  ada di `dev`; tanpa `NEXT_PUBLIC_SUPABASE_ANON_KEY` aplikasi tetap mode demo
-  terbuka.
-- Verifikasi lokal terakhir: lint, typecheck, test, build hijau; alur UI
-  (login demo, rapat online + ICS + tempel transkrip) diuji dengan Playwright
-  pada store file.
-
 ## Keputusan
 
 - Nama produk: **Louis**, agen tindak lanjut rapat. Tagline: *Rapat selesai,
@@ -46,36 +41,26 @@
 
 ## Risiko terbuka
 
-- Produksi belum dirilis dengan kode `dev`; migrasi `0005`/`0006` dan env
-  Vercel belum terpasang. Jangan merge `dev` → `main` sebelum keduanya beres.
-- Penyimpanan JSON lokal tidak aman untuk lebih dari satu instance; adaptor
-  Supabase masih menulis seluruh snapshot (belum atomik per entitas).
-- Google OAuth, pendaftaran email/password, Brevo, ringkasan Senin, CSV, PWA,
-  dan rapat online belum diuji end-to-end di produksi (baru unit test + lokal).
+- Adaptor Supabase masih menulis seluruh snapshot (belum atomik per entitas);
+  berkas JSON lokal hanya aman untuk satu proses.
+- Satu email hanya untuk satu workspace (belum multi-workspace membership) dan
+  belum ada admin perusahaan/SSO; pemilihan PM sepenuhnya self-serve.
 - Ruang Jitsi publik bisa dimasuki siapa pun yang punya tautan; rekaman rapat
-  tidak otomatis menjadi transkrip. Undangan email otomatis saat menambah
-  anggota di `/people` belum ada (hanya catatan di UI).
-- Belum ada rate limit ekstraksi, retensi transkrip 90 hari, penyamaran PII,
-  atau kedaluwarsa/pencabutan token `/t/*`.
-- Tenggat kompetisi 6 Januari 2027: video belum direkam, proposal final belum
-  dirakit, latihan Q&A belum dilakukan; poster PNG sudah ada di
-  `docs/poster/poster-louis-1080x1350.png`.
-
+  tidak otomatis menjadi transkrip. Token `/t/*` belum punya kedaluwarsa/cabut.
+- Belum ada rate limit ekstraksi, retensi transkrip 90 hari, atau penyamaran PII.
+- Tenggat kompetisi 6 Januari 2027: video belum direkam, proposal belum
+  dikonversi ke Word/PDF + sampul resmi, latihan Q&A belum dilakukan; poster PNG
+  sudah ada di `docs/poster/poster-louis-1080x1350.png`.
 ## Langkah berikutnya
 
-1. Jalankan migrasi `0005_people_role.sql` dan `0006_online_meetings.sql`, isi
-   env Vercel, aktifkan provider Auth, jalankan `npm run setup:auth`, verifikasi
-   pengirim Brevo.
-2. Merge `dev` → `main`, tunggu deploy, verifikasi produksi: login akun uji,
-   kirim undangan/rapat online, gate 2 `sent`, ringkasan Senin, CSV, PWA, ambil
-   ulang screenshot.
-3. Jalankan QA matrix `docs/qa/qa-matrix.md` di produksi dan catat temuan.
-4. Rekam video (`docs/21`), rakit proposal final (`docs/20`), latihan Q&A
-   (`docs/15`), unggah sebelum 6 Jan 2027.
-5. Pasca-lomba: RPC/penulisan atomik Supabase, rate limit, retensi transkrip,
-   penyamaran PII, undangan email otomatis `/people`.
-
-
+1. 3–5 Jan 2027: finalisasi proposal (`docs/proposal/proposal-final.md` → Word/PDF
+   sesuai checklist `docs/20` + sampul resmi), cek poster final, latihan Q&A
+   (`docs/15`), rekam video satu take (`docs/21`), unggah sebelum 6 Jan 23.59 WIB.
+2. Opsional: refresh screenshot produksi setelah rilis workspace dan jalankan
+   sisa QA matrix `docs/qa/qa-matrix.md` di produksi.
+3. Pasca-lomba: RPC/penulisan atomik Supabase, multi-workspace membership/admin,
+   SSO Google Workspace, rate limit, retensi transkrip, penyamaran PII, token
+   kedaluwarsa/cabut, dan verifikasi login Google dengan akun Google nyata.
 ## Catatan sesi
 
 - 2026-12-07: scaffold dibuat. Bug zona waktu ditemukan lewat test: tanggal
