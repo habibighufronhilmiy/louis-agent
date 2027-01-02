@@ -9,7 +9,8 @@ vi.mock('@/lib/db', () => ({
   mutate: async <T,>(fn: (db: Db) => T | Promise<T>): Promise<T> => fn(memoryDb),
 }));
 
-const { createWorkspaceForEmail } = await import('@/features/workspaces/service');
+const { createWorkspaceForEmail, deleteWorkspace, renameWorkspace } =
+  await import('@/features/workspaces/service');
 
 beforeEach(() => {
   memoryDb = structuredClone(defaultSeed());
@@ -45,6 +46,27 @@ describe('createWorkspaceForEmail', () => {
     });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toContain('sudah terdaftar');
+  });
+
+  it('renames and deletes a workspace without touching another one', async () => {
+    const created = await createWorkspaceForEmail({
+      email: 'owner@agensi.id',
+      name: 'Owner Agensi',
+      workspaceName: 'Agensi Baru',
+    });
+    if (!created.ok) throw new Error('gagal membuat');
+    const wsId = created.workspaceId;
+
+    expect(await renameWorkspace(wsId, 'Agensi Ganti Nama')).toEqual({ ok: true });
+    expect(memoryDb.workspaces?.find((w) => w.id === wsId)?.name).toBe('Agensi Ganti Nama');
+    expect((await renameWorkspace(wsId, 'x')).ok).toBe(false);
+
+    const beforePeople = memoryDb.people.length;
+    expect(await deleteWorkspace(wsId)).toEqual({ ok: true });
+    expect(memoryDb.workspaces?.some((w) => w.id === wsId)).toBe(false);
+    expect(memoryDb.people.length).toBe(beforePeople - 1);
+    expect(memoryDb.people.some((p) => p.id === 'p_dinda')).toBe(true);
+    expect((await deleteWorkspace('w_demo')).ok).toBe(false);
   });
 
   it('validates inputs', async () => {

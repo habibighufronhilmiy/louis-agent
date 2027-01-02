@@ -55,3 +55,20 @@ export function verifyTaskToken(token: string): TaskToken | null {
   if (given.length !== expected.length) return null;
   return timingSafeEqual(given, expected) ? { taskId, role } : null;
 }
+
+/** Token undangan anggota: `i.<personId>.<sig>`, terikat ke workspace lewat baris people. */
+export function signInviteToken(personId: string): string {
+  const payload = `i.${personId}`;
+  return `${payload}.${sign(payload)}`;
+}
+
+export function verifyInviteToken(token: string): { personId: string } | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [code, personId, signature] = parts;
+  if (code !== 'i' || !personId) return null;
+  const given = Buffer.from(signature);
+  const expected = Buffer.from(sign(`i.${personId}`));
+  if (given.length !== expected.length) return null;
+  return timingSafeEqual(given, expected) ? { personId } : null;
+}

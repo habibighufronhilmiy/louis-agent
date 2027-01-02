@@ -1,7 +1,9 @@
 import { mutate } from '@/lib/db';
-import { newId } from '@/lib/ids';
+import { newId, nowIso } from '@/lib/ids';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import type { Person, PersonRole } from '@/lib/types';
+
+export type InviteStatus = 'sent' | 'failed' | 'skipped' | 'none';
 
 export type PersonInput = {
   name: string;
@@ -131,6 +133,20 @@ export async function setPersonActive(
     }
 
     person.active = active;
+    return { ok: true as const, id: person.id };
+  }, workspaceId);
+}
+
+export async function setInviteStatus(
+  id: string,
+  status: InviteStatus,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<PersonResult> {
+  return mutate((db) => {
+    const person = db.people.find((p) => p.id === id);
+    if (!person) return { ok: false as const, error: 'Anggota tidak ditemukan' };
+    person.inviteStatus = status;
+    person.invitedAt = status === 'none' ? null : nowIso();
     return { ok: true as const, id: person.id };
   }, workspaceId);
 }

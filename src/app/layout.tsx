@@ -76,9 +76,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   {hasWorkspace ? (
                     <Link
-                      href="/tasks/mine"
+                      href={session.role === 'pm' ? '/settings' : '/tasks/mine'}
                       className="hidden max-w-[140px] truncate text-xs text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime md:inline"
-                      title={`${session.name} (${session.role === 'pm' ? 'PM' : 'Anggota'})`}
+                      title={`${session.name} (${session.role === 'pm' ? 'PM' : 'Anggota'}) — pengaturan`}
                     >
                       {session.name}
                     </Link>

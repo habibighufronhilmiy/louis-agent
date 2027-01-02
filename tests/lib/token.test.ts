@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { resolveTokenSecret, signTaskToken, verifyTaskToken } from '@/lib/token';
+import {
+  resolveTokenSecret,
+  signInviteToken,
+  signTaskToken,
+  verifyInviteToken,
+  verifyTaskToken,
+} from '@/lib/token';
 
 describe('token tugas', () => {
   it('tautan pemilik mengembalikan peran member', () => {
@@ -35,6 +41,23 @@ describe('token tugas', () => {
     expect(verifyTaskToken('t_abc123.abcdef')).toBeNull();
     expect(verifyTaskToken('tanpa-titik')).toBeNull();
     expect(verifyTaskToken('')).toBeNull();
+  });
+});
+
+describe('token undangan anggota', () => {
+  it('menandatangani dan memverifikasi personId', () => {
+    const token = signInviteToken('p_anggota1');
+    expect(token.startsWith('i.p_anggota1.')).toBe(true);
+    expect(verifyInviteToken(token)).toEqual({ personId: 'p_anggota1' });
+  });
+
+  it('menolak token tugas, token diubah, dan bentuk salah', () => {
+    expect(verifyInviteToken(signTaskToken('t_abc'))).toBeNull();
+    const token = signInviteToken('p_anggota1');
+    const tampered = token.slice(0, -1) + (token.endsWith('a') ? 'b' : 'a');
+    expect(verifyInviteToken(tampered)).toBeNull();
+    expect(verifyInviteToken('i..')).toBeNull();
+    expect(verifyInviteToken('')).toBeNull();
   });
 });
 

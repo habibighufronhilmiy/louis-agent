@@ -30,6 +30,8 @@ const LOGIN_ERRORS: Record<string, string> = {
   google: 'Login Google belum tersedia di konfigurasi Supabase saat ini. Gunakan email dan kata sandi.',
   missing: 'Isi email dan kata sandi terlebih dahulu.',
   inactive: 'Akun kamu sedang nonaktif. Hubungi PM untuk mengaktifkannya kembali.',
+  'reset-expired':
+    'Sesi reset kata sandi sudah berakhir. Minta tautan baru dari halaman lupa kata sandi.',
 };
 
 const REGISTER_ERRORS: Record<string, string> = {
