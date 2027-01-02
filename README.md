@@ -233,6 +233,7 @@ transkrip sintetis + label); cara mengevaluasi dan metriknya ada di `docs/16`.
 | `19 Aturan Penagihan` | Katalog aturan penagihan dan test-nya |
 | `20 Proposal Lomba` | Kerangka proposal sesuai guidebook |
 | `21 Naskah Video Demo` | Skrip 150 detik, satu take |
+| `22 Buku Panduan Pengujian Tim` | Panduan manual testing tim: akun, skenario, format laporan, troubleshooting |
 
 ## Batasan yang diakui
 
