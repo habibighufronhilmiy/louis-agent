@@ -3,18 +3,17 @@
 ## Status (3 Januari 2027)
 
 - Repo: https://github.com/habibighufronhilmiy/louis-agent
-- **Produksi live** di https://louis-agent.vercel.app (`main` = `8d79738`):
+- **Produksi live** di https://louis-agent.vercel.app (`main` = `1a19ec9`):
   Brevo, auth Supabase (Email/Password + Google), peran PM/anggota, error
   boundary, ringkasan mingguan, ekspor CSV, PWA, rapat online Jitsi + ICS,
   edit tim, perpanjangan 1–7 hari, filter audit, workspace self-serve dengan
-  isolasi data per workspace, lupa/reset kata sandi, undangan bertoken, dan
-  `/settings` (PR #107–#142). Jumlah test lihat status CI.
-- Sedang ditinjau (belum rilis): pencatatan rapat langsung lewat Gemini
-  Transcribe Live 1 + ringkasan otomatis di `/meetings/[id]/catat` untuk semua
-  anggota workspace. Wajib menjalankan migrasi `0009_meeting_summary.sql`
-  sebelum rilis ke `main`.
-- Migrasi Supabase `0001`–`0008` sudah dijalankan (termasuk
-  `0007_workspaces.sql` dan `0008_people_invite.sql`). Env Vercel Production:
+  isolasi data per workspace, lupa/reset kata sandi, undangan bertoken,
+  `/settings`, serta pencatatan rapat langsung Gemini Transcribe Live 1 +
+  ringkasan otomatis di `/meetings/[id]/catat` untuk semua anggota workspace
+  (PR #107–#144). Jumlah test lihat status CI.
+- Migrasi Supabase `0001`–`0009` sudah dijalankan (termasuk
+  `0007_workspaces.sql`, `0008_people_invite.sql`, dan
+  `0009_meeting_summary.sql`). Env Vercel Production:
   Supabase URL + anon key, `BREVO_API_KEY`/`BREVO_FROM`,
   `DEMO_PM_EMAIL`/`DEMO_PM_PASSWORD`, `DIGEST_EMAIL`, Gemini,
   `TOKEN_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_SITE_URL`.
@@ -24,6 +23,10 @@
 - Verifikasi produksi 2 Jan 2027: login PM demo, login akun baru → onboarding →
   workspace baru, isolasi data (0 tugas, tim hanya diri sendiri), buat rapat,
   `/t/*` tetap terbuka, undangan Brevo rapat online terkirim, ICS benar.
+- Verifikasi produksi 3 Jan 2027: workspace uji → `/meetings/[id]/catat` →
+  transkripsi live Gemini dengan audio sintetis → simpan → ringkasan + Gerbang 1;
+  login anggota melihat daftar rapat workspace, membuka halaman catat, dan bisa
+  memulai transkripsi Gemini (bukan dialihkan). Data uji dibersihkan.
 - Evaluasi model 17 Des 2026 pada 15 transkrip sintetis: presisi, recall,
   pemilik, tanggal, kutipan sah semuanya 1,000 (`docs/16`).
 ## Keputusan
@@ -155,3 +158,6 @@
   putar ulang sesi 9 menit, simpan → ringkasan Gemini (fallback deterministik)
   → ekstraksi Louis. Migrasi `0009_meeting_summary.sql` wajib dijalankan
   sebelum rilis. Diuji lokal end-to-end (Playwright + audio TTS sintetis).
+- 2027-01-03: pembersihan dokumen status setelah rilis PR #143/#144; produksi
+  `1a19ec9` memuat pencatatan rapat langsung + ringkasan otomatis, terverifikasi
+  untuk PM dan anggota workspace uji.
