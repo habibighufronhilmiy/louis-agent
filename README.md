@@ -1,9 +1,9 @@
-# Louis — agen tindak lanjut rapat
+# Louis
 
 Rapat selesai, notulen dibuat, action item ditulis, lalu tidak ada yang mengerjakan.
-Louis mengubah transkrip rapat menjadi tugas yang punya pemilik dan tenggat, lalu
-menagihnya sampai selesai — dan berhenti di gerbang persetujuan manusia sebelum
-menghubungi siapa pun.
+Louis mencatat rapat langsung, meringkasnya, mengubah transkrip menjadi tugas yang
+punya pemilik dan tenggat, lalu menagihnya sampai selesai — dan berhenti di gerbang
+persetujuan manusia sebelum menghubungi siapa pun.
 
 Dibuat untuk **Tech League 2026, cabang Software Development** (GDG on Campus IPB
 University), tema *Agentic Era: Human-AI Collaboration in the Digital Economy*.
@@ -20,6 +20,12 @@ mengingat, menagih, dan menaikkan masalah.
 
 ## Fitur utama
 
+- **Catat rapat langsung + ringkasan otomatis.** Semua anggota workspace membuka
+  `/meetings/[id]/catat`, memilih mikrofon (wajib speaker) atau audio tab rapat
+  online (Chrome/Edge desktop). Audio dialirkan ke **Gemini Transcribe Live 1**
+  lewat token efemeral dari server, transkrip muncul langsung dan bisa diedit,
+  lalu disimpan bersama ringkasan otomatis (Gemini + fallback deterministik).
+  Tersedia fallback Web Speech API untuk mikrofon dan input manual.
 - **Ekstraksi dengan kutipan wajib.** Setiap usulan tugas membawa potongan transkrip
   aslinya. Usulan yang kutipannya tidak cocok dibuang sebelum masuk database.
 - **Gerbang 1 — review.** Manusia mengubah judul, pemilik, dan tenggat, atau
@@ -29,15 +35,25 @@ mengingat, menagih, dan menaikkan masalah.
 - **Aturan penagihan deterministik.** Maksimal 2 pengingat per tugas per minggu,
   hanya pada jam kerja, eskalasi setelah 2 hari lewat tenggat dan sudah diingatkan.
 - **Tautan bertoken.** Pemilik tugas membuka satu tautan, menandai selesai dengan
-  bukti, terhambat, atau minta perpanjangan. Tidak ada parsing balasan email.
-- **Jejak agen.** Setiap tool yang dipanggil beserta masukannya ditampilkan di
-  halaman rapat, dan setiap aksi tercatat di halaman audit.
+  bukti, terhambat, atau minta perpanjangan 1–7 hari. Tidak ada parsing balasan email.
+- **Workspace self-serve.** Login dengan Google atau email/password; pengguna baru
+  membuat workspace sendiri di `/onboarding` dan langsung menjadi PM. Semua data
+  (tim, rapat, tugas, persetujuan, audit) terisolasi per workspace.
+- **Akun lengkap.** Lupa/reset kata sandi, undangan anggota bertoken
+  (`/invite/<token>`) dengan status pengiriman, serta `/settings` untuk mengganti
+  nama atau menghapus workspace.
+- **Rapat online.** Ruang Jitsi Meet publik, undangan email Brevo berisi jadwal +
+  tautan + berkas kalender `.ics`.
+- **Operasional.** Ringkasan mingguan otomatis Senin WIB, ekspor CSV aman formula
+  injection, filter audit, PWA, error/loading boundary, dan jejak agen.
 
 ## Arsitektur
 
 ```mermaid
 flowchart LR
-  T[Transkrip] --> E[runExtraction]
+  AU[Audio rapat: mikrofon / audio tab] --> ST[Gemini Transcribe Live 1]
+  ST --> T[Transkrip + ringkasan]
+  T --> E[runExtraction]
   E --> M[Model: primer -> fallback]
   M --> G{Pemeriksaan kutipan}
   E --> R[Aturan: pemilik, kalender, tugas berulang]
@@ -77,17 +93,21 @@ Halaman anggota (lewat tautan bertoken):
 - Next.js 16 (App Router), React 19, TypeScript strict
 - Tailwind CSS 4
 - Zod untuk validasi keluaran model
-- Vercel AI SDK + Gemini (`@ai-sdk/google`), dengan fallback rule-based
+- Vercel AI SDK + Gemini (`@ai-sdk/google`): ekstraksi & ringkasan dengan fallback
+  rule-based; Gemini Transcribe Live 1 untuk transkripsi langsung
+- Supabase (Postgres + Auth) untuk produksi; berkas JSON lokal sebagai fallback
+  saat env Supabase kosong. Keduanya di balik `src/lib/db.ts`.
+- Brevo untuk email transaksional dan Supabase SMTP
+- Jitsi Meet publik untuk ruang rapat online
 - Vitest
-- Penyimpanan: Supabase (Postgres) untuk produksi; berkas JSON lokal sebagai
-  fallback saat env Supabase kosong. Keduanya di balik `src/lib/db.ts`.
 
 ## Prasyarat
 
 - Node.js 22.12 atau lebih baru (diuji pada Node 22.23)
 - npm
-- Opsional: `GEMINI_API_KEY` untuk ekstraksi dengan model. Tanpa kunci ini aplikasi
-  tetap berjalan memakai ekstraksi rule-based.
+- Opsional: `GEMINI_API_KEY` untuk ekstraksi model, ringkasan, dan transkripsi
+  langsung. Tanpa kunci ini aplikasi tetap berjalan dengan ekstraksi rule-based,
+  ringkasan fallback, dan input transkrip manual.
 
 ## Environment variables
 
@@ -95,21 +115,24 @@ Lihat `.env.example`.
 
 | Variabel | Wajib | Fungsi |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | tidak | Mengaktifkan ekstraksi dengan model |
+| `GEMINI_API_KEY` | tidak | Mengaktifkan ekstraksi, ringkasan, dan transkripsi langsung dengan Gemini |
+| `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback (default `gemini-3.5-flash-lite`) |
+| `GEMINI_MODEL_FALLBACK` | tidak | Model kedua (default `gemini-3.5-flash`) |
+| `GEMINI_TRANSCRIBE_MODEL` | tidak | Model transkripsi langsung (default `gemini-transcribe-live-1`) |
 | `SUPABASE_URL` | tidak | Mengaktifkan penyimpanan Supabase |
 | `SUPABASE_SERVICE_ROLE_KEY` | tidak | Kunci service role, hanya di server |
 | `NEXT_PUBLIC_SUPABASE_URL` | tidak | URL proyek Supabase untuk login klien/SSR |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | tidak | Mengaktifkan login Supabase Auth (kosong = mode demo terbuka) |
 | `DEMO_PM_EMAIL` | tidak | Email akun PM uji juri yang ditampilkan di `/login` dan dibuat lewat `npm run setup:auth` |
 | `DEMO_PM_PASSWORD` | tidak | Kata sandi akun PM uji juri (minimal 6 karakter, disiapkan lewat `npm run setup:auth`) |
-| `GEMINI_MODEL_PRIMARY` | tidak | Model pertama pada rantai fallback |
-| `GEMINI_MODEL_FALLBACK` | tidak | Model kedua |
-| `BREVO_API_KEY` | tidak | Mengirim email sungguhan |
+| `BREVO_API_KEY` | tidak | Mengirim email sungguhan (undangan, pengingat, undangan rapat online) |
 | `BREVO_FROM` | tidak | Alamat pengirim |
-| `NEXT_PUBLIC_SITE_URL` | produksi | Alamat publik untuk tautan tugas di email/inbox |
-| `TOKEN_SECRET` | produksi | Menandatangani tautan tugas; wajib nilai rahasia |
+| `NEXT_PUBLIC_SITE_URL` | produksi | Alamat publik untuk tautan tugas, undangan, dan callback auth |
+| `TOKEN_SECRET` | produksi | Menandatangani tautan tugas dan undangan; wajib nilai rahasia |
 | `CRON_SECRET` | tidak | Melindungi `/api/cron/remind` |
-| `LOUIS_DB_FILE` | tidak | Lokasi berkas data |
+| `DIGEST_EMAIL` | tidak | Penerima ringkasan mingguan Senin WIB |
+| `LOUIS_DB_FILE` | tidak | Lokasi berkas data JSON |
+| `LOUIS_STORE` | tidak | Set `file` untuk memaksa JSON (mis. pengujian lokal tanpa menyentuh Supabase) |
 
 ## Menjalankan
 
@@ -124,12 +147,16 @@ Buka `http://localhost:3000`. Data demo ditanam otomatis pada request pertama.
 Untuk memakai Supabase (disarankan sebelum deploy):
 
 1. Buat proyek Supabase, lalu jalankan semua berkas `supabase/migrations/*.sql`
-   berurutan di SQL Editor. `0001_init.sql` idempoten; jalankan ulang setelah
-   update skema untuk menambahkan constraint baru ke database lama.
+   berurutan di SQL Editor (`0001`–`0009`). `0001_init.sql` idempoten; jalankan
+   ulang setelah update skema untuk menambahkan constraint baru ke database lama.
 2. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local`.
-3. Buka aplikasi sekali; seed demo ditanam otomatis saat tabel `people` kosong.
+3. Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` untuk
+   mengaktifkan login Google + email/password (aktifkan provider di dashboard
+   Supabase; isi SMTP Brevo agar email reset/konfirmasi sampai ke pengguna).
+4. Buka aplikasi sekali; seed demo ditanam otomatis saat tabel `people` kosong.
 
-Tanpa dua variabel itu, aplikasi memakai `.data/db.json`.
+Tanpa dua variabel `SUPABASE_*`, aplikasi memakai `.data/db.json`. Untuk pengujian
+lokal dengan kredensial Supabase tetap di `.env.local`, set `LOUIS_STORE=file`.
 
 Perintah lain:
 
@@ -138,40 +165,47 @@ npm run lint      # eslint
 npm test          # unit test
 npm run typecheck # TypeScript
 npm run build     # build produksi
-npm run seed       # hapus data demo, lalu mulai ulang server
+npm run seed      # hapus data demo, lalu mulai ulang server
 npm run setup:auth # verifikasi Supabase Auth dan buat/perbarui akun uji juri (DEMO_PM_*)
-npm run smoke      # cek route utama (server harus berjalan)
+npm run smoke     # cek route utama (server harus berjalan)
 npm run shots     # ambil tangkapan layar ke docs/screenshots
 ```
 
 ## Contoh penggunaan
 
-1. Buka **Rapat baru**, tempel transkrip, simpan.
-2. Tekan **Jalankan Louis**. Halaman rapat menampilkan jejak agen dan daftar usulan
-   dengan kutipan sumber serta skor keyakinan.
-3. Ubah pemilik atau tenggat bila perlu, hilangkan centang untuk membuang, lalu
-   **Setujui & aktifkan**.
-4. Buka **Persetujuan**, tekan **Jalankan penjadwal** (centang *abaikan jam kerja*
-   bila sedang di luar 09.00–17.00). Muncul usulan pengingat/eskalasi.
-5. Baca, edit bila perlu, lalu **Setujui & kirim**. Tanpa `BREVO_API_KEY`,
-   pengiriman dicatat di audit dan halaman Persetujuan.
+1. Buka `/login`, masuk dengan Google atau email/password (akun uji juri tertera
+   di halaman login). Pengguna baru tanpa undangan diarahkan ke `/onboarding`
+   untuk membuat workspace dan otomatis menjadi PM.
+2. Buat rapat lewat **Rapat baru** (tempel transkrip) atau **Rapat online**
+   (Jitsi + undangan Brevo + `.ics`).
+3. Untuk mencatat saat rapat berlangsung, buka **Catat rapat langsung** (atau
+   tautan **Catat rapat** di `/tasks/mine` untuk anggota), pilih mikrofon/audio
+   tab, tekan **Mulai mencatat**, lalu **Stop & selesaikan** dan
+   **Simpan, rangkum & jalankan Louis**.
+4. Halaman rapat menampilkan ringkasan, jejak agen, dan daftar usulan (**Gerbang
+   1**) dengan kutipan sumber serta skor keyakinan. Ubah pemilik/tenggat bila
+   perlu, hilangkan centang untuk membuang, lalu **Setujui & aktifkan**.
+5. Buka **Persetujuan**, tekan **Jalankan penjadwal** (centang *abaikan jam kerja*
+   bila di luar 09.00–17.00). Muncul usulan pengingat/eskalasi; baca, edit, lalu
+   **Setujui & kirim**. Tanpa `BREVO_API_KEY`, pengiriman dicatat di audit dan
+   halaman Persetujuan.
 6. Buka **Tugas**, tekan **Buka tautan anggota** pada tugas terbuka, lalu tandai
    selesai dengan bukti. Tugas ditutup dan muncul di audit.
 
 ## Akun demo
 
-Tidak ada login pada versi ini. Pengguna yang dicatat sebagai pengambil keputusan
-ada di `src/lib/session.ts` (Dinda Pratiwi, project manager). Semua data sintetis:
-empat orang, tiga rapat, sembilan tugas dengan berbagai status.
+Semua data demo sintetis: empat orang, tiga rapat, sembilan tugas dengan berbagai
+status. Di produksi, kredensial akun PM uji juri diatur lewat `DEMO_PM_EMAIL` dan
+`DEMO_PM_PASSWORD` dan ditampilkan di halaman `/login`. Tanpa env Supabase Auth,
+aplikasi berjalan dalam mode demo terbuka sebagai PM demo.
 
 ## Pengujian
 
 `npm test` mencakup aturan penagihan (jam kerja, batas mingguan, eskalasi),
-pemeriksaan kutipan, ekstraksi rule-based, deteksi tugas berulang, penjadwal, dan
-tanda tangan tautan tugas.
-
-Dataset uji ekstraksi ada di `data/eval/` (10 transkrip sintetis + label).
-Cara mengevaluasi dan metriknya ada di `docs/16`.
+pemeriksaan kutipan, ekstraksi rule-based, deteksi tugas berulang, penjadwal,
+tanda tangan tautan/undangan, isolasi workspace, auth/role guard, transkripsi dan
+ringkasan, serta ekspor CSV. Dataset uji ekstraksi ada di `data/eval/` (15
+transkrip sintetis + label); cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Dokumentasi
 
@@ -181,10 +215,10 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
 | `01 Design Doc` | Masalah, prinsip, lingkup, ukuran keberhasilan |
 | `02 PRD` | Kebutuhan fungsional dan non-fungsional, kriteria penerimaan |
 | `03 Arsitektur Sistem` | Komponen, alur permintaan, deployment, keamanan |
-| `04 Fitur & Alur Pengguna` | Layar, status tugas, alur PM dan anggota |
+| `04 Fitur & Alur Pengguna` | Layar, status tugas, alur PM, anggota, catat rapat langsung |
 | `05 Desain AI` | Pembagian tugas model/kode, prompt, kontrak keluaran, aturan keyakinan |
-| `06 Data & Database` | Skema penyimpanan dan jalur pindah ke Postgres |
-| `07 API Spec` | Server action, route penjadwal, kode kesalahan |
+| `06 Data & Database` | Skema penyimpanan dan migrasi |
+| `07 API Spec` | Server action, route, kode kesalahan |
 | `08 UI-UX` | Prinsip, tata letak, token desain, aksesibilitas |
 | `09 Timeline` | Peran dan jadwal sampai 6 Januari |
 | `10 Deliverables` | Enam berkas/tautan dan checklist format |
@@ -202,15 +236,22 @@ Cara mengevaluasi dan metriknya ada di `docs/16`.
 
 ## Batasan yang diakui
 
-- Penyimpanan Supabase (sudah teruji pada proyek nyata dan live di produksi)
-  masih menulis seluruh snapshot, belum atomik per perubahan.
-- Belum ada autentikasi; identitas pengambil keputusan masih tetap.
-- Transkripsi audio belum ada — input berupa teks.
+- Adaptor Supabase masih menulis seluruh snapshot, belum atomik per entitas.
+- Satu email hanya untuk satu workspace; belum ada multi-workspace membership,
+  admin perusahaan, atau SSO.
+- Pencatatan langsung: audio tab hanya Chrome/Edge desktop; fallback Web Speech
+  API hanya untuk mikrofon; belum ada pemisahan pembicara otomatis di mode live;
+  sesi Gemini dibatasi 10 menit dan disambung ulang otomatis tiap 9 menit; kuota
+  gratis Gemini dipakai bersama. Tanpa `GEMINI_API_KEY`, transkripsi memakai
+  fallback browser atau input manual.
+- Ruang Jitsi publik bisa dimasuki siapa pun yang punya tautan. Token `/t/*`
+  belum punya kedaluwarsa/pencabutan.
+- Belum ada rate limit ekstraksi/transkripsi, retensi transkrip 90 hari, atau
+  penyamaran PII.
 - Tanpa `BREVO_API_KEY`, email tidak benar-benar terkirim.
 - Kalender hanya memeriksa akhir pekan, belum hari libur nasional.
 
 ## Lisensi & kredit
 
 MIT. Seluruh kode, aturan, dan desain pada proyek ini dibuat untuk Tech League
-2026. Dependensi pihak ketiga memakai lisensi masing-masing (lihat
-`docs/12`).
+2026. Dependensi pihak ketiga memakai lisensi masing-masing (lihat `docs/12`).
