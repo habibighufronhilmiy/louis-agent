@@ -14,10 +14,10 @@ tidak bisa menjelaskan bagiannya saat latihan, pembagiannya yang salah.
 
 ## Pembagian tugas terbaru (17 Des 2026)
 
-Status per 28 Des 2026. Semua tugas backend/UI/test/dokumen (B1–B7, R1–R6,
-F1–F5) sudah digabung ke `dev` lewat PR #107–#125 dan menunggu rilis ke `main`
-setelah migrasi `0005`/`0006` + env Vercel. H3 (rilis), H4–H6, dan F6 (materi
-lomba) masih terbuka.
+Status per 3 Jan 2027. Semua tugas teknis (B1–B7, R1–R6, F1–F5, H1–H3) sudah
+di-merge, dirilis ke `main` (`eb44089`), dan terverifikasi di produksi,
+termasuk workspace self-serve (PR #135) dan rapat online. Yang tersisa hanya
+materi lomba: H4 (video), H5 (finalisasi proposal Word/PDF), H6/F6 (Q&A).
 
 ### Habibi — agen AI, rilis, materi
 
@@ -26,7 +26,7 @@ lomba) masih terbuka.
 - [x] **H2** Evaluasi ulang 15 transkrip: presisi, recall, pemilik, tanggal,
   kutipan sah semuanya 1,000 (`docs/16`, `docs/proposal/D-rancangan-teknis.md`,
   `data/eval/results/hasil-2026-12-17.json`)
-- [ ] **H3** Rilis `dev` ke `main` setelah migrasi `0005`/`0006` + env Vercel, lalu cek produksi 200
+- [x] **H3** Rilis `dev` ke `main` (termasuk migrasi 0005–0007 + env Vercel) dan verifikasi produksi 200
 - [ ] **H4** Rekam video demo 150 detik satu take (`docs/21`), dibantu Rafli
 - [ ] **H5** Finalisasi proposal: draf rakitan ada di `docs/proposal/proposal-final.md`; konversi Word/PDF + isi sampul resmi belum
 - [ ] **H6** Pimpin latihan Q&A (`docs/15`)
