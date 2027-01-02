@@ -11,9 +11,12 @@ export function BottomNav({ role }: { role?: PersonRole | null }) {
   if (
     !role ||
     pathname.startsWith('/t/') ||
+    pathname.startsWith('/invite/') ||
     pathname === '/login' ||
     pathname === '/register' ||
-    pathname === '/onboarding'
+    pathname === '/onboarding' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
   ) {
     return null;
   }

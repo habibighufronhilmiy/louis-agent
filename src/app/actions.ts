@@ -19,8 +19,12 @@ import {
 } from '@/features/meetings/online';
 import { submitTaskStatus, type TaskAction } from '@/features/tasks/service';
 import { editTask } from '@/features/tasks/edit';
-import { createPerson, setPersonActive, updatePerson } from '@/features/people/service';
-import { createWorkspaceForEmail } from '@/features/workspaces/service';
+import { createPerson, setPersonActive, setInviteStatus, updatePerson } from '@/features/people/service';
+import {
+  createWorkspaceForEmail,
+  deleteWorkspace,
+  renameWorkspace,
+} from '@/features/workspaces/service';
 import { getDb, mutate } from '@/lib/db';
 import { today } from '@/lib/date';
 import { sendMail } from '@/lib/email';
@@ -28,7 +32,7 @@ import { env } from '@/lib/env';
 import { getSession, type SessionUser } from '@/lib/session';
 import { createServerAuthClient, isAuthEnabled } from '@/lib/supabase/auth';
 import { DEFAULT_WORKSPACE_ID, workspaceIdOf } from '@/lib/tenancy';
-import { verifyTaskToken } from '@/lib/token';
+import { signInviteToken, verifyTaskToken } from '@/lib/token';
 
 function text(formData: FormData, key: string, fallback = ''): string {
   const value = formData.get(key);
@@ -221,22 +225,27 @@ export async function createPersonAction(formData: FormData): Promise<void> {
   if (!result.ok) {
     redirect(`/people?err=${encodeURIComponent(result.error)}`);
   }
+  let inviteStatus: 'sent' | 'failed' | 'skipped' = 'skipped';
   if (env.brevoKey) {
     const base = env.siteUrl.replace(/\/$/, '');
-    await sendMail({
+    const inviteUrl = `${base}/invite/${signInviteToken(result.id)}`;
+    const sent = await sendMail({
       to: email,
       subject: 'Undangan memakai Louis',
       body: [
         `Halo ${name || email},`,
         '',
-        `${session.name} menambahkan email ini ke tim di Louis.`,
-        `Masuk dengan Google atau daftar di ${base}/register memakai alamat email ini.`,
+        `${session.name} mengundang kamu ke tim di Louis.`,
+        `Buka tautan undangan ini: ${inviteUrl}`,
+        'Masuk dengan Google atau daftar memakai alamat email yang menerima undangan ini.',
         'Setelah masuk, tugas Anda ada di halaman Tugas saya.',
         '',
         '— Louis',
       ].join('\n'),
     });
+    inviteStatus = sent.delivered ? 'sent' : 'failed';
   }
+  await setInviteStatus(result.id, inviteStatus, workspaceId);
   redirect('/people?saved=created');
 }
 
@@ -473,4 +482,65 @@ export async function createWorkspaceAction(formData: FormData): Promise<void> {
   revalidateAll();
   revalidatePath('/onboarding');
   redirect('/');
+}
+
+export async function forgotPasswordAction(formData: FormData): Promise<void> {
+  if (!isAuthEnabled()) redirect('/login?err=notconfigured');
+  const email = text(formData, 'email').trim().toLowerCase();
+  if (!email) redirect('/forgot-password?err=missing');
+  const origin = resolveAuthOrigin(env.siteUrl);
+  try {
+    const supabase = await createServerAuthClient();
+    await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${origin}/auth/callback?next=${encodeURIComponent('/reset-password')}`,
+    });
+  } catch (error) {
+    console.error('[auth] gagal meminta reset:', error);
+  }
+  redirect('/login?msg=reset-sent');
+}
+
+export async function updatePasswordAction(formData: FormData): Promise<void> {
+  if (!isAuthEnabled()) redirect('/login?err=notconfigured');
+  const session = await getSession();
+  if (!session?.email) redirect('/login?err=reset-expired');
+  const password = text(formData, 'password');
+  const confirm = text(formData, 'confirm');
+  if (password.length < 6) redirect('/reset-password?err=short-password');
+  if (password !== confirm) redirect('/reset-password?err=mismatch');
+  let failed = '';
+  try {
+    const supabase = await createServerAuthClient();
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) failed = translateAuthError(error.message);
+  } catch {
+    failed = 'Tidak dapat menghubungi layanan autentikasi.';
+  }
+  if (failed) redirect(`/reset-password?err=${encodeURIComponent(failed)}`);
+  revalidateAll();
+  if (!session.workspaceId) redirect('/onboarding');
+  redirect(session.role === 'member' ? '/tasks/mine' : '/');
+}
+
+export async function renameWorkspaceAction(formData: FormData): Promise<void> {
+  const session = await requirePmOrRedirect('/settings?err=forbidden');
+  const result = await renameWorkspace(
+    workspaceOf(session),
+    text(formData, 'workspaceName')
+  );
+  revalidateAll();
+  revalidatePath('/settings');
+  if (!result.ok) redirect(`/settings?err=${encodeURIComponent(result.error)}`);
+  redirect('/settings?saved=renamed');
+}
+
+export async function deleteWorkspaceAction(formData: FormData): Promise<void> {
+  const session = await requirePmOrRedirect('/settings?err=forbidden');
+  if (text(formData, 'confirm') !== 'HAPUS') {
+    redirect(`/settings?err=${encodeURIComponent('Ketik HAPUS untuk menghapus workspace')}`);
+  }
+  const result = await deleteWorkspace(workspaceOf(session));
+  if (!result.ok) redirect(`/settings?err=${encodeURIComponent(result.error)}`);
+  revalidateAll();
+  redirect('/onboarding');
 }

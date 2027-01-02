@@ -40,6 +40,10 @@ melalui `taskId`. Migrasi `0007_workspaces.sql` membuat tabel `workspaces`,
 menambah kolom `workspace_id` di people/meetings/tasks (default `w_demo`), dan
 mengisi workspace demo.
 
+`Person` juga punya `inviteStatus` (`sent`/`failed`/`skipped`/`none`) dan
+`invitedAt`; migrasi `0008_people_invite.sql` menambah kolom `invite_status`
+dan `invited_at` di tabel `people`.
+
 ## people
 
 | Field | Tipe | Catatan |

@@ -17,6 +17,9 @@
 | `/audit` | PM | Kronologi kejadian |
 | `/login`, `/register` | Semua | Masuk (Google / email+password) dan daftar akun; callback `/auth/callback` |
 | `/onboarding` | Pengguna login tanpa workspace | Buat workspace baru (otomatis jadi PM) atau tunggu diundang PM lain |
+| `/invite/[token]` | Publik | Halaman undangan tim bertoken; mengarahkan login/daftar dengan email yang diundang |
+| `/forgot-password`, `/reset-password` | Semua | Minta tautan reset dan buat kata sandi baru (Supabase Auth) |
+| `/settings` | PM | Ganti nama workspace atau hapus workspace (konfirmasi ketik HAPUS) |
 | `/t/[token]` | Anggota (`m`) / Atasan (`v`) | Satu tugas tanpa login: peran `m` mengubah status dengan bukti; peran `v` hanya baca |
 
 ## Status tugas
@@ -58,8 +61,13 @@ Louis adalah aplikasi publik. Semua halaman pengelola (`/`, `/tasks`,
 4. Setiap workspace terisolasi: PM hanya melihat people, rapat, tugas, approval,
    dan audit workspace-nya sendiri. Satu email hanya terdaftar di satu workspace.
 5. PM dapat menambah anggota dengan email; bila Brevo aktif, email undangan
-   dikirim berisi tautan masuk/daftar. Anggota hanya melihat `/tasks/mine` dan
-   tautan `/t/*`; halaman pengelola mengarahkannya kembali ke `/tasks/mine`.
+   dikirim berisi tautan `/invite/<token>` bertanda tangan HMAC dan status
+   pengiriman (`sent`/`failed`/`skipped`) tampil di daftar Tim. Anggota hanya
+   melihat `/tasks/mine` dan tautan `/t/*`; halaman pengelola mengarahkannya
+   kembali ke `/tasks/mine`.
+6. PM dapat mengganti nama workspace atau menghapusnya di `/settings` (workspace
+   demo `w_demo` dilindungi). Pengguna yang lupa kata sandi memakai
+   `/forgot-password` → tautan email → `/reset-password`.
 
 ## Alur PM: rapat online
 

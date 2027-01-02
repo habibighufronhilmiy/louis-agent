@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {
   createPersonAction,
   setPersonActiveAction,
@@ -44,6 +45,11 @@ export default async function PeoplePage({
       <PageTitle meta="Louis perlu tahu siapa pemilik tugas, perannya, dan siapa atasannya, supaya pengingat dan eskalasi sampai ke orang yang benar.">
         Tim
       </PageTitle>
+      <p className="mt-3 text-[13px]">
+        <Link href="/settings" className="font-medium text-brand hover:underline">
+          Pengaturan workspace
+        </Link>
+      </p>
 
       {savedNotice ? (
         <p role="status" className="mt-6 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
@@ -98,6 +104,15 @@ export default async function PeoplePage({
                           {roleLabel(person.role)}
                         </span>
                         {inactive ? <StatusText tone="danger">nonaktif</StatusText> : null}
+                        {person.inviteStatus === 'sent' ? (
+                          <span title={person.invitedAt ?? undefined}>
+                            <StatusText tone="today">undangan terkirim</StatusText>
+                          </span>
+                        ) : person.inviteStatus === 'failed' ? (
+                          <StatusText tone="danger">undangan gagal</StatusText>
+                        ) : person.inviteStatus === 'skipped' ? (
+                          <StatusText tone="neutral">undangan belum dikirim</StatusText>
+                        ) : null}
                       </div>
                       <p className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-muted">
                         <span className="font-mono text-[12px]">{person.email}</span>

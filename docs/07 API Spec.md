@@ -130,6 +130,26 @@ Semua aksi tulis PM memakai `workspaceId` dari sesi; service memanggil
 `mutate(fn, workspaceId)` sehingga hanya data workspace itu yang berubah.
 `/api/cron/remind` menjalankan penjadwal dan ringkasan untuk semua workspace.
 
+### `forgotPasswordAction` / `updatePasswordAction`
+
+`forgotPasswordAction({email})` memanggil `resetPasswordForEmail` dengan
+`redirectTo=<siteUrl>/auth/callback?next=/reset-password` (respons selalu
+generik agar tidak membocorkan keberadaan email). `updatePasswordAction`
+memvalidasi sesi recovery lalu `updateUser({password})` (min. 6 karakter).
+
+### `renameWorkspaceAction` / `deleteWorkspaceAction`
+
+Hanya PM workspace. Rename mengganti nama workspace; delete menghapus semua
+data workspace (people, meetings, tasks, events, approvals) dan workspace demo
+`w_demo` dilindungi. Hapus memerlukan konfirmasi teks `HAPUS`.
+
+### Undangan anggota
+
+`createPersonAction` mengirim email Brevo berisi tautan
+`/invite/<token>` dengan token HMAC `i.<personId>.<sig>` dan menyimpan
+`inviteStatus`/`invitedAt` pada `people`. Halaman `/invite/[token]` meminta
+pengguna masuk/daftar dengan email undangan.
+
 ### `GET /meetings/[id]/ics`
 
 Mengunduh berkas kalender `text/calendar` untuk rapat online. Waktu WIB

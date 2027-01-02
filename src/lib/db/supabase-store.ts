@@ -36,6 +36,8 @@ function personToRow(p: Person): Row {
     role: p.role,
     active: p.active,
     workspace_id: workspaceIdOf(p),
+    invite_status: p.inviteStatus ?? 'none',
+    invited_at: p.invitedAt ?? null,
   };
 }
 
@@ -48,6 +50,13 @@ function personFromRow(r: Row): Person {
     role: r.role === 'pm' ? 'pm' : 'member',
     active: r.active === undefined ? true : Boolean(r.active),
     workspaceId: typeof r.workspace_id === 'string' ? r.workspace_id : 'w_demo',
+    inviteStatus:
+      r.invite_status === 'sent' ||
+      r.invite_status === 'failed' ||
+      r.invite_status === 'skipped'
+        ? r.invite_status
+        : 'none',
+    invitedAt: (r.invited_at as string | null) ?? null,
   };
 }
 

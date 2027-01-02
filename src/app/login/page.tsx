@@ -25,7 +25,9 @@ export default async function LoginPage({
       ? 'Akun berhasil dibuat. Periksa email jika perlu konfirmasi, lalu masuk.'
       : params.msg === 'signedout'
         ? 'Kamu sudah keluar dari sesi sebelumnya.'
-        : '';
+        : params.msg === 'reset-sent'
+          ? 'Jika email terdaftar, tautan untuk membuat kata sandi baru sudah dikirim. Cek kotak masuk atau spam.'
+          : '';
 
   const demoPmEmail = (process.env.DEMO_PM_EMAIL || env.demoPmEmail).trim();
   const demoPmPassword = (process.env.DEMO_PM_PASSWORD || env.demoPmPassword).trim();
@@ -179,6 +181,11 @@ export default async function LoginPage({
                 required
                 className={cx(inputCls, 'mt-1.5 min-h-11 w-full')}
               />
+              <p className="mt-2 text-right text-[13px]">
+                <Link href="/forgot-password" className="font-medium text-brand hover:underline">
+                  Lupa kata sandi?
+                </Link>
+              </p>
             </div>
 
             <SubmitButton
