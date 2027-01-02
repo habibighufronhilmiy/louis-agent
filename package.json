@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Louis - agen yang menagih tindak lanjut rapat sampai selesai",
+  "description": "Louis - catat rapat, rangkum, dan tagih tindak lanjut sampai selesai",
   "engines": {
     "node": "22.x"
   },
