@@ -144,3 +144,8 @@
   OAuth dan pendaftaran memakai `NEXT_PUBLIC_SITE_URL` (`resolveAuthOrigin`),
   serta `npm run setup:auth` membuat/memperbarui akun uji juri PM dari
   `DEMO_PM_EMAIL` dan `DEMO_PM_PASSWORD`.
+- 2027-01-03: workspace self-serve ditambahkan: pendaftar baru tanpa undangan
+  diarahkan ke `/onboarding`, membuat workspace sendiri dan otomatis jadi PM;
+  semua data (people/meetings/tasks/events/approvals) terfilter per
+  `workspaceId`; halaman pengelola wajib login, anggota hanya `/tasks/mine` dan
+  `/t/*`. Migrasi `0007_workspaces.sql` wajib dijalankan sebelum rilis.

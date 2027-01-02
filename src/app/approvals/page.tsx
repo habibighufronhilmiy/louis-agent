@@ -12,12 +12,12 @@ import {
   cx,
 } from '@/components/ui';
 import { approvalNotice } from '@/features/approvals/notice';
-import { isPmSession } from '@/features/auth/guard';
 import { isLowConfidence } from '@/features/meetings/gate1';
 import { getDb } from '@/lib/db';
 import { env } from '@/lib/env';
 import { fmtDate, fmtDateTime } from '@/lib/format';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,8 +39,9 @@ export default async function ApprovalsPage({
   }>;
 }) {
   const params = await searchParams;
-  const [db, session] = await Promise.all([getDb(), getSession()]);
-  const canWrite = isPmSession(session);
+  const session = await requirePagePm('/approvals');
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  const canWrite = true;
   const pending = db.approvals.filter((a) => a.status === 'pending');
   const decided = db.approvals
     .filter((a) => a.status !== 'pending')

@@ -17,11 +17,11 @@ import {
   cx,
   inputCls,
 } from '@/components/ui';
-import { isPmSession } from '@/features/auth/guard';
 import { activePeople } from '@/features/people/service';
 import { managerChoices, peopleSavedMessage, roleLabel } from '@/features/people/view';
 import { getDb } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requirePagePm } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,8 +31,9 @@ export default async function PeoplePage({
   searchParams: Promise<{ saved?: string; err?: string }>;
 }) {
   const { saved, err } = await searchParams;
-  const [db, session] = await Promise.all([getDb(), getSession()]);
-  const canWrite = isPmSession(session);
+  const session = await requirePagePm('/people');
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
+  const canWrite = true;
   const byId = new Map(db.people.map((person) => [person.id, person]));
   const activeList = activePeople(db.people);
   const inactiveCount = db.people.length - activeList.length;

@@ -44,6 +44,7 @@ async function readLayoutSession(): Promise<SessionUser | null> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const authEnabled = isAuthEnabled();
   const session = await readLayoutSession();
+  const hasWorkspace = Boolean(session?.workspaceId);
 
   return (
     <html lang="id" className={`${sans.variable} ${mono.variable}`}>
@@ -65,19 +66,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 tindak lanjut rapat
               </span>
             </Link>
-            <div className="hidden sm:block">
-              <Nav role={session?.role ?? null} />
-            </div>
+            {hasWorkspace ? (
+              <div className="hidden sm:block">
+                <Nav role={session?.role ?? null} />
+              </div>
+            ) : null}
             <div className="ml-auto flex items-center gap-2 sm:gap-3">
               {session ? (
                 <>
-                  <Link
-                    href="/tasks/mine"
-                    className="hidden max-w-[140px] truncate text-xs text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime md:inline"
-                    title={`${session.name} (${session.role === 'pm' ? 'PM' : 'Anggota'})`}
-                  >
-                    {session.name}
-                  </Link>
+                  {hasWorkspace ? (
+                    <Link
+                      href="/tasks/mine"
+                      className="hidden max-w-[140px] truncate text-xs text-brandink/90 transition-colors hover:text-white focus-visible:outline-lime md:inline"
+                      title={`${session.name} (${session.role === 'pm' ? 'PM' : 'Anggota'})`}
+                    >
+                      {session.name}
+                    </Link>
+                  ) : (
+                    <span className="hidden max-w-[140px] truncate text-xs text-brandink/90 md:inline">
+                      {session.email}
+                    </span>
+                  )}
                   {authEnabled ? (
                     <form action={logoutAction}>
                       <button
@@ -95,12 +104,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       Masuk
                     </Link>
                   )}
-                  <Link
-                    href={session.role === 'member' ? '/tasks/mine' : '/meetings/new'}
-                    className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 focus-visible:outline-white sm:px-4"
-                  >
-                    {session.role === 'member' ? 'Tugas saya' : 'Rapat baru'}
-                  </Link>
+                  {hasWorkspace ? (
+                    <Link
+                      href={session.role === 'member' ? '/tasks/mine' : '/meetings/new'}
+                      className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 focus-visible:outline-white sm:px-4"
+                    >
+                      {session.role === 'member' ? 'Tugas saya' : 'Rapat baru'}
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/onboarding"
+                      className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-lime px-3.5 text-sm font-medium text-brand transition-colors hover:bg-lime/90 focus-visible:outline-white sm:px-4"
+                    >
+                      Buat workspace
+                    </Link>
+                  )}
                 </>
               ) : (
                 <Link

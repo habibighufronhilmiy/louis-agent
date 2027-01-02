@@ -1,5 +1,6 @@
 import { mutate } from '@/lib/db';
 import { newId } from '@/lib/ids';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import type { Person, PersonRole } from '@/lib/types';
 
 export type PersonInput = {
@@ -48,7 +49,10 @@ function wouldCreateManagerCycle(personId: string, managerId: string, people: Pe
 }
 
 /** Tanpa kelola anggota, tim lain tidak bisa memakai Louis sama sekali. */
-export async function createPerson(input: PersonInput): Promise<PersonResult> {
+export async function createPerson(
+  input: PersonInput,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<PersonResult> {
   const parsed = normalizeInput(input);
   if (!parsed.ok) return parsed;
 
@@ -68,13 +72,18 @@ export async function createPerson(input: PersonInput): Promise<PersonResult> {
       managerId: input.managerId || null,
       role: parsed.role,
       active: true,
+      workspaceId,
     };
     db.people.push(person);
     return { ok: true as const, id: person.id };
-  });
+  }, workspaceId);
 }
 
-export async function updatePerson(id: string, input: PersonInput): Promise<PersonResult> {
+export async function updatePerson(
+  id: string,
+  input: PersonInput,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<PersonResult> {
   const parsed = normalizeInput(input);
   if (!parsed.ok) return parsed;
 
@@ -105,10 +114,14 @@ export async function updatePerson(id: string, input: PersonInput): Promise<Pers
     person.managerId = input.managerId || null;
     person.role = parsed.role;
     return { ok: true as const, id: person.id };
-  });
+  }, workspaceId);
 }
 
-export async function setPersonActive(id: string, active: boolean): Promise<PersonResult> {
+export async function setPersonActive(
+  id: string,
+  active: boolean,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<PersonResult> {
   return mutate((db) => {
     const person = db.people.find((p) => p.id === id);
     if (!person) return { ok: false as const, error: 'Anggota tidak ditemukan' };
@@ -119,5 +132,5 @@ export async function setPersonActive(id: string, active: boolean): Promise<Pers
 
     person.active = active;
     return { ok: true as const, id: person.id };
-  });
+  }, workspaceId);
 }

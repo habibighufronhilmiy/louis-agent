@@ -85,6 +85,7 @@ describe('helper tampilan autentikasi (R1)', () => {
       role: 'member',
       active: true,
       isDemo: false,
+      workspaceId: 'w_demo',
     };
     const tasks = [
       makeTask({ id: 't_open', ownerId: 'p_rani', status: 'assigned' }),

@@ -15,7 +15,8 @@
 | `/approvals` | PM | Gate 2 (pengingat, eskalasi, perpanjangan), tombol jalankan penjadwal |
 | `/people` | PM | Direktori tim, tambah/ubah/nonaktifkan anggota dan peran |
 | `/audit` | PM | Kronologi kejadian |
-| `/login`, `/register` | Semua | Masuk (Google / email+password) dan daftar akun (PR #115); callback `/auth/callback` |
+| `/login`, `/register` | Semua | Masuk (Google / email+password) dan daftar akun; callback `/auth/callback` |
+| `/onboarding` | Pengguna login tanpa workspace | Buat workspace baru (otomatis jadi PM) atau tunggu diundang PM lain |
 | `/t/[token]` | Anggota (`m`) / Atasan (`v`) | Satu tugas tanpa login: peran `m` mengubah status dengan bukti; peran `v` hanya baca |
 
 ## Status tugas
@@ -41,6 +42,24 @@ Keterlambatan bukan status tersimpan. UI menurunkannya dari tanggal
    keyakinan, dan tanda berulang.
 5. PM mengubah atau membuang, lalu **Setujui & aktifkan**.
 6. Tugas pindah ke `/tasks` dengan status `assigned`.
+
+## Alur workspace self-serve
+
+Louis adalah aplikasi publik. Semua halaman pengelola (`/`, `/tasks`,
+`/approvals`, `/people`, `/audit`, `/meetings/*`) wajib login; halaman anggota
+`/t/[token]` dan `/login`/`/register` tetap terbuka.
+
+1. Pengguna baru mendaftar/masuk dengan Google atau email/password.
+2. Jika emailnya belum terdaftar di tim mana pun, ia diarahkan ke `/onboarding`
+   dan dapat membuat workspace baru (nama tim/perusahaan) — otomatis menjadi
+   **PM** di workspace itu tanpa persetujuan dev.
+3. Jika emailnya sudah diundang PM (ditambahkan di `/people` workspace tujuan),
+   ia langsung masuk sebagai anggota dan diarahkan ke `/tasks/mine`.
+4. Setiap workspace terisolasi: PM hanya melihat people, rapat, tugas, approval,
+   dan audit workspace-nya sendiri. Satu email hanya terdaftar di satu workspace.
+5. PM dapat menambah anggota dengan email; bila Brevo aktif, email undangan
+   dikirim berisi tautan masuk/daftar. Anggota hanya melihat `/tasks/mine` dan
+   tautan `/t/*`; halaman pengelola mengarahkannya kembali ke `/tasks/mine`.
 
 ## Alur PM: rapat online
 

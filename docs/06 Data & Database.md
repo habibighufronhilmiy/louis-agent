@@ -26,7 +26,21 @@ lokal tidak menyentuh database produksi.
 
 ## Skema per koleksi
 
-### people
+#### workspaces
+
+| Field | Tipe | Catatan |
+| --- | --- | --- |
+| `id` | string | `w_` + 10 karakter; data lama memakai `w_demo` |
+| `name` | string | Nama tim/agensi |
+| `createdAt` | ISO string | |
+
+`Person`, `Meeting`, dan `Task` memiliki `workspaceId`; data lama tanpa nilai
+tersebut dianggap milik `w_demo`. `events` dan `approvals` mengikuti workspace
+melalui `taskId`. Migrasi `0007_workspaces.sql` membuat tabel `workspaces`,
+menambah kolom `workspace_id` di people/meetings/tasks (default `w_demo`), dan
+mengisi workspace demo.
+
+## people
 
 | Field | Tipe | Catatan |
 | --- | --- | --- |

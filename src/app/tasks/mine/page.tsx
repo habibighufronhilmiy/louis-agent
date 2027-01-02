@@ -6,7 +6,6 @@ import {
   Section,
   SectionHead,
   StatusText,
-  btnPrimary,
   btnSecondary,
   cx,
 } from '@/components/ui';
@@ -14,7 +13,8 @@ import { filterMyTasks } from '@/features/auth/view';
 import { memberLink } from '@/features/tasks/member-link';
 import { byDue, dueInfo, isOpen, isOverdue } from '@/features/tasks/view';
 import { getDb } from '@/lib/db';
-import { getSession } from '@/lib/session';
+import { requirePageSession } from '@/lib/guards';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,29 +31,8 @@ export default async function MyTasksPage({
   searchParams: Promise<{ status?: string }>;
 }) {
   const { status = 'open' } = await searchParams;
-  const session = await getSession();
-
-  if (!session) {
-    return (
-      <div>
-        <PageTitle meta="Masuk terlebih dahulu untuk melihat daftar tugas yang ditugaskan ke akunmu.">
-          Tugas saya.
-        </PageTitle>
-        <Section className="mt-8 pt-6">
-          <div className="flex flex-wrap gap-3">
-            <Link href="/login?next=/tasks/mine" className={cx(btnPrimary, 'min-h-11')}>
-              Masuk
-            </Link>
-            <Link href="/tasks" className={cx(btnSecondary, 'min-h-11')}>
-              Lihat semua tugas
-            </Link>
-          </div>
-        </Section>
-      </div>
-    );
-  }
-
-  const db = await getDb();
+  const session = await requirePageSession('/tasks/mine');
+  const db = await getDb(session.workspaceId ?? DEFAULT_WORKSPACE_ID);
   const now = new Date();
   const mine = filterMyTasks(db.tasks, session);
   const rows = mine
@@ -141,14 +120,7 @@ export default async function MyTasksPage({
                     >
                       <Initials name={task.ownerName} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[15px] font-medium">
-                          <Link
-                            href={`/tasks/${task.id}`}
-                            className="transition-colors hover:text-brand"
-                          >
-                            {task.title}
-                          </Link>
-                        </p>
+                        <p className="text-[15px] font-medium">{task.title}</p>
                         <p className="mt-0.5 text-[13px] text-muted">
                           {task.ownerName}
                           {task.reminderCount > 0 ? `, ${task.reminderCount} pengingat` : ''}

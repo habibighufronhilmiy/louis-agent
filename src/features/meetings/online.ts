@@ -4,6 +4,7 @@ import { mutate } from '@/lib/db';
 import { sendMail } from '@/lib/email';
 import { env } from '@/lib/env';
 import { newId, nowIso } from '@/lib/ids';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/tenancy';
 import type { Meeting, Person } from '@/lib/types';
 
 export type OnlineMeetingInput = {
@@ -45,7 +46,10 @@ export function formatMeetingDate(date: string): string {
 }
 
 /** Membuat rapat online dengan ruang Jitsi acak yang sulit ditebak. */
-export async function createOnlineMeeting(input: OnlineMeetingInput): Promise<CreateOnlineResult> {
+export async function createOnlineMeeting(
+  input: OnlineMeetingInput,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<CreateOnlineResult> {
   const title = input.title.trim().slice(0, 120);
   if (title.length < 2) return { ok: false, error: 'Judul rapat minimal 2 karakter' };
   if (!isValidDate(input.date)) return { ok: false, error: 'Tanggal rapat tidak valid' };
@@ -85,15 +89,17 @@ export async function createOnlineMeeting(input: OnlineMeetingInput): Promise<Cr
       durationMinutes: input.durationMinutes,
       meetingUrl,
       attendeeIds,
+      workspaceId,
     };
     db.meetings.unshift(meeting);
     return { ok: true as const, meeting };
-  });
+  }, workspaceId);
 }
 
 export async function attachTranscript(
   meetingId: string,
-  transcript: string
+  transcript: string,
+  workspaceId: string = DEFAULT_WORKSPACE_ID
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const text = transcript.trim();
   if (text.length < 40) {
@@ -104,7 +110,7 @@ export async function attachTranscript(
     if (!meeting) return { ok: false as const, error: 'Rapat tidak ditemukan' };
     meeting.transcript = text.slice(0, 40_000);
     return { ok: true as const };
-  });
+  }, workspaceId);
 }
 
 function startInUtc(meeting: Meeting): Date | null {

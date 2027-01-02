@@ -4,12 +4,12 @@ import { getBottomNavItems, getNavItems, isNavItemActive } from '@/components/na
 describe('navigasi header dan bottom nav berdasarkan peran', () => {
   it('menampilkan "Saya" (/tasks/mine) pada bottom nav dan header untuk anggota', () => {
     const bottom = getBottomNavItems('member');
-    expect(bottom).toHaveLength(5);
+    expect(bottom).toHaveLength(1);
     expect(bottom.some((i) => i.href === '/tasks/mine' && i.label === 'Saya')).toBe(true);
     expect(bottom.some((i) => i.href === '/approvals')).toBe(false);
 
     const header = getNavItems('member');
-    expect(header.some((i) => i.href === '/tasks/mine' && i.label === 'Saya')).toBe(true);
+    expect(header).toEqual([{ href: '/tasks/mine', label: 'Tugas saya' }]);
   });
 
   it('menampilkan "Setujui" (/approvals) pada bottom nav untuk PM dan tamu', () => {

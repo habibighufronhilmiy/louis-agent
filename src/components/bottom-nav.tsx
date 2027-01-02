@@ -8,7 +8,15 @@ import type { PersonRole } from '@/lib/types';
 
 export function BottomNav({ role }: { role?: PersonRole | null }) {
   const pathname = usePathname();
-  if (pathname.startsWith('/t/')) return null;
+  if (
+    !role ||
+    pathname.startsWith('/t/') ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/onboarding'
+  ) {
+    return null;
+  }
 
   const items = getBottomNavItems(role);
 
@@ -17,7 +25,7 @@ export function BottomNav({ role }: { role?: PersonRole | null }) {
       aria-label="Navigasi bawah"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] sm:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className={items.length === 1 ? 'grid grid-cols-1' : 'grid grid-cols-5'}>
         {items.map((item) => {
           const active = isNavItemActive(pathname, item.href);
           return (

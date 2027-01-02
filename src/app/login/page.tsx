@@ -79,15 +79,28 @@ export default async function LoginPage({
             <p className="text-muted">Kamu sedang masuk sebagai</p>
             <p className="mt-1 text-[15px] font-medium text-ink">{session.name}</p>
             <p className="mt-0.5 font-mono text-[13px] text-muted">
-              {session.email} ({session.role === 'pm' ? 'PM' : 'Anggota'})
+              {session.email}{' '}
+              {session.workspaceId
+                ? `(${session.role === 'pm' ? 'PM' : 'Anggota'})`
+                : '(belum punya workspace)'}
             </p>
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
-              href={session.role === 'member' ? '/tasks/mine' : next}
+              href={
+                !session.workspaceId
+                  ? '/onboarding'
+                  : session.role === 'member'
+                    ? '/tasks/mine'
+                    : next
+              }
               className={cx(btnPrimary, 'min-h-11')}
             >
-              {session.role === 'member' ? 'Buka tugas saya' : 'Lanjut ke dasbor'}
+              {!session.workspaceId
+                ? 'Buat workspace'
+                : session.role === 'member'
+                  ? 'Buka tugas saya'
+                  : 'Lanjut ke dasbor'}
             </Link>
             <form action={logoutAction}>
               <SubmitButton
