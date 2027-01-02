@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Louis, agen tindak lanjut rapat',
+    name: 'Louis',
     short_name: 'Louis',
     description:
       'Rapat selesai, tindak lanjut jalan. Ubah transkrip rapat menjadi tugas berpemilik dan bertenggat dengan persetujuan manusia.',

@@ -17,7 +17,7 @@ function readPngDimensions(filePath: string): { width: number; height: number } 
 describe('manifest PWA ringan', () => {
   it('memuat identitas, warna desain, dan mode standalone', () => {
     const data = manifest();
-    expect(data.name).toBe('Louis, agen tindak lanjut rapat');
+    expect(data.name).toBe('Louis');
     expect(data.short_name).toBe('Louis');
     expect(data.lang).toBe('id');
     expect(data.start_url).toBe('/');

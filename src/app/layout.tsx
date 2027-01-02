@@ -23,7 +23,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Louis, agen tindak lanjut rapat',
+  title: 'Louis',
   description:
     'Louis mengubah transkrip rapat menjadi tugas yang punya pemilik dan tenggat, lalu menagihnya sampai selesai. Setiap pengingat menunggu persetujuan manusia.',
 };
@@ -59,12 +59,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="mx-auto flex h-14 max-w-5xl items-center gap-4 px-6 sm:h-16 sm:gap-5">
             <Link
               href="/"
-              className="flex shrink-0 items-baseline gap-2 text-white focus-visible:outline-lime"
+              className="flex shrink-0 items-baseline text-white focus-visible:outline-lime"
             >
               <span className="text-xl font-semibold tracking-tight">Louis</span>
-              <span className="hidden text-xs text-brandink/75 lg:inline">
-                tindak lanjut rapat
-              </span>
             </Link>
             {hasWorkspace ? (
               <div className="hidden sm:block">
