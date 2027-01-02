@@ -23,6 +23,15 @@ const desktop = await browser.newContext({
 });
 const page = await desktop.newPage();
 
+await page.goto(`${base}/login`, { waitUntil: 'networkidle' });
+if (await page.locator('input[name="email"]').count()) {
+  await page.fill('input[name="email"]', process.env.DEMO_PM_EMAIL || 'juri@louis.test');
+  await page.fill('input[name="password"]', process.env.DEMO_PM_PASSWORD || 'LouisJuri2026');
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click();
+  await page.waitForURL(`${base}/`, { timeout: 45_000 });
+  console.log('ok login PM');
+}
+
 await page.goto(`${base}/`, { waitUntil: 'networkidle' });
 await page.screenshot({ path: path.join(outDir, 'dasbor.png') });
 console.log('ok dasbor');
